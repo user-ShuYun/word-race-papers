@@ -1,0 +1,12 @@
+odds  2:1  length  32  stride 3  linear and square-root certificates passed
+odds  3:1  length  18  stride 2  linear and square-root certificates passed
+odds  4:1  length  32  stride 2  linear and square-root certificates passed
+odds  5:1  length  50  stride 2  linear and square-root certificates passed
+odds  6:1  length  72  stride 2  linear and square-root certificates passed
+odds  7:1  length  98  stride 2  linear and square-root certificates passed
+odds  8:1  length 128  stride 2  linear and square-root certificates passed
+odds  9:1  length 162  stride 2  linear and square-root certificates passed
+odds 10:1  length 200  stride 2  linear and square-root certificates passed
+odds 11:1  length 242  stride 2  linear and square-root certificates passed
+odds 12:1  length 288  stride 2  linear and square-root certificates passed
+All rational-odds checks passed.

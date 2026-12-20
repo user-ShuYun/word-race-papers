@@ -1,0 +1,12 @@
+unequal_time   sizes (1, 3), both orientations passed
+first_change   sizes (13, 13), both orientations passed
+ten_states     sizes (8, 2), both orientations passed
+block_pair     sizes (133, 133), both orientations passed
+tangent_pair   sizes (37, 36), both orientations passed
+small_pair     sizes (69, 66), both orientations passed
+312 comparisons from transition tables at 26 distinct biases
+Polynomial data at p=2/3 passed for beta=1
+Polynomial data at p=2/3 passed for beta=1/2
+Polynomial data at p=3/4 passed for beta=1
+Polynomial data at p=3/4 passed for beta=1/2
+All nonfair shortcut checks passed.

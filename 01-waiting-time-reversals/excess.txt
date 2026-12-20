@@ -1,0 +1,56 @@
+All period-table rows (and exclusions) agree for n = 11,...,100.
+Binary truncated probabilities agree with direct counting in 50 cases.
+Certified enclosures for binary kappa (fraction endpoints)
+ -2  3254380586907/35184372088832 .. 3254381635483/35184372088832   (0.092495059 .. 0.092495089, rounded)
+ -1  1887350555493/17592186044416 .. 1887351079781/17592186044416   (0.107283458 .. 0.107283488, rounded)
+  0  1055357331355/17592186044416 .. 1055357855643/17592186044416   (0.059990119 .. 0.059990149, rounded)
+  1  787838927717/8796093022208 .. 787839189861/8796093022208   (0.089566916 .. 0.089566946, rounded)
+  2  334838303479/4398046511104 .. 334838434551/4398046511104   (0.076133416 .. 0.076133446, rounded)
+Binary linear coefficient 1084793528969/13194139533312 .. 3254381635483/39582418599936
+Binary moment certificates through j=32, stored shifts -1 through 65.
+Leading coefficient a2 0.082217834034 .. 0.082217834061
+L1 error up to 0.000000000000 .. 0.000000001837
+Signed mean coefficient -0.0793931931 .. -0.0793931894
+B_2(-1) 0.0452480959 .. 0.0452480997
+Unit circle: 2 x 513 rational grid points, minimum modulus > 0.0078 on the truncated grid.
+Winding check: opposite real endpoints and reversed imaginary signs at all nonreal nodes.
+Every |z| = 1: 0.007 < |B_2(z)| < 0.106, including truncation and interpolation errors.
+Absolute mean coefficient 0.1056836729 .. 0.1056836767
+pi^2 times variance coefficient 0.0017808845 .. 0.0017808848
+Limiting correlation, lag 1 0.16987186 .. 0.16987201
+Limiting correlation, lag 2 0.41505453 .. 0.41505471
+ q  n  # >= p0   # > p0     total excess rounded to 9 digits
+ 2  2        0        0    0.000000000
+ 2  3        0        0    0.000000000
+ 2  4        0        0    0.000000000
+ 2  5        2        0    0.000000000
+ 2  6        8        4    0.027313266
+ 2  7       14        4    0.013758865
+ 2  8       34       16    0.123918939
+ 2  9       64       24    0.131812842
+ 2 10      140       64    0.181287053
+ 2 11      274      118    0.258307027
+ 2 12      562      256    0.369255132
+ 2 13     1118      498    0.296684996
+ 2 14     2270     1042    0.499694887
+ 2 15     4522     2052    0.551896814
+ 2 16     9100     4184    0.561702891
+ 2 17    18172     8312    0.659803265
+ 2 18    36462    16784    0.801881405
+ 3  2        0        0    0.000000000
+ 3  3        0        0    0.000000000
+ 3  4        6        0    0.000000000
+ 3  5       24        0    0.000000000
+ 3  6       96       24    0.123564784
+ 3  7      288       54    0.060445298
+ 3  8      924      240    0.319965713
+ 3  9     2778      678    0.271377894
+ 3 10     8526     2274    0.472868936
+ 4  2        0        0    0.000000000
+ 4  3        0        0    0.000000000
+ 4  4       24        0    0.000000000
+ 4  5      108        0    0.000000000
+ 4  6      540      108    0.195434357
+ 4  7     2160      348    0.095980060
+ 4  8     9024     1860    0.465475137
+15 small all-pairs comparisons and all finite checks passed.

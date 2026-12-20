@@ -1,0 +1,1852 @@
+% Compile twice with pdfLaTeX or use Tectonic. The bibliography is included.
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Waiting-time reversals in word races and their arithmetic fluctuations},
+ pdfsubject={Probability and combinatorics on words}}
+\setlength{\textwidth}{5.95in}
+\setlength{\textheight}{8.72in}
+\calclayout
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\pref}{\operatorname{pre}}
+\newcommand{\suff}{\operatorname{suf}}
+\newcommand{\Per}{\operatorname{per}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\spec}{\mathcal L_q}
+\newcommand{\word}[1]{\mathtt{#1}}
+\newcommand{\fiw}[2]{[#1]_{#2}}
+\newcommand{\dd}{\delta}
+\newcommand{\DOI}[1]{\href{https://doi.org/#1}{\texttt{doi:#1}}}
+\title[Waiting-time reversals in word races]{Waiting-time reversals in word races and their arithmetic fluctuations}
+% Human author details belong here after independent review.
+\date{}
+\subjclass[2020]{Primary 60C05, 68R15. Secondary 11N37, 60G40}
+\keywords{Penney's game, waiting times, borders of words, divisor function}
+\begin{document}
+\begin{abstract}
+Two words of the same length compete to appear first in a single
+stream of independent uniform letters. We consider pairs in which
+the word with the larger mean waiting time wins with probability
+greater than one half. The sharp binary supremum is $7/10$. We find the exact maxima whenever
+such pairs exist, over every finite alphabet, and classify the joint limits of the
+winning probability and the normalized difference of the means.
+For an alphabet of size $q$, we then sum the positive excess above
+$q/(2q-1)$ over all such pairs. The sum has a linear main term.
+Its fluctuations admit an expansion in shifted divisor counts and
+periodic functions, with an exponentially small remainder.
+The generating function has the unit circle as a natural boundary.
+In every nontrivial finite linear combination of shifts of the
+fluctuations, both signs attain the maximal logarithmic order of
+the divisor function. We also obtain joint moment asymptotics of every positive real
+order at any fixed set of neighboring lengths.
+For binary words the limiting correlation is higher at lag two
+than at lag one.
+\end{abstract}
+\maketitle
+
+\section{The two orders}
+
+Let $X_1,X_2,\ldots$ be independent uniform letters from
+$\Sigma=\{0,\ldots,q-1\}$, where $q\ge2$. For a word $A$ of length $n$ put
+\[
+ T_A=\min\{j\ge n:X_{j-n+1}\cdots X_j=A\},\qquad a=\E T_A.
+\]
+For another word $B\ne A$ of length $n$, write $b=\E T_B$ and
+$p=\Prob(T_A<T_B)$. Both times use the same sequence. Call $(A,B)$
+a \emph{reversal} if $a>b$ and $p>1/2$. Set
+\[
+ N=q^n,\qquad \dd=a-b,\qquad g=\dd/N.
+\]
+The pair $\word{0101},\word{1011}$ illustrates the issue. For a fair
+coin the two means are $20$ and $18$, yet the first word wins with
+probability $9/14$. Nickerson \cite[pp.~516--518]{Nickerson}
+records this example, credited to Barry Wolk, with the symbols
+relabeled.
+
+The restriction on the means has a distributional interpretation.
+Blom \cite{Blom} proved that under uniform sampling the larger mean
+also entails a stochastically larger waiting time. In the
+independent-stream race with ties split equally the word with
+larger mean therefore loses on average \cite[Corollary~17]{Riis}.
+Our question concerns the coupling obtained by using one stream.
+
+How large can the advantage be, and how much extra waiting can
+accompany it? Maximizing the two quantities leads to different words.
+The maximum probability in the binary case comes from a long common
+block of period three or four once $n$ is large. For $n\ge5$,
+maximizing the gap forces the winning word to alternate. A sequence
+of reversals approaching the best winning probability must have
+$g\to0$.
+
+The basic tools are the string correlations of Guibas and Odlyzko
+\cite{GO} and the stopping identities of Li \cite{Li} and
+Pozdnyakov and Kulldorff \cite{PK}. Drexel, Peng and Richey
+\cite[Theorems~8 and~9]{DPR} give bounds and constructions
+for a prescribed difference in word lengths. For equal lengths their
+length bound becomes $p<1$. Here the strict comparison of the two
+means places a different restriction on the correlations. It rules
+out some of the longest runs of matches even when the difference
+of the means is as small as possible.
+
+We also ask how often a large advantage occurs. At probability
+$q/(2q-1)$ the number of qualifying ordered pairs is of order
+$q^n$. Raising the threshold by any fixed positive amount leaves
+only a bounded number. Theorem~\ref{th:count} quantifies the
+transition between these scales. Integrating over the threshold
+reveals arithmetic fluctuations of both signs. The relevant
+periods range over the full interval from one to $n-2$. This
+differs from the fixed-border distribution studied by Holub and
+Shallit \cite{HS}, who obtain limiting probabilities for the
+longest proper border of a uniform word.
+
+\subsection{The joint limit set}
+Let $\spec$ consist of all limits of $(g,p)$ along reversals with
+$n\to\infty$, with $q$ fixed. The following parametrization uses a
+shift $t$ and a period $d$. Write $x=q^{-t}$ and $y=q^{-d}$.
+
+\begin{theorem}\label{th:spectrum}
+The set $\spec$ consists of $(0,1/2)$ and the following four families,
+with positive integer parameters. In the second row omit $(t,d)=(1,1)$
+for every $q$, and also $(1,2)$ for $q=2$.
+\begin{equation}\label{eq:families}
+\renewcommand{\arraystretch}{1.45}
+\begin{array}{c@{\qquad}c@{\qquad}c@{\qquad}l}
+ &g&p&\text{parameters}\\ \hline
+ \mathrm{I}&0&1/(2-x)&t\ge1\\
+ \mathrm{II}&0&(1-y)/(2-2y-x)&t,d\ge1\\
+ \mathrm{III}&y/(1-y)&(1-y)/(2-y-x)&t<d\\
+ \mathrm{IV}&0&(1-y/x)/(2-x-y/x)&2t<d
+\end{array}
+\end{equation}
+Moreover, uniformly over all length-$n$ reversals,
+\begin{equation}\label{eq:rate}
+ \dist_\infty\big((g,p),\spec\big)=O_q(q^{-n/6}).
+\end{equation}
+\end{theorem}
+
+There is a simple consequence on the scale of the mean waiting time.
+In the binary case, if $g$ tends to a positive number, then the
+limiting winning probability, whenever it exists, is strictly less
+than $2/3$. For example, $g\to1/3$ forces $p\to3/5$, while $g\to1/7$
+allows just $7/13$ and $7/11$. These assertions follow by taking
+$d=2,3$ in row III and using compactness.
+
+\subsection{Finite extrema}
+Let $M_q(n)$ and $D_q(n)$ denote the maxima of $p$ and $\dd$ over
+reversals of length $n$. Define
+\[
+ S_n=\sum_{\substack{j\ge1\\ n-2j>0}}q^{n-2j}.
+\]
+\begin{theorem}\label{th:extrema}
+Reversals exist precisely for $n\ge4$ if $q=2$ and for $n\ge3$
+if $q\ge3$. At every such length,
+\[
+ D_q(n)=
+ \begin{cases}
+ S_n-2 & q=2\text{ and }n\text{ even},\\
+ S_n   & \text{otherwise}.
+ \end{cases}
+\]
+For binary words $M_2(4)=9/14$, and for $n\ge5$ its value, with
+$N=2^n$, is
+\begin{equation}\label{eq:binary}
+ M_2(n)=
+ \begin{cases}
+ 7(N-2)/(10N+4)  & n\equiv0\pmod3,\\
+ 7N/(10N+16)     & n\equiv2\pmod3,\\
+ 15(N-2)/(22N+8) & n\equiv1\pmod3,\quad n\equiv0\pmod4,\\
+ 15(N-2)/(22N+16)& n\equiv1\pmod3,\quad n\equiv1\pmod4,\\
+ 15N/(22N+32)    & n\equiv1\pmod3,\quad n\equiv2\pmod4,\\
+ 15(N-2)/(22N+4) & n\equiv1\pmod3,\quad n\equiv3\pmod4.
+ \end{cases}
+\end{equation}
+For $q\ge3$, put $m=n-1$ and $F_d=\sum_{j\ge0,\,m-jd>0}q^{m-jd}$.
+Then $M_q(n)=N/(2N-H)$, where
+\begin{equation}\label{eq:larger}
+ H=\begin{cases}
+ F_2-q & n\text{ even},\\
+ F_3+q-q^2 & n\text{ odd and }3\mid m,\\
+ F_3-q & n\text{ odd and }3\nmid m.
+ \end{cases}
+\end{equation}
+\end{theorem}
+
+In particular, $M_2(n)$ has precisely two limit points, $15/22$
+and $7/10$, and every term is strictly below $7/10$. For $q\ge3$
+the two limits are the values in row II with $t=1$ and $d=2,3$,
+respectively for even and odd lengths. The parity effect comes
+from the availability of a third letter at the end of $B$.
+
+\subsection{Counting above a threshold}
+Set $p_0=q/(2q-1)$, the first value in row I. Let $R_n(\varepsilon)$
+count the ordered reversals of length $n$ with $p\ge p_0+\varepsilon$.
+Write $\asymp_q$ for upper and lower bounds by positive constant
+multiples depending only on $q$.
+
+\begin{theorem}\label{th:count}
+For each $q\ge2$ there exist $\eta_q>0$ and $n_q$ such that
+\begin{equation}\label{eq:count}
+ R_n(\varepsilon)\asymp_q \frac{1}{\varepsilon+q^{-n}}
+ \qquad(n\ge n_q,\quad 0\le\varepsilon\le\eta_q).
+\end{equation}
+The upper bound holds for all $\varepsilon\ge0$.
+\end{theorem}
+
+Thus for a fair coin there are of order $2^{n/2}$ reversals
+with probability at least $2/3+2^{-n/2}$. The count at a fixed
+positive distance above $2/3$ stays bounded. The proof in
+Section~\ref{sec:count} constructs many blocks with a prescribed
+period while controlling short matches at their ends.
+
+\subsection{Arithmetic fluctuations}
+The area under the counting function has a finer structure.
+Define $x_+=\max(x,0)$ and
+\[
+  \mathcal E_q(n)=\sum_{(A,B)\ {\rm reversal}}(p-p_0)_+
+     =\int_0^{1-p_0} R_n(z)\,dz .
+\]
+The sum is over ordered pairs of length $n$. Theorem~\ref{th:count}
+gives order $n$. Even after subtraction of a linear main term, the
+excess has arbitrarily large excursions of both signs. Write
+$\tau(a)$ for the number of positive divisors of a positive integer
+$a$, with the convention $\tau(0)=0$, and let $c=2-1/q$.
+
+\begin{theorem}\label{th:arithmetic}
+There are effectively approximable constants $\kappa>0$ and
+$\Delta_r$ for $r\in\mathbb Z$, depending on $q$, with
+\[
+ \Delta_{-1}>0,\qquad \Delta_0<0,\qquad
+ \Delta_r=0\quad(r\le-2),\qquad
+ |\Delta_r|=O_q(q^{-|r|/2}).
+\]
+With $a_q=q\kappa/c^2$ one has
+\begin{equation}\label{eq:arithmetic}
+ \mathcal E_q(n)=a_qn+
+   \frac{q}{c^2}\sum_{r\in\mathbb Z}\Delta_r\tau(|n-1-r|)+O_q(1).
+\end{equation}
+For each $\sigma\in\{-1,1\}$,
+\begin{equation}\label{eq:wig}
+ \limsup_{n\to\infty}
+ \frac{\log\big(1+(\sigma(\mathcal E_q(n)-a_q n))_+\big)
+                   \log\log n}{\log n}=\log 2.
+\end{equation}
+Here $\log$ denotes the natural logarithm.
+\end{theorem}
+
+The divisor function enters through a geometric constraint on a
+word of length $n-1$ with a prescribed period $D$. Its two ends
+are adjacent in the period block if $D\mid n-1$. They leave one
+letter between them if $D\mid n$. These two placements affect the
+comparison of the means in opposite directions. The error from
+more distant placements decays exponentially in the distance.
+Section~\ref{sec:arith} develops this argument and gives a related
+asymptotic formula for moving thresholds.
+
+\subsection{Averages over word lengths}
+The same coefficients determine how fluctuations at nearby lengths
+are related. Put
+\[
+ G_q(n)=\mathcal E_q(n)-a_qn,\qquad
+ b_r=\frac{q}{c^2}\Delta_r .
+\]
+For fixed integers $0\le h_1<\cdots<h_d$ set
+$\mathbf G(n)=(G_q(n+h_i))_{i=1}^d$ and
+$\mathbf b_r=(b_{r+h_i})_{i=1}^d$. For $s>0$ define the positive
+constant
+\[
+ C_s=\frac{1}{\Gamma(2^s)}
+ \prod_{p\ {\rm prime}}\left\{
+ (1-p^{-1})^{2^s}\sum_{j\ge0}\frac{(j+1)^s}{p^j}\right\}.
+\]
+In particular $C_1=1$ and $C_2=1/\pi^2$.
+
+\begin{theorem}\label{th:moments}
+Let $\Phi:\mathbb R^d\to\mathbb R$ be continuous with
+$\Phi(tz)=t^s\Phi(z)$ for $t>0$, where $s>0$. Then
+\begin{equation}\label{eq:moments}
+ \lim_{x\to\infty}
+ \frac{\sum_{2\le n\le x}\Phi(\mathbf G(n))}
+      {x(\log x)^{2^s-1}}
+ = C_s\sum_{r\in\mathbb Z}\Phi(\mathbf b_r).
+\end{equation}
+\end{theorem}
+
+For $d=1$ and $h_1=0$, taking $\Phi(z)=(\pm z)_+^s$ gives
+separate asymptotics with positive constants for the two signs.
+The mean absolute fluctuation has order $\log x$, whereas the
+root mean square has order $(\log x)^{3/2}$. For a uniform
+integer $n$ between $2$ and $x$, the covariance matrix of
+$\mathbf G(n)$ divided by $(\log x)^3$ tends to
+\[
+ \pi^{-2}\sum_{r\in\mathbb Z}\mathbf b_r\mathbf b_r^{\mathsf T}.
+\]
+It is positive definite. Indeed the columns indexed by
+$r=-1-h_j$ form a triangular matrix with diagonal $b_{-1}>0$.
+In the binary case, the mean of $G_2(n)$ is asymptotic to
+$B\log x$ with $-0.07939320<B<-0.07939318$. The limiting
+correlation of $G_2(n)$ with $G_2(n+2)$ is greater than its
+limiting correlation with $G_2(n+1)$. We give certified numerical
+bounds in Appendix~\ref{sec:check}.
+
+Section~\ref{sec:bounded} identifies the bounded term in
+\eqref{eq:arithmetic} up to an exponentially small error.
+Short periods give a uniformly convergent sum of periodic
+functions. Short borders give a constant. This yields a two-term
+asymptotic for the mean of $G_q$ in every fixed residue class
+and a natural boundary for the generating function of
+$\mathcal E_q$. A uniform bound on the unit circle in
+Theorem~\ref{th:uniform} rules out cancellation of the
+logarithmic term at every root of unity. It also gives maximal
+fluctuations of both signs for every nontrivial finite linear
+combination of shifts of $G_q$.
+
+\section{Directed overlaps and periodic extensions}\label{sec:tools}
+
+Write $\pref_k$ and $\suff_k$ for the first and last $k$ letters.
+For words $P,Q$ put
+\[
+ C(P,Q)=\sum_{\substack{1\le k\le\min(|P|,|Q|)\\
+             \suff_k P=\pref_k Q}} q^k.
+\]
+A matching length for $C(P,P)$ is a \emph{border length}, including
+$|P|$ itself. The least positive period $\Per(P)$ is $|P|$ minus
+the longest proper border length, taken as zero if none exists.
+A period need not divide the length.
+
+\begin{lemma}[Correlation identities]\label{lem:odds}
+For distinct words of equal length, put
+$u=C(A,B)$ and $v=C(B,A)$. Then
+\begin{equation}\label{eq:p}
+ a=C(A,A),\qquad b=C(B,B),\qquad
+ p=\frac{b-v}{a-u+b-v}.
+\end{equation}
+In particular a reversal is equivalent to $0<\dd<u-v$.
+\end{lemma}
+\begin{proof}
+We include the stopped-score argument to fix the direction of the
+two correlations \cite[Sections~2--3]{PK}. For target $Y$ assign
+score $q^k$ to each suffix of the observations matching the first
+$k\ge1$ letters of $Y$. Before $Y$ occurs, each match extends
+with probability $1/q$ and its score then increases by a factor
+$q$. The new length-one match has mean score one. Thus the total
+score has conditional mean increment one.
+
+Stop at $T_Y$, or at $T=\min(T_A,T_B)$ with $Y$ one of $A,B$.
+Summing the increments up to the stopping time truncated at $L$
+gives equality of expected score and expected truncated time.
+The score is bounded by $\sum_{k=1}^n q^k$. The times have finite
+mean by testing disjoint blocks of length $n$. Letting $L$ tend to
+infinity gives the one-word formula and
+\[
+ \E T=p a+(1-p)v=p u+(1-p)b.
+\]
+Solving gives \eqref{eq:p}. Both $a-u$ and $b-v$ are positive
+since a proper overlap weighs at most $\sum_{k=1}^{n-1}q^k<N$.
+\end{proof}
+
+Set $U=a-N$ and $V=b-N$. To maximize $p$ we will often use
+the increasing transform
+\begin{equation}\label{eq:h}
+ h=N(2-1/p)=\frac{N(u-\dd-v)}{N+V-v}\le u-\dd\le u-q.
+\end{equation}
+Indeed, on clearing denominators the first inequality reduces to
+$(u-\dd)V+(N-u+\dd)v\ge0$, and $\dd$ is a positive multiple
+of $q$. Equality in the first inequality holds precisely when
+$V=v=0$.
+
+Let $W$ be the longest suffix of $A$ that is a prefix of $B$.
+For a reversal $W$ is nonempty. Write
+\begin{equation}\label{eq:split}
+ A=LW,\quad B=WR,\quad |L|=|R|=t,\quad |W|=m=n-t,\quad d=\Per(W).
+\end{equation}
+All shorter forward overlaps are exactly the proper borders of $W$.
+Consequently $u=C(W,W)$. The first $d$ letters of $W$ form a
+primitive block, meaning that it is not a proper power. Repeating
+it in both directions defines a periodic sequence containing $W$.
+Say that the left end \emph{continues} if $L$ agrees with this
+sequence immediately before $W$. Define right continuation similarly.
+
+\begin{lemma}\label{lem:period}
+Two segments in this periodic sequence agreeing for $d-1$ letters
+start in the same position modulo $d$. If the left end fails to
+continue, every proper border of $A$ has length less than $d+t$.
+The analogous statement holds at the right end for $B$. If either end
+fails to continue, every reverse overlap from $B$ to $A$ has length
+less than $d+2t$.
+\end{lemma}
+\begin{proof}
+Two rotations of the primitive block that agree through position
+$d-1$ agree in the last position as well, by counting letters.
+Distinct rotations are distinct words. For a proper border of $A$
+of length $k\ge d+t$, comparing positions inside $W$ gives agreement
+over $k-t$ letters at shift $n-k$. Thus $d\mid(n-k)$. The equality
+of the two parts of $A$ gives period $n-k$ on $A$. Moving each
+letter of $L$ forward repeatedly by that shift reaches $W$, forcing
+left continuation. Reversing the argument works for $B$.
+
+For a reverse overlap of length $k\ge d+2t$, put $s=n-k$.
+The equality $B_{s+i}=A_i$ for $1\le i\le k$ compares two segments
+of $W$ at shift $s+t$ over $k-2t$ positions. Hence $d\mid(s+t)$.
+The first $t$ and last $t$ equalities match $L$ and $R$ to letters of
+$W$ in their required phases. Both ends therefore continue.
+\end{proof}
+
+
+\section{Rigidity and realization of the limit set}\label{sec:joint}
+
+We prove Theorem~\ref{th:spectrum}. First we approximate every finite
+pair by a point in the displayed list. We then construct reversals
+converging to every point of the list. All implicit constants below
+may depend on $q$.
+
+\subsection{Reduction to two short parameters}
+For any word $P$ of length $\ell$ and least period $e$,
+\begin{equation}\label{eq:perbound}
+ 0\le C(P,P)/q^\ell-1
+ \le \sum_{j\ge e}q^{-j}\le 2q^{-e}.
+\end{equation}
+In particular $u/N\le2q^{-t}$. From \eqref{eq:h},
+$0<2-1/p\le u/N$, and $0<g<u/N$. If $t\ge n/6$ this gives
+\eqref{eq:rate} with the point $(0,1/2)$.
+
+Suppose now that $t<n/6$ but $d\ge n/3$. A period of $A$ or $B$
+restricts to $W$ if shorter than $m$, so both least periods are
+at least $d$. A reverse overlap of length $n-s$ forces
+$s+t\ge d$. Indeed, if $s+t<m$, restricting the overlap to $W$
+gives period $s+t$ there. Thus
+\[
+ (U,V,u,v)/N=(0,0,x,0)+O_q(q^{-n/6}).
+\]
+This gives row I on substitution in \eqref{eq:p}.
+
+It remains to take $t<n/6$ and $d<n/3$. Put $K=(1-y)^{-1}$.
+A periodic word of length $\ell$ with primitive block of length
+$d$ has correlation $q^\ell K+O_q(q^d)$. All border lengths
+at least $d$ come from shifts divisible by $d$, and the shorter
+lengths and the omitted tail of the geometric series together
+cost $O_q(q^d)$. In particular $u/N=xK+O_q(q^{d-n})$.
+By Lemma~\ref{lem:period}, a word on a side that fails to continue
+has proper border weight $O_q(q^{d+t})$. Since $q^{n-d}$ exceeds
+this bound for all sufficiently large $n$, continuation on the right
+alone contradicts $U>V$.
+
+\subsection{The three continuation cases}
+If neither side continues, the normalized tuple $(a,b,u,v)/N$ is
+\[
+ (1,1,xK,0)+O_q(q^{d+2t-n}).
+\]
+For $t=d=1$ both words would be unbordered. For $q=2$, $t=1$
+and $d=2$, the ends of the alternating block must be duplicated.
+The two words then have no proper border longer than one, and
+both have a one-letter border exactly when $m$ is odd. These two
+exceptions give equal means. All other choices give row II.
+
+If just the left side continues, the tuple is
+$(K,1,xK,0)+O_q(q^{d+2t-n})$. We check the strict restriction $t<d$.
+If $t>d$, then
+\[
+ u\le 2q^{n-t}\le q^{n-d},\qquad
+ U\ge q^{n-d}+q^{n-2d},\qquad V=O_q(q^{d+t}).
+\]
+Here $d<t<n/6$, so $\dd>u$ for large $n$. If $t=d$, then $W$
+is the longest proper border of $A$, whence $u=U$. Every proper
+border of $B$ has length at most $m$ because $B$ contains $W$
+of least period $d$. The first $m$ letters of $A$ and $B$ are
+identical, so $v\ge V$. Again a reversal is impossible. For $t<d$
+we obtain row III.
+
+If both sides continue, $B$ is the shift by $t$ of $A$ in a common
+periodic sequence. Maximality of the overlap and $A\ne B$ imply
+$1\le t<d$. The shortest reverse shift is $d-t$. A smaller reverse
+shift would have to agree over a full period, contrary to primitivity.
+Summing over shifts congruent to $d-t$ modulo $d$ gives
+\[
+ (a,b,u,v)/N=(K,K,xK,(y/x)K)+O_q(q^{d-n}).
+\]
+The inequality $u>v$ precludes $d-t<t$, since one more letter in
+the longest match outweighs every shorter match combined.
+For $d=2t$ the approximating point is $(0,1/2)$, and for $d>2t$
+it belongs to row IV.
+
+In all these substitutions the normalized denominator in
+\eqref{eq:p} at the approximating tuple is bounded below by a
+positive absolute constant. The tuple entries are bounded, so
+the error in each coordinate is $O_q(q^{-n/6})$. This proves
+the uniform approximation by the list in \eqref{eq:families}
+together with $(0,1/2)$. The list including that point is closed.
+Indeed unbounded $t$ along a subsequence tending to infinity gives
+$(0,1/2)$, and fixed $t$ with $d\to\infty$ gives row I.
+Thus it contains every joint limit.
+
+\subsection{Realizing the list}
+For a finite block $P$ write $\fiw{P}{m}$ for the first $m$ letters
+of its infinite repetition. Word powers below denote concatenation.
+All the constructions use just two letters except one.
+
+\smallskip
+\noindent\emph{Row II.}
+For $d\ge2$ and $(t,d)\ne(1,2)$ take, as $j\to\infty$,
+\[
+ W=(0^{d-1}1)^j0,\qquad A=0^tW,\qquad B=W1^t .
+\]
+Both ends fail to continue. The only proper border of $A$ has length
+one. Its initial run of at least $d$ zeros never recurs, and the
+last two letters are $10$. The word $B$ is unbordered. For $t\ge2$
+its final run of $t$ ones occurs only at the end, and shorter
+suffixes start with $1$. For $t=1$, $d\ge3$, the last two letters
+are $01$ with the preceding letter $1$, whereas a prefix ending
+in $1$ has at least two zeros immediately before that $1$.
+The same reasoning excludes reverse matches with $A$.
+No forward match longer than $W$ is possible. Such a match would
+give $W$ a period $i$ with $1\le i<t$. For large $j$ this requires
+$d\mid i$, but the first $i$ letters of $W$ would have to be zero.
+Thus $\dd=q$, and $u$ grows without bound while $v=0$.
+
+For $q\ge3$, $t=1$, $d=2$, take $W=(01)^j0$, $A=0W$, $B=W2$.
+Again $\dd=q$ and $v=0$. For $d=1$, $t\ge2$, take
+\[
+ W=0^m,\qquad A=0^{t-1}1W,\qquad B=W1^t,\qquad m>t .
+\]
+Here $U=\sum_{i=1}^{t-1}q^i$, $V=v=0$ and
+$u=\sum_{i=1}^{m}q^i$. These are reversals and give row II
+in the limit. Letting $m=2t$ with $t\to\infty$ also gives $(0,1/2)$.
+Row I follows by letting $d$ tend to infinity in row II and taking
+a diagonal sequence of increasing lengths.
+
+\smallskip
+\noindent\emph{Row III.}
+For $t<d$ take $A=(0^{d-1}1)^j$ and form $B$ by removing the
+first $t$ letters of $A$ and appending $1^t$. The next periodic
+letter would have been $0$. No shorter forward shift can give
+the same phase. The left-only tuple calculated above gives
+$g\to y/(1-y)>0$ and a limiting $p>1/2$, so these are reversals
+for all sufficiently large $j$.
+
+\smallskip
+\noindent\emph{Row IV.}
+Read $A$ from the start of $(0^{d-1}1)^\infty$ and $B$ starting
+$t$ positions later, with $n=jd+d-t$. All border lengths of
+at least $d-1$ coincide for the two words. Neither has a border
+of length $d-t<k<d-1$. In $A$ such a prefix consists of zeros
+while the suffix contains a one. In $B$ the prefix ends in zero
+and the suffix ends in one. Both words have the regular border
+length $d-t$. Below that length, $A$ has every positive
+border length and $B$ has none, since $B$ ends in $1$ and starts
+with $d-t-1$ zeros. Consequently
+$\dd=\sum_{i=1}^{d-t-1}q^i>0$. The limiting probability exceeds
+$1/2$ because $2t<d$. This completes the proof of
+Theorem~\ref{th:spectrum}.\qed
+
+
+\section{The exact binary maximum}\label{sec:binary}
+
+We prove \eqref{eq:binary}. First take $n\ge11$. An overlap of
+length at most $n-2$ gives $u\le N/2-2$, and hence $p<2/3$
+by \eqref{eq:h}. We can thus focus on $A=\alpha W$, $B=W\beta$
+with $m=|W|=n-1$, provided we exhibit larger probabilities below.
+If $d=1$, the two noncontinuing ends give equal means, and left
+continuation alone gives $\dd=u$ and $v=0$. Right continuation
+alone gives $U<V$, and two continuations give $A=B$. If $d\ge5$, the
+longest proper border of $W$ has length at most $m-5$, so
+\[
+ u\le N/2+N/32-2,\qquad p<32/47 .
+\]
+It remains to consider $2\le d\le4$.
+
+\subsection{Eliminating continuations}
+Put $X=N/2^d$. The proper border of $W$ of length $m-d$
+contributes $X/2$. Every other proper border has length at most
+$m-2d$, since $m-2d\ge d-2$ and matches of length at least $d-1$
+fix the phase. Hence
+\begin{equation}\label{eq:ubinary}
+ 2u-N\le X+2X/2^d-4\le 3X/2-4 .
+\end{equation}
+For a failed continuation the corresponding proper border weight
+is at most $2^d-2$. Indeed the proof of Lemma~\ref{lem:period}
+needs only $d-1$ letters of agreement, so for $t=1$ any proper
+border of length at least $d$ forces continuation. A continuing
+side contributes at least $X$. Since $X>2(2^d-2)$ and $U>V$,
+if either side continues then the left does. If the right also
+continues, the reverse shift $d-1$ gives $v\ge 2X>V$ since
+$B$ has least period $d$. If it fails, then $V<X/2$.
+In both cases $2U-V+v>3X/2$. But \eqref{eq:p} gives
+\[
+ p>2/3\quad\Longleftrightarrow\quad
+ 2u-N>2U-V+v,
+\]
+which contradicts \eqref{eq:ubinary}.
+
+\subsection{The binary period table}
+Both end letters are now forced. If the primitive block is
+$P=w_1\cdots w_d$ and $r=m\bmod d$, then
+$\alpha=1-w_d$ and $\beta=1-w_{r+1}$. Up to exchanging the
+two letters the full lists of primitive blocks for $d=2,3,4$ are
+\[
+ \{\word{01}\},\quad
+ \{\word{001},\word{010},\word{011}\},\quad
+ \{\word{0001},\word{0010},\word{0011},\word{0100},
+                       \word{0110},\word{0111}\}.
+\]
+Table~\ref{tab:periods} keeps exactly the choices with $U>V$.
+Here $c_{P}=(2^d-1)u-2^{d-1}N$. The entries are independent of the
+number of full periods. To recover them, first sum the regular
+border contributions $2^m,2^{m-d},\ldots$ down to the last
+positive exponent. Test any remaining lengths $1,\ldots,d-2$
+in $W$. For $U,V$ test lengths $1,\ldots,d-1$, and for $v$
+test $1,\ldots,d$ by the same phase argument. This calculation
+uses just the first and last $d$ letters of the words.
+
+\begin{table}[htbp]
+\caption{Binary blocks with two failed continuations and $U>V$.
+The residue is computed from the word length $n$.}\label{tab:periods}
+\centering
+\begin{tabular}{cccrrrr}
+\toprule
+$d$ & $n\bmod d$ & $P$ & $U$ & $V$ & $v$ & $c_{P}$\\
+\midrule
+3 & 0 & $\word{010}$ & 2&0&2&$-4$\\
+3 & 2 & $\word{001}$ & 2&0&0&$-2$\\
+\midrule
+4 & 0 & $\word{0010},\word{0110}$ & 2&0&2&$-8$\\
+4 & 1 & $\word{0010}$ & 4&0&2&14\\
+4 & 2 & $\word{0001},\word{0011}$ & 2&0&0&$-2$\\
+4 & 3 & $\word{0100}$ & 2&0&2&$-4$\\
+4 & 3 & $\word{0001}$ & 6&0&0&26\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For example, in the fourth row $W=(0010)^{m/4}$. Its extra
+border of length one contributes $2$, and its regular sum is
+$(8N-16)/15$. The ends are $\alpha=\beta=1$, giving a two-letter
+border of $A$, none of $B$, and just a one-letter reverse match.
+In the last row $p=15N/(22N+64)$, smaller than
+$15(N-2)/(22N+4)$ from the preceding row when $N>8$.
+In the first two rows $p>15/22$ for $N\ge2048$. The four best
+period-four entries are all strictly between $32/47$ and $15/22$
+in that range, as is seen by cross multiplication. Thus period
+three wins where available. Substitution in \eqref{eq:p} proves
+\eqref{eq:binary} for $n\ge11$.
+
+\subsection{The initial lengths}
+The following finite calculation handles the remaining lengths. At
+length $j$, represent each binary word by its integer in
+$[0,2^j)$, allowing leading zeros. For each ordered pair $i,l$
+form
+\[
+ c_j(i,l)=\sum_{k=1}^j 2^k
+ \mathbf{1}\{i\bmod 2^k=\lfloor l/2^{j-k}\rfloor\}.
+\]
+Starting with an empty list, retain a pair precisely when
+\[
+ 0<c_j(i,i)-c_j(l,l)<c_j(i,l)-c_j(l,i).
+\]
+For each retained pair take $x'=c_j(i,i)-c_j(i,l)$ and
+$y'=c_j(l,l)-c_j(l,i)$. Keep the largest ratio
+$y'/(x'+y')$ by cross multiplication. For $j=1,2,3$ the list is
+empty. Table~\ref{tab:finite} gives all the remaining checks.
+This verifies the initial lengths of \eqref{eq:binary} and the
+exception at length four. Appendix~\ref{sec:check} gives an independent
+way to check the probabilities of the displayed constructions.
+
+\begin{table}[htbp]
+\caption{Exact binary enumeration. Counts include both symbol choices.}
+\label{tab:finite}
+\centering
+\begin{tabular}{crrcc}
+\toprule
+$n$&Reversals&$D_2(n)$&$M_2(n)$&Pairs attaining $M_2(n)$\\
+\midrule
+4 &8&2&$9/14$&2\\
+5 &46&10&$2/3$&2\\
+6 &210&18&$31/46$&2\\
+7 &908&42&$63/94$&2\\
+8 &3646&82&$16/23$&2\\
+9 &14776&170&$85/122$&2\\
+10&58620&338&$32/47$&4\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{The maximum with at least three letters}\label{sec:larger}
+
+Assume $q\ge3$ and $n\ge3$. We prove \eqref{eq:larger} directly
+by maximizing $h$ in \eqref{eq:h}. The constructions all have
+$A=\alpha W$, $B=W2$, where $W$ uses $0,1$. This choice makes
+$V=v=0$, so $h=C(W,W)-U$. Table~\ref{tab:many} gives the
+words. Each $W$ is $\fiw{P}{m}$ with $m=n-1$. The entry for
+$n=3$ uses the first two letters of $\word{010}$.
+
+\begin{table}[htbp]
+\caption{Words attaining the maximum for $q\ge3$.}
+\label{tab:many}
+\centering
+\begin{tabular}{lcccc}
+\toprule
+Condition&$P$&$\alpha$&$C(W,W)$&$U$\\
+\midrule
+$n$ even&$\word{01}$&$0$&$F_2$&$q$\\
+$n$ odd, $m\equiv0\pmod3$&$\word{010}$&$1$&$F_3+q$&$q^2$\\
+$n$ odd, $m\equiv1\pmod3$&$\word{001}$&$0$&$F_3$&$q$\\
+$n$ odd, $m\equiv2\pmod3$&$\word{010}$&$1$&$F_3$&$q$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The table follows by comparing the last two letters against the
+prefixes after summing the regular borders of $W$. For instance, if
+$3\mid m$ then $W$ ends in $10$ and starts in $01$, giving a
+one-letter extra border for $W$ and only the two-letter proper
+border $10$ for $A$. All four values of $h$ are positive, and
+$U>0$ in each case.
+
+If the forward overlap is shorter than $m$, then
+$u\le(q^m-q)/(q-1)<q^m-q$, below every proposed maximum.
+A constant $W$ cannot give a reversal, by the same argument as in
+the binary case. A nonconstant $W$ has longest proper border at
+most $m-2$, with equality only for a word of period two. If this
+length is absent, all proper borders together contribute less than
+$q^{m-2}$. Thus $C(W,W)\le F_2$, which settles even $n$ by
+\eqref{eq:h}. It also settles $n=3$.
+
+For odd $n\ge5$ the length $m$ is even. If $W$ alternates, a
+failed continuation on the left gives $U=0$. Indeed, the only
+possible proper border has length one and its occurrence would
+force continuation. The same holds on the right. If both sides
+continue their means agree. Thus $U>V$ requires $U\ge q^{m-1}$
+and $V=0$, giving
+\[
+ h\le q^m+\sum_{i=1}^{m-2}q^i-q^{m-1}<q^m.
+\]
+When $m=4$ the remaining periods are at least three, giving
+$u\le q^4+q$ and $h\le q^4$, as desired.
+For even $m\ge6$ and $d\ge4$,
+\[
+ h\le u<q^m+\frac{q^{m-3}}{q-1}
+      <q^m+q^{m-3}-q^2 ,
+\]
+which is below the period-three construction.
+
+It remains to study $d=3$, $m\ge6$. Every border of $W$ of
+length at least two is regular by Lemma~\ref{lem:period}. Thus
+$u=F_3$ or $F_3+q$. If $m\equiv1\pmod3$, length one is regular
+and \eqref{eq:h} suffices. If $m\equiv2\pmod3$ and $u=F_3$, it
+also suffices. We handle the remaining cases by examining the two
+end letters.
+
+A continuing side contributes at least $q^{m-2}$ and a failed
+side at most $q^2+q$. With just one continuation, $U>V$ forces
+$\dd\ge q^{m-2}-q^2-q>q^2$, enough for the bound. If both
+continue, all proper borders of length at least two agree in
+length for $A$ and $B$. The one-letter borders also agree in
+the two remaining cases. When $3\mid m$ both are present. When
+$m\equiv2\pmod3$ and $u=F_3+q$, the block must have the form
+$xxy$ with $x\ne y$, and neither is present. Thus both ends
+must fail to continue.
+
+If $3\mid m$, a one-letter border on either side would force
+continuation. Only length two is possible, so $\dd=q^2$ and
+$h\le F_3+q-q^2$. In the other case $W=(xxy)^jxx$. Each end
+letter equal to $x$ contributes borders of lengths one and two
+to its word, and every other allowed letter contributes none.
+Thus $\dd=q^2+q$ and $h\le F_3-q^2$. This proves the bound and
+completes \eqref{eq:larger}.
+
+
+\section{The largest waiting-time gap}\label{sec:gap}
+
+The previous sections optimize the probability. We now maximize
+$\dd$ subject to the two strict inequalities. A constant $A$
+cannot occur in a reversal. Indeed a nonconstant $B$ has
+$V\le\sum_{k=1}^{n-2}q^k$, so $\dd\ge q^{n-1}$. Unless
+the forward overlap has length $n-1$, we have $u<q^{n-1}$.
+At length $n-1$ the word $B$ ends with a different letter from
+its constant prefix, giving $V=0$ and $u=U$.
+
+Consequently $\dd\le U\le S_n$. To see the second inequality,
+note that a period-two word using two distinct letters has proper
+border weight exactly $S_n$. Any other nonconstant word has
+\[
+ U\le\sum_{k=1}^{n-3}q^k<q^{n-2}.
+\]
+This also excludes reversals for $n=2$, and for $n=1$ all means
+are equal. For $q\ge3$ and $n\ge3$, take
+$A=\fiw{01}{n}$ and $B=(\suff_{n-1}A)2$. Then $V=v=0$ and
+$u\ge q^{n-1}>S_n$, which proves sharpness.
+
+For binary $A=\fiw{01}{n}$ let $B$ consist of the last $n-1$
+letters of $A$ followed by a second copy of its final letter.
+The doubled last letter rules out any proper border of $B$ of
+length at least two, as well as any reverse overlap of that
+length or longer. The forward overlap
+is alternating. Summing its borders gives
+\[
+ (V,u,v)=
+ \begin{cases}
+ (0,2S_n,2)& n\text{ odd},\\
+ (2,2S_n+2,0)& n\text{ even}.
+ \end{cases}
+\]
+In odd lengths $n\ge5$ the reversal condition reduces to
+$S_n>2$, and the gap is $S_n$. In even lengths $n\ge4$ we
+obtain a reversal with gap $S_n-2$.
+
+For even $n$ the only possible improvement is a gap of $S_n$,
+since all gaps are even. This would force alternating $A$ and
+$V=0$. If the longest forward overlap has length at most $n-2$,
+its word is alternating and the sum of its borders is at most
+$S_n$. Hence $u\le\dd$. With overlap length $n-1$, the last
+letter of $B$ either continues the alternation, giving $V=S_n$,
+or repeats its predecessor, giving $V=2$. Neither is zero. This
+proves the gap formula and completes Theorem~\ref{th:extrema}.
+
+There is also rigidity at equality. For binary $n\ge5$, the only
+gap maximizers are the pair just given and its symbol exchange.
+Indeed $\sum_{k=1}^{n-3}2^k$ is strictly below the claimed maximum
+there, so $A$ alternates. In odd lengths the preceding overlap bound
+$u\le S_n$ again forces length $n-1$. In even lengths
+$V=2$, and a shorter overlap could work only if $u=S_n$ and
+$v=0$. This requires overlap length $n-2$, making the first
+letters of $A,B$ identical. Since $B$ has a one-letter border
+we get $v\ge2$, a contradiction. The final letter of $B$ is
+therefore forced in both cases.
+
+\section{Counting reversals with a prescribed advantage}\label{sec:count}
+
+We prove Theorem~\ref{th:count}. Write $c=2-1/q$, so $p_0=1/c$.
+If $t\ge2$, then $u\le\sum_{i=1}^{n-2}q^i<N/q$, which gives
+$p<p_0$ by \eqref{eq:h}. Thus any counted pair has the unique
+representation $A=\alpha W$, $B=W\beta$, where $m=n-1$.
+Choose $\alpha,W,\beta$ independently and uniformly. There are
+$q^{n+1}$ such triples. Let
+\[
+ X=C(W,W)-q^m,\qquad
+ Z=X-U+(1-1/q)(V-v).
+\]
+On distinct pairs a direct rearrangement of \eqref{eq:p} gives
+\begin{equation}\label{eq:excess}
+ p-p_0=\frac{Z}{c(a-u+b-v)}.
+\end{equation}
+The principal overlap $q^m$ has canceled. The remaining border
+weight $X$ can raise the probability above $p_0$ only if the
+other three terms allow it.
+
+\subsection{Upper bound}
+For a counted pair,
+\[
+ X\ge q+h-N/q=q+Nc(p-p_0)/p\ge q+cN\varepsilon .
+\]
+Let $k$ be the longest proper border length of $W$. Then
+$X<2q^k$, and the probability that a uniform $W$ has a specified
+border of length $i<m$ is exactly $q^{-i}$. Indeed the period
+$m-i$ leaves $m-i$ letters free, even if the two copies overlap.
+Summing over $i$ with $2q^i>q+cN\varepsilon$ gives probability
+$O_q((1+N\varepsilon)^{-1})$. Multiplication by $q^{n+1}$
+proves the upper estimate.
+
+\subsection{Controlling the two ends of a periodic block}
+For the matching lower estimate we prescribe a border, possibly
+longer than half of $W$. We need a bound independent of its length.
+
+\begin{lemma}\label{lem:many}
+There are constants $L\ge2$ and $\rho>0$ depending only on $q$
+with the following property. For $5\le D<m$, conditional on $W$
+having period $D$, with probability at least $\rho$ one has
+\[
+ U>V,\qquad U,V\le\sum_{j=1}^L q^j,\qquad
+ v\le\sum_{j=1}^{L+1}q^j.
+\]
+\end{lemma}
+\begin{proof}
+Sample $D$ independent uniform letters $P_1,\ldots,P_D$ and read
+them cyclically for $m$ positions to form $W$. This is precisely
+the conditional law. The period $D$ need not be minimal. Use
+indices modulo $D$, put $r=m\bmod D$ and impose the event
+\[
+ E=\{\alpha\ne P_0,\ \beta\ne P_{r+1}\}.
+\]
+On $E$ a proper border of either word has length $j<D$. In
+fact a border of length $j$ requires a match of $j-1$ letters
+between the prefix and suffix of $W$. If $j\ge D$, two rotations
+agree in $D-1$ positions and hence in every position. Comparing
+the additional letter would force one of the forbidden continuations.
+This also excludes $j-1\equiv m\pmod D$ regardless of $j$.
+
+For $j<D$ with $j-1\not\equiv m\pmod D$, the required match
+equates $P_i$ and $P_{i+m-j+1}$ for $1\le i\le j-1$. Draw a
+directed edge for each equality. There are no loops and each
+vertex has at most one incoming and one outgoing edge. A path
+of $s$ edges imposes $s$ independent equalities, and a cycle of
+$s\ge2$ edges imposes $s-1\ge s/2$. Thus the probability of
+this match is at most $q^{-(j-1)/2}$. In particular,
+\[
+ \Prob(E,\ \text{a proper border on either side exceeds }L)
+ \le 2\sum_{j>L}q^{-(j-1)/2}.
+\]
+
+The probability of $E$ and $U\ne V$ is bounded below uniformly
+in $D,r$. If $r\ne0$, prescribe $P_0\ne P_r=\alpha$ and
+$P_1=P_{r+1}\ne\beta$. These requirements are consistent even
+for $r=1$ or $D-1$. Only $A$ has a one-letter border. If $r=0$,
+prescribe $P_0=P_1=P_2\ne P_{D-1}=\alpha$ and $\beta\ne P_1$.
+Only $A$ has a two-letter border. Either assignment involves at
+most six letters and has probability at least $q^{-6}$. Different
+border sets give different weights by uniqueness of base-$q$ digits.
+
+Choose $L$ so the tail bound is below $q^{-6}/2$. The event
+that $E$ holds, $U\ne V$ and both words have no longer proper
+border is invariant under reversing both words and interchanging
+them. This operation preserves the conditional law, since reversing
+$W$ preserves period $D$, and it exchanges $U,V$. At least
+$q^{-6}/4$ of the conditional mass therefore has $U>V$ and the
+claimed bounds on $U,V$. A reverse match of length $j\ge2$ yields
+a proper border of $B$ of length $j-1$ by deleting the first
+matched letter. This proves the bound on $v$ as well.
+\end{proof}
+
+\subsection{Lower bound}
+Choose a fixed integer $K$ so large that
+$q^K\ge16$ and $q^K\ge4\sum_{i=1}^{L+1}q^i$. Set
+\[
+ k=K+\lceil\log_q(1+N\varepsilon)\rceil,\qquad D=m-k .
+\]
+Taking $\eta_q$ sufficiently small and $n_q$ sufficiently large
+ensures $D\ge5$ throughout the asserted range. For instance it
+suffices to take $\eta_q=q^{-K-8}$ and $n_q=K+8$.
+The event of period $D$ has probability $q^{-k}$ and gives
+$X\ge q^k$. On the event in Lemma~\ref{lem:many}, the two words
+are distinct, $U>V$ and $Z\ge q^k/2$. Since $a,b<2N$ and
+$c<2$, equation \eqref{eq:excess} gives
+\[
+ p-p_0\ge q^k/(16N)\ge\varepsilon .
+\]
+The resulting count is at least $\rho q^{n+1-k}$, as required.
+This proves Theorem~\ref{th:count}.\qed
+
+\section{A divisor sum for the total excess}\label{sec:arith}
+
+Keep $m=n-1$ and the uniform triple $\alpha,W,\beta$ from
+Section~\ref{sec:count}. We will condition on a long border of
+$W$ and compare the two ends on the resulting cycle. A border of
+length $i$ costs probability $q^{-i}$ and typically allows an
+excess of size $q^i/N$ when both periodic continuations fail.
+To determine the coefficient, one must retain the placement of
+the ends on the cycle.
+
+\subsection{The comparison at the two ends}
+Take independent uniform letters $(P_j)_{j\in\mathbb Z}$, and two
+further independent uniform letters $\alpha,\beta$. Fix
+$r\in\mathbb Z$. For $j\ge0$ write
+\[
+ B_j=\{P_1\cdots P_j=P_{r-j+1}\cdots P_r\},\quad
+ \alpha_j=\mathbf 1_{\{\alpha=P_{r-j}\}},\quad
+ \beta_j=\mathbf 1_{\{\beta=P_{j+1}\}} .
+\]
+The empty match $B_0$ always holds. Put
+\[
+ E_r=\{\alpha\ne P_0,\ \beta\ne P_{r+1}\},\qquad
+ U_r=\sum_{j\ge0} q^{j+1}\alpha_j\mathbf 1_{B_j},\qquad
+ V_r=\sum_{j\ge0} q^{j+1}\beta_j\mathbf 1_{B_j}.
+\]
+If $j\ne r$, the $j$ letter equalities of $B_j$ use a nonzero
+shift on a line. They form disjoint paths and have probability
+$q^{-j}$ of holding simultaneously. Thus the sums are almost
+surely finite. When $j=r\ge0$ the match is automatic but both
+indicators vanish on $E_r$. Define
+\[
+ \kappa_r=\Prob(E_r,\ U_r>V_r),\qquad
+ \kappa=\kappa_{-2},\qquad \Delta_r=\kappa_r-\kappa .
+\]
+For $r\le-2$ the two sequences of end letters and the two letters
+in the exclusions are mutually independent. This is the law used
+for $\kappa$. Truncating the sums at $j=L$ changes the probability
+by at most $\sum_{j>L}q^{-j}$. For $r>2L+1$ the truncated law,
+including the two exclusions, is the same as for $r=-2$.
+Taking $L=\lfloor(r-2)/2\rfloor$ for $r\ge2$ proves exponential
+decay and gives a finite procedure for approximating the constants.
+
+\begin{lemma}\label{lem:signs}
+For every $q\ge2$, $\kappa_0<\kappa<\kappa_{-1}$.
+\end{lemma}
+\begin{proof}
+Reflection about the midpoint between indices $1$ and $r$,
+combined with swapping $\alpha,\beta$, interchanges the sums and
+preserves $E_r$. Hence $2\kappa_r$ equals
+$(1-1/q)^2$ times the conditional probability, given $E_r$, that
+at some match $B_j$ the indicators differ. This uses uniqueness
+of base-$q$ digits. Call such a match a discrepancy.
+
+Set $d_0=2(q-1)/q^2$. For independent ends a discrepancy at $0$
+has probability $d_0$. There is also positive probability of a
+first discrepancy at $1$, for instance by taking $\alpha=\beta$
+and imposing $B_1$ followed by a discrepancy. For $r=0$ the
+index $0$ is excluded. At $j\ge1$ the two tested letters
+$P_{-j},P_{j+1}$ are fresh, and conditioning on $E_0$ leaves
+the $P$'s independent and uniform. The union bound gives probability
+at most $d_0\sum_{j\ge1}q^{-j}=d_0/(q-1)$. This proves the first
+strict inequality.
+
+For $r=-1$ the ends remain independent of one another and of
+$(\alpha,\beta)$ given $E_{-1}$. Both extra letters must avoid
+the same symbol $P_0$. Their chance of equality therefore rises
+from $1/q$ to $1/(q-1)$. Fix these two letters. The discrepancy
+probability at $0$ is still $d_0$. The probability of a first
+discrepancy at $1$ is $d_0/q$ for equal letters and
+$(1-2/q)d_0/q$ for unequal ones. Indeed on $B_1$ the common
+letter must avoid the two distinct symbols to avoid a discrepancy
+at $0$. For unequal letters the chance of a first discrepancy
+at $j\ge2$ is bounded in total by
+\[
+ d_0\sum_{j\ge2}q^{-j}=\frac{d_0}{q(q-1)}
+       \le \frac{2d_0}{q^2}.
+\]
+This is strictly smaller than the gain at $1$ for $q>2$. For
+$q=2$ the union bound is strict, since on $B_2$ a constant
+two-letter block gives a discrepancy at $0$ and the two fresh
+letters can still give one at $2$. Thus equal extra letters
+strictly increase the probability, proving the claim.
+\end{proof}
+
+\subsection{Uniform estimates on a cycle}
+For $1\le i<m$ put $D=m-i$ and let $r_D$ be the representative
+of $m$ modulo $D$ in $[-D/2,D/2)$. Let $\mathcal P_i$ denote the
+event that $W$ has border $i$, and $\mathcal L_i$ the event that
+$i$ is its longest proper border length. Under $\mathcal P_i$ read
+$P_1,\ldots,P_D$ cyclically as in Lemma~\ref{lem:many}.
+Put
+\[
+ A_D=\{\alpha\ne P_0,\ \beta\ne P_{m+1},\ U>V\}.
+\]
+The two exclusions and both weights now refer to the finite word.
+Define $Y=N(p-p_0)_+$ if $U>V$, and $Y=0$ otherwise, including
+when $A=B$. For distinct $A,B$, $U>V$ and $p>p_0$ already imply
+a reversal.
+
+\begin{lemma}\label{lem:cycle}
+Uniformly in $m,i$, for some $\gamma>0$,
+\begin{align}
+ \Prob(A_D\mid\mathcal P_i)
+      &=\kappa_{r_D}+O_q(q^{-\gamma D}), \label{eq:cycp}\\
+ \E\left[\left|q^{-i}Y\mathbf 1_{\mathcal L_i}
+        -c^{-2}\mathbf 1_{A_D}\right|\,\middle|\,\mathcal P_i\right]
+      &=O_q(q^{-\gamma\min(i,D)}). \label{eq:cycy}
+\end{align}
+\end{lemma}
+\begin{proof}
+For a border of $W$ of length $0\le j<m$, the tests $\alpha_j,\beta_j$
+on the cycle say exactly whether it extends to a proper border
+of $A,B$, respectively, of length $j+1$. This represents $U,V$
+by the preceding sums with $j<m$ and cyclic indices.
+On the two exclusions all terms with $j\equiv m\pmod D$
+vanish. Other matches with $j<D$ have probability at most
+$q^{-j/2}$ by the path and cycle argument of
+Lemma~\ref{lem:many}. A noncongruent match with $j\ge D$ forces a
+nontrivial rotation symmetry of the block. The probability of
+any such symmetry is at most
+$\sum_{e=1}^{\lfloor D/2\rfloor}q^{e-D}=O_q(q^{-D/2})$,
+by considering the least cyclic period.
+Take $L=\lfloor D/6\rfloor$. For large $D$ all indices needed
+through $L$, including $0$ and $r_D+1$, lie in an interval of
+fewer than $D$ consecutive integers, since $|r_D|\le D/2$.
+Their joint law agrees with the one on the line. The two
+truncation errors prove \eqref{eq:cycp}.
+
+For \eqref{eq:cycy} write $\ell=\min(i,D)$. On $\mathcal L_i$,
+$Y\le X/c\le 2q^i/c$ by the upper bound argument of
+Section~\ref{sec:count}. Thus it suffices to consider large $\ell$.
+Outside a set of conditional probability $O_q(q^{-\ell/5})$, every
+noncongruent match has length less than $\lfloor \ell/2\rfloor$,
+by the same two estimates. The longest proper border is then
+$i$, and all shorter congruent lengths are at most $i-D$.
+With $\delta=q^{-\ell/3}$, geometric summation gives
+\[
+ q^{-i}(X,U,V,v)=(1,q \alpha_i,q \beta_i,q^2 \alpha_i \beta_i)+O_q(\delta).
+\]
+Indeed a reverse match of length $j+2$ requires a match of
+length $j$ in $W$ and both extensions, and the possible
+length-one reverse match costs at most $q$. Here $D\ge2$ so
+the length $i+2$ is admissible. Consequently
+\[
+ q^{-i} Z=(1-q \alpha_i)(1+(q-1)\beta_i)+O_q(\delta).
+\]
+If $\alpha_i=1$ then $Z<0$ whenever the words are distinct.
+If $\alpha_i=0$ and $\beta_i=1$ then $U<V$. Only the case $\alpha_i=\beta_i=0$
+can contribute. There $q^{-i}Z=1+O_q(\delta)$ and
+$(a-u+b-v)/N=c+O_q(q^{-D})$.
+Use \eqref{eq:excess} and note that $\alpha_i=\beta_i=0$ gives
+the two exclusions defining $A_D$. This proves \eqref{eq:cycy},
+for example with $\gamma=1/16$, upon adjusting constants for
+bounded $\ell$.
+\end{proof}
+
+\subsection{From periods to divisors}
+We prove \eqref{eq:arithmetic}. Every positive contribution to
+$\mathcal E_q(n)$ has shift one and $X\ge q$, by
+Section~\ref{sec:count}. There are $q^{n+1}$ triples and
+$\Prob(\mathcal P_i)=q^{-i}$. Therefore
+\begin{align*}
+ \mathcal E_q(n)
+  &=q\sum_{i=1}^{m-1} q^{-i}
+       \E[Y\mathbf 1_{\mathcal L_i}\mid\mathcal P_i]\\
+  &=\frac q{c^2}\sum_{D=1}^{m-1}\kappa_{r_D}+O_q(1).
+\end{align*}
+The errors of Lemma~\ref{lem:cycle} are summable from both ends.
+For each $D$, replacing $\Delta_{r_D}$ by the sum of $\Delta_r$
+over all $r\equiv m\pmod D$ costs $O_q(q^{-D/4})$. On summing
+and interchanging the absolutely convergent sums we obtain
+\[
+ \sum_{D=1}^{m-1}\Delta_{r_D}
+   =\sum_{r\in\mathbb Z}\Delta_r\,
+       \#\{1\le D<m:D\mid m-r\}+O_q(1).
+\]
+For $|r|<m$ the count differs from $\tau(|m-r|)$ by at most
+one. For the remaining $r$ the total error is bounded by
+$O_q(\sum_{|r|\ge m}(m+|r|)q^{-|r|/2})$, including the special
+index $r=m$. This proves the expansion.
+
+\subsection{Isolating a large divisor count}
+Wigert's theorem \cite{Wigert} gives
+\[
+ \limsup_{M\to\infty}
+ \frac{\log \tau(M)\log\log M}{\log M}=\log 2 .
+\]
+It implies the upper bound in \eqref{eq:wig} by \eqref{eq:arithmetic}. We
+bound the terms with $|r|\le n$ by the maximum divisor count
+up to $2n$ times the summable weights. Larger $|r|$ are handled
+by exponential decay. For the reverse bound we
+isolate one of the shifts $r_*=0,-1$.
+
+Fix $0<\epsilon<1$ and take $M$ tending to infinity along a
+sequence attaining Wigert's limit superior. Put $H=\lfloor
+M^\epsilon\rfloor$. We claim that some $1\le t\le H$ satisfies
+\begin{equation}\label{eq:nearby}
+  \tau(Mt-s)\le(\log M)^{O_\epsilon(1)}
+  \qquad(0<|s|\le 2(\log M)^2).
+\end{equation}
+Let $d_H(x)$ count the divisors at most $H$ of a positive
+integer $x$. For each such $s$, the congruence $Mt\equiv s\pmod d$
+is soluble only if $g=\gcd(M,d)$ divides $s$, and then specifies
+one class modulo $d/g$. Hence
+\[
+ \frac1H\sum_{t=1}^H d_H(Mt-s)
+ \le 1+\sum_{g\mid |s|}\sum_{k\le H/g}\frac1k
+ \le 1+\tau(|s|)(1+\log H).
+\]
+Summing over $s$ gives a choice of $t$ for which all these short
+divisor counts are $O((\log M)^5)$. For $x\le 2MH$, each prime
+factor larger than $H$ is kept separately. Group the smaller
+prime factors, with repetition, by filling each group until the
+next factor would make its product exceed $H$. The products of
+any two consecutive groups multiply to more than $H$.
+There are $O_\epsilon(1)$ groups and separate large factors in
+total. Each group has at most $d_H(x)$ divisors. Submultiplicativity
+of $\tau$ proves \eqref{eq:nearby}.
+
+Take $m=Mt+r_*$ and $n=m+1$. The part of the divisor sum with
+$|r|>(\log M)^2$ is $o(1)$ by the trivial bound on $\tau$.
+All terms left except $r_*$ contribute at most a power of
+$\log M$ in absolute value. The selected term has magnitude at least
+$|\Delta_{r_*}|\tau(M)$, larger than every fixed power of $\log M$
+along this sequence. Its sign is given by Lemma~\ref{lem:signs}.
+Since $\log n\le(1+\epsilon)\log M+O(1)$, each sign in
+\eqref{eq:wig} gives a limit superior at least
+$(\log 2)/(1+\epsilon)$. Letting $\epsilon$ decrease to zero
+proves Theorem~\ref{th:arithmetic}.\qed
+
+\subsection{An asymptotic formula between consecutive thresholds}
+The same comparison also gives the leading coefficient in
+Theorem~\ref{th:count} when the threshold moves between two
+consecutive powers. The coefficient can vary along subsequences.
+
+\begin{corollary}\label{cor:windows}
+Suppose $k$ and $m-k$ both tend to infinity. Uniformly for $z$
+in a compact subinterval of $(1/q,1)$,
+\[
+ q^{k-n-1}R_n\!\left(\frac{zq^k}{c^2N}\right)
+   =\sum_{j=0}^{m-k-1}q^{-j}\kappa_{r_{m-k-j}}+o(1).
+\]
+For every fixed integer $r$ the left-hand side has subsequential
+limit $\kappa_r+\kappa/(q-1)$.
+\end{corollary}
+\begin{proof}
+With longest proper border $i$ we have $Y\le 2q^i/c$.
+Thus no $i<k-C_q$ contributes for a sufficiently large fixed $C_q$.
+Writing $i=k+j$, the normalized count is the sum of $q^{-j}$
+times the conditional probabilities under $\mathcal P_i$ that
+$q^{-i}Y\mathbf 1_{\mathcal L_i}\ge zq^{-j}/c^2$.
+For fixed $j$ the threshold stays away from $0$ and $1/c^2$.
+Lemma~\ref{lem:cycle} and Markov's inequality give $o(1)$ for
+$j<0$ and $\kappa_{r_{m-i}}+o(1)$ for $j\ge0$. A geometric
+tail bound proves the formula.
+
+Take $m=D\lfloor\sqrt D\rfloor+r$, $k=m-D$, with $D\to\infty$.
+Then $r_D=r$ eventually, while for each fixed $j\ge1$,
+$r_{D-j}=j\lfloor\sqrt D\rfloor+r$ eventually tends to infinity.
+The limit follows from exponential decay of $\Delta_r$.
+\end{proof}
+
+\section{Joint moments at different word lengths}\label{sec:averages}
+
+In \eqref{eq:arithmetic} a single shifted divisor count affects
+several lengths. Different shifts make negligible mixed
+contributions on the scale in \eqref{eq:moments}. We give
+the short number-theoretic argument for all real $s>0$.
+General bounds on shifted multiplicative functions are studied
+by Nair and Tenenbaum \cite{NT}. Here it suffices to obtain
+an estimate of smaller order at each fixed nonzero shift.
+
+\begin{lemma}\label{lem:mixed}
+For $s>0$ and $\lambda_s=2^s-1$ we have
+\begin{equation}\label{eq:single}
+ \sum_{n\le x}\tau(n)^s\sim C_s x(\log x)^{\lambda_s}.
+\end{equation}
+For any fixed positive integer $h$ and any $u,v>0$ with $u+v=s$,
+\begin{equation}\label{eq:mixed}
+ \sum_{n\le x}\tau(n)^u\tau(n+h)^v=o(x(\log x)^{\lambda_s}).
+\end{equation}
+\end{lemma}
+\begin{proof}
+We recall the standard one-variable calculation, including its
+normalization. Define a nonnegative multiplicative function $g_s$
+by $g_s(p^j)=(j+1)^s-j^s$ for $j\ge1$. Then
+$\tau(n)^s=\sum_{d\mid n}g_s(d)$. As $t\downarrow0$,
+\[
+ \sum_{d\ge1}\frac{g_s(d)}{d^{1+t}}
+ \sim C_s\Gamma(2^s)t^{-\lambda_s}.
+\]
+Indeed, factoring out $\zeta(1+t)^{\lambda_s}$ leaves Euler
+factors $1+O_s(p^{-2})$ uniformly, with product at zero equal
+to $C_s\Gamma(2^s)$. Karamata's Tauberian theorem
+\cite[Theorem~1.7.1]{BGT} for the measure with mass $g_s(d)/d$
+at $\log d$ gives
+$\sum_{d\le x}g_s(d)/d\sim C_s(\log x)^{\lambda_s}$.
+Summing $g_s(d)\lfloor x/d\rfloor$ gives the upper bound in
+\eqref{eq:single}. For the lower bound retain $d\le x/\log x$,
+where the floor changes the summand by a relative $o(1)$.
+
+Fix $K>4$, put $y=x^{1/K}$ and let $a(n)$ be the factor of $n$
+formed from all prime powers with prime at most $y$, including
+their full multiplicities. Submultiplicativity of $\tau$ and
+\eqref{eq:single} give
+\begin{align*}
+ \sum_{n\le2x}\tau(n)^s\log a(n)
+ &\le \sum_{p\le y}\sum_{j\ge1} (j+1)^s\log p
+              \sum_{m\le2x/p^j}\tau(m)^s\\
+ &\ll_s x(\log x)^{\lambda_s}\log y .
+\end{align*}
+Here $\sum_{p\le y}(\log p)/p\ll\log y$ follows by counting
+prime divisors in $\lfloor y\rfloor!$. Thus the terms with
+$a(n)>x^{1/4}$ carry at most $O_s(1/K)$ of the moment scale.
+By H\"older's inequality, terms in \eqref{eq:mixed} where either
+$a(n)$ or $a(n+h)$ exceeds $x^{1/4}$ contribute
+$O_{u,v}(K^{-\min(u,v)/s}x(\log x)^{\lambda_s})$ for large $x$.
+
+On the remaining terms there are at most $2K$ prime factors
+above $y$, counted with multiplicity, in each integer. We may
+replace each divisor count by that of the small-prime factor
+at a cost bounded in terms of $s,K$. Expand these powers with
+$g_u,g_v$. For $d,e\le x^{1/4}$ the conditions $d\mid n$ and
+$e\mid n+h$ require $\gcd(d,e)\mid h$ and give at most
+$2hx/(de)$ choices, since the least common multiple is at most
+$\sqrt x$. Hence the remaining sum is
+\[
+ \ll_{s,K,h}x
+  \left(\sum_{d\le x^{1/4}}\frac{g_u(d)}d\right)
+  \left(\sum_{e\le x^{1/4}}\frac{g_v(e)}e\right)
+ \ll_{u,v,K,h} x(\log x)^{\lambda_u+\lambda_v}.
+\]
+Since $\lambda_s-\lambda_u-\lambda_v=(2^u-1)(2^v-1)>0$,
+letting first $x$ and then $K$ tend to infinity proves
+\eqref{eq:mixed}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:moments}]
+Put $t_r(n)=\tau(|n-1-r|)$. First retain a finite set $I$ of
+shifts. For each $\epsilon>0$ and arbitrary $t_r\ge0$,
+\begin{align*}
+ \left|\Phi\left(\sum_{r\in I}t_r\mathbf b_r\right)
+             -\sum_{r\in I}t_r^s\Phi(\mathbf b_r)\right|
+ \le \epsilon\sum_{r\in I}t_r^s+
+ C_{\epsilon,I,\Phi}\sum_{\substack{r,j\in I\\ r<j}}(t_rt_j)^{s/2}.
+\end{align*}
+Indeed, normalize $\sum t_r^s=1$. The left side is continuous
+and vanishes at the coordinate vertices. Off their neighborhoods
+the sum of mixed terms has positive minimum. Apply this estimate
+with $t_r=t_r(n)$ and sum. By Lemma~\ref{lem:mixed}, each diagonal
+term has the asserted limit, while the mixed terms tend to zero
+after normalization. For fixed shifts the absolute values affect only a bounded
+initial segment. Use the lemma up to $x+O_I(1)$ after reindexing. Let $\epsilon$
+tend to zero.
+
+For completeness, the normalized $s$th moment of $t_r(n)$ is
+$O_s((1+|r|)^s)$ uniformly for $x\ge3$. For $|r|\le2x$ use
+\eqref{eq:single} up to $4x$, and otherwise use $\tau(m)\le m$
+for $m\ge1$. Exponential decay of $\mathbf b_r$ therefore makes
+the normalized $s$th moment of the omitted tail tend to zero
+uniformly, by Minkowski's inequality for $s\ge1$ and
+subadditivity of the $s$th power otherwise. The bounded error
+in \eqref{eq:arithmetic} has vanishing normalized moment as
+$x\to\infty$. Finally continuity on the unit sphere and
+homogeneity give
+\[
+ |\Phi(z+w)-\Phi(z)|\le\epsilon |z|^s+C_{\epsilon,\Phi}|w|^s
+\]
+by separating $|w|\le\delta |z|$ from its complement.
+The truncated sums have bounded normalized moments independently
+of $I$. Taking $I=[-R,R]\cap\mathbb Z$ and then letting $R$
+increase proves the claim.
+\end{proof}
+
+\section{The bounded term and the generating function}\label{sec:bounded}
+
+The error in \eqref{eq:arithmetic} retains information about
+short periods. Its dependence on the length admits a uniform
+description. Recall that $m=n-1$ and $b_r=q\Delta_r/c^2$.
+Put $B_q(z)=\sum_{r\ge-1}b_r z^{r+1}$, analytic for
+$|z|<\sqrt q$. Write $\gamma_{\rm E}$ for Euler's constant.
+
+\begin{theorem}\label{th:bounded}
+There exist a real constant $C$, real functions $P_D$ of period
+$D$ on the integers, and $\eta>0$, all depending on $q$, such that
+$\|P_D\|_\infty=O_q(q^{-\eta D})$ and
+\begin{equation}\label{eq:bounded}
+ G_q(n)=\sum_{r\ge-1}b_r\tau(|m-r|)
+       +C+\sum_{D\ge1} P_D(m)+O_q(q^{-\eta n}).
+\end{equation}
+For a root of unity $\zeta$ of order $e$ put
+\[
+ C(\zeta)=\mathbf 1_{\{\zeta=1\}} C+
+       \sum_{\substack{D\ge1\\e\mid D}}\frac1D
+       \sum_{a=0}^{D-1}P_D(a)\zeta^{a+1}.
+\]
+Then
+\begin{equation}\label{eq:fourier}
+ \frac1x\sum_{1\le n\le x}G_q(n)\zeta^n
+ =\frac{B_q(\zeta)}{e}
+   \big(\log x+2\gamma_{\rm E}-1-2\log e\big)
+   +C(\zeta)+O_{q,e}(x^{-1/2}).
+\end{equation}
+The series $\sum_{n\ge1}\mathcal E_q(n)z^n$ has the unit circle
+as a natural boundary.
+\end{theorem}
+
+In particular, \eqref{eq:fourier} gives a second term in the
+mean at every fixed residue class by finite Fourier inversion.
+The constants below use the same comparison of ends as in
+Section~\ref{sec:arith}. For a fixed pair, the usual generating function
+of the stopping time is rational by a finite state calculation.
+Here the index is the target length and the sum ranges over all
+qualifying races at that length.
+
+\subsection{Short periods}
+For $i,D\ge1$ with $i+D=m$, put
+\[
+ F_{i,D}=q^{1-i}\E[Y\mathbf1_{\mathcal L_i}\mid\mathcal P_i],
+ \qquad Q_D(m)=a_q+\sum_{r\equiv m\bmod D}b_r .
+\]
+Then $\mathcal E_q(n)=\sum_{D=1}^{m-1}F_{m-D,D}$, and by
+Lemma~\ref{lem:cycle} and the exponential decay of $b_r$,
+\begin{equation}\label{eq:bulk}
+             F_{i,D}=Q_D(m)+O_q(q^{-\gamma\min(i,D)})
+\end{equation}
+for some $\gamma>0$. We will replace the error by two
+absolutely summable families.
+
+For $D\ge2$ sample a uniform block of length $D$ and the two
+independent end letters. Write $\pi_D(m)$ for the probability
+that the block is primitive, both exclusions in $A_D$ hold and
+the comparison $U>V$ holds when the cyclic sums are restricted
+to $0\le j\le D-2$. Use $m$ for the final cyclic index, so
+this is a periodic function. Put $\pi_1=0$ and set
+\[
+ L_D(m)=\frac{q\,\pi_D(m)}{c(c-2q^{-D})},\qquad
+ P_D(m)=L_D(m)-Q_D(m).
+\]
+For example, for $q=2$, $D=3$ the two excluded continuations
+leave exactly two successful blocks out of $32$ triples when
+$m\equiv1,2\pmod3$, and none when $3\mid m$.
+Thus $L_3(m)$ is $1/15$ in the first two classes and zero
+in the last. At $m=10$ the full sum $F_{7,3}$ is $4/61$.
+
+We claim, uniformly for $m\ge 3D$,
+\begin{equation}\label{eq:endD}
+             |F_{i,D}-L_D(m)|\le 2q\,q^{D-i}.
+\end{equation}
+
+For $D=1$ a constant $W$ gives no reversal. For $D\ge2$ the
+longest proper border is $i$ exactly when the block is primitive.
+A nonprimitive block gives a shorter period. For a primitive
+block every border of length at least $D-1$ fixes the phase, and
+the largest proper one is $i$. In the following bounds put
+$T=q^D$, $R=q^i\ge T^2$, $K=(1-1/T)^{-1}$. The regular border
+sum for $X$ differs from $KR$ by an omitted tail of size at
+most $q/(q-1)$, and all irregular borders together have weight
+below $\sum_{j=0}^{D-2}q^j<T/(q(q-1))$.
+The two errors have opposite signs, so $|X-KR|\le T/2$.
+
+A failed left continuation gives $U<T/(q-1)$, and a
+failed right continuation gives the same bound for $V$.
+Either failure implies
+$v<qT/(q-1)$. If $\alpha_i=1$ then $U\ge qR$. When also $\beta_i=1$
+we have $V<q^2R\le v$, and otherwise $(1-1/q)V<T/q$.
+Thus $Z\le(4/3-q)R+T<0$. If only the right end continues
+then $U<V$. With both continuations excluded,
+$Z\ge R-2T>0$ and the comparison $U>V$ uses just the
+restricted sums in $\pi_D(m)$.
+
+In this last case put $d=c-K/(qT)$, $H=(a-u+b-v)/N$. Then
+\[
+ |Z-KR|\le 5T/2,\qquad |H-d|\le 5T/(2N)
+\]
+by the preceding bounds and $N=qTR$. We have $d\ge4/3$,
+$H\ge1$ and $K/d=1/(c-2/T)\le1$. On $U>V$, by
+\eqref{eq:excess},
+\[
+ \left|\frac{Y}{R}-\frac{K}{cd}\right|
+ \le\frac{5T}{2cH}\left(\frac1R+\frac{K}{dN}\right)
+ \le\frac{2T}R .
+\]
+Averaging proves \eqref{eq:endD}.
+Letting $i$ increase at fixed $D$ in each residue class and
+using \eqref{eq:bulk} shows that
+$\|P_D\|_\infty=O_q(q^{-\gamma D})$.
+
+\subsection{Short borders}
+For the other end, take the independent ends on the line at
+$r=-2$ in Section~\ref{sec:arith}. Use the same events $B_j$
+and indicators $\alpha_j,\beta_j$, with no exclusions. Write $I$ for the
+largest $j$ with $B_j$ true. Put
+\[
+ X'=\sum_{j\ge1}q^j\mathbf1_{B_j},\qquad
+ v'=q\mathbf1_{\{\alpha=\beta\}}+
+      \sum_{j\ge0}q^{j+2}\alpha_j \beta_j\mathbf1_{B_j}.
+\]
+Let $U'=U_{-2},V'=V_{-2}$ and
+$Z'=X'-U'+(1-1/q)(V'-v')$. Define
+\[
+ \ell_i=\frac q{c^2}\E\!\left[(Z')_+
+           \mathbf1_{\{I=i,\ U'>V'\}}\right]\qquad(i\ge1).
+\]
+For $1\le i\le m/8$ we have, with some $\xi>0$,
+\begin{equation}\label{eq:endi}
+                F_{i,D}=\ell_i+O_q(q^{-\xi m}).
+\end{equation}
+Indeed $\Prob(\mathcal P_i)=q^{-i}$, so we may use the
+unconditional expression $F_{i,D}=q\E[Y\mathbf1_{\mathcal L_i}]$.
+Take $J=\lfloor m/3\rfloor$. All comparisons through $J$ have
+identical joint laws in both models since they use disjoint
+blocks of $J+1$ letters at the two ends. On the event that the
+largest match through $J$ is $i$, every truncated weight is
+$O_q(q^i)$. The union bound for a longer match is $O_q(q^{-J})$
+in each model. Dropping that possibility in the comparison of
+the two expectations costs $O_q(q^{i-J})$, since only values
+at longest match $i$ enter. On the retained event the normalized
+denominator in \eqref{eq:excess} is $c+O_q(q^{i-m})$.
+Replacing it by $c$ costs $O_q(q^{2i-m})$ or less.
+This proves \eqref{eq:endi}.
+
+Letting $m\to\infty$ at fixed $i$ in \eqref{eq:bulk} gives
+$e_i:=\ell_i-a_q-b_i=O_q(q^{-\gamma i})$ since
+$m\equiv i\pmod{m-i}$. For $i\le m/8$, all other terms
+in $Q_{m-i}(m)-a_q-b_i$ are exponentially small in $m$.
+For $D\le m/8$ use \eqref{eq:endD}, and when both indices
+exceed $m/8$ use \eqref{eq:bulk}. Summing and extending the
+two decaying tails gives, with $\eta>0$ sufficiently small,
+\[
+ \mathcal E_q(n)=\sum_{1\le D<m} Q_D(m)
+     +\sum_{D\ge1}P_D(m)+\sum_{i\ge1}e_i+O_q(q^{-\eta n}).
+\]
+In the first sum, for $-1\le r<m$ one loses exactly one
+divisor of $m-r$ at each of $r=-1,0$, and none otherwise,
+for $m\ge2$. The tail $r\ge m$ costs exponentially little even
+with the convention $\tau(0)=0$. This proves \eqref{eq:bounded}
+with
+\[
+                    C=-2a_q-b_{-1}-b_0+\sum_{i\ge1}e_i.
+\]
+
+\subsection{Values at roots of unity}
+We recall the short hyperbola calculation underlying the
+classical Lambert series for the divisor function
+\cite[Sections~27.7 and~27.11]{DLMF}. With $y=\lfloor\sqrt x\rfloor$,
+\begin{align*}
+ \sum_{n\le x}\tau(n)\zeta^n
+  &=2\sum_{d\le y}\sum_{j\le x/d}\zeta^{dj}
+                  -\sum_{d,j\le y}\zeta^{dj}\\
+  &=\frac{x}{e}\big(\log x+2\gamma_{\rm E}-1-2\log e\big)
+                    +O_e(\sqrt x).
+\end{align*}
+Indeed each inner geometric sum for $e\nmid d$ is $O_e(1)$.
+The contribution from the remaining inner sums is
+\[
+ 2(x/e)\sum_{j\le y/e}1/j-y\lfloor y/e\rfloor+O(y).
+\]
+Translating by $r+1$ multiplies the main term by $\zeta^{r+1}$.
+For the positive arguments the endpoint error is
+$O((r+1)\sqrt x)$ since $\tau(n)\le2\sqrt n$. All negative
+arguments together cost $O_q(1)$ after weighting by $b_r$,
+using $\sum_{r\ge0}|b_r|(1+r)^2<\infty$.
+The mean of $P_D(n-1)\zeta^n$ over a period of length $eD$ is
+zero unless $e\mid D$. Its partial sums after subtraction of the
+mean are bounded by $2eD\|P_D\|_\infty$. Summing these bounds
+proves \eqref{eq:fourier}.
+
+Finally, at each root with $B_q(\zeta)\ne0$, partial summation
+in \eqref{eq:fourier} gives
+\[
+ \lim_{\rho\uparrow1}
+ \frac{1-\rho}{\log(1/(1-\rho))}
+     \sum_{n\ge1}G_q(n)(\rho\zeta)^n=\frac{B_q(\zeta)}e .
+\]
+Here $(1-\rho)^2\sum_{n\ge1} n\log n\,\rho^n
+=\log(1/(1-\rho))+O(1)$ by scaling $n$ by $1-\rho$.
+The function $B_q$ is analytic across the unit circle and
+$B_q(0)=b_{-1}>0$. Thus at most finitely many roots there
+are excluded. The remaining singularities are dense, and
+adding back the rational function $a_qz/(1-z)^2$ cannot
+remove them away from $1$. This proves the natural boundary
+assertion and Theorem~\ref{th:bounded}.\qed
+
+\subsection{No cancellation on the unit circle}
+In fact there are no exceptional frequencies, even as the
+alphabet varies. We use $B_q$ as a power series in a complex
+variable throughout.
+
+\begin{theorem}\label{th:uniform}
+For every $q\ge2$ we have
+\begin{equation}\label{eq:uniform}
+       1/1000<|B_q(z)|<3/4\qquad (|z|=1).
+\end{equation}
+The only zero in the open disk is a simple real zero
+$\rho_q\in(0,1)$. Thus $B_q(1)<0$ and $B_q(-1)>0$.
+For any distinct nonnegative shifts $h_j$ and nonzero real
+vector $w$, both signs in \eqref{eq:wig} hold with
+$\mathcal E_q(n)-a_q n$ replaced by $\sum_j w_jG_q(n+h_j)$.
+The eigenvalues of the limiting covariance matrix in
+Section~1 all lie between $10^{-6}/\pi^2$ and $9/(16\pi^2)$,
+independently of the number and choice of shifts.
+\end{theorem}
+
+\begin{proof}
+We give finite certificates for \eqref{eq:uniform}. For $q\ge3$
+the coefficient of $z$ dominates all the others together. For
+$q=2$ this dominance fails, so we estimate the polynomial on
+the circle directly.
+
+Write $\kappa_r^{[L]}$ for the comparison truncated at $L$ as in
+Section~\ref{sec:arith}. Given $E_r$, all the $P$'s retain their
+joint law, since the exclusions have the same conditional
+probability for every configuration. Reflection shows that a
+truncation can only underestimate $\kappa_r$, by at most
+\[
+ e_L=\tfrac12(1-1/q)^2\sum_{j>L}q^{-j}
+      =(q-1)/(2q^{L+2}).
+\]
+The possible automatic match $j=r$ gives no discrepancy.
+Put $\Delta_r^{[L]}=\kappa_r^{[L]}-\kappa_{-2}^{[L]}$.
+This sequence is supported in $[-1,2L+1]$. On that interval
+the difference from $\Delta_r$ is at most $e_L$. For the
+tail, the two truncated experiments agree through
+$\lfloor(r-2)/2\rfloor$. Consequently
+\begin{equation}\label{eq:l1all}
+ \sum_r|\Delta_r-\Delta_r^{[L]}|
+ \le (2L+3)e_L+2\sum_{k\ge L}e_k
+ =\frac{(2L+5)q-(2L+3)}{2q^{L+2}}.
+\end{equation}
+
+For $q\ge3$ take $L=5$, $t=q-3$, and
+$H_r(t)=2q^{15}\Delta_r^{[5]}$. These are polynomials.
+Here are instructions to reproduce the small integer calculation.
+Use $[x=y]$ for an equality indicator, and let $M_j$ be the
+product of the $j$ equality indicators of $B_j$. Expand
+\[
+ (1-[\alpha=P_0])(1-[\beta=P_{r+1}])
+ \left(1-\prod_{j=0}^5
+ [\,1-M_j(\alpha_j+\beta_j-2\alpha_j\beta_j)\,]\right).
+\]
+Its expectation is $2\kappa_r^{[5]}$ by reflection.
+For a monomial merge the two labels of each imposed equality.
+If $k$ merges join previously distinct classes, replace the
+monomial by $q^{15-k}$. This includes the factor $q^{15}$.
+There are at most $16$ distinct labels. Subtract the result at
+$r=-2$ to get $H_r$. With $[t^j]$ denoting coefficient extraction,
+let
+\[
+ g_j=-[t^j]H_0-\sum_{\substack{-1\le r\le11\\ r\ne0}}
+ |[t^j]H_r|-[t^j]\big((15q-13)q^8\big).
+\]
+For clarity the full calculation gives, in increasing order,
+\[
+\begin{array}{c|rrrr}
+ j=0,\ldots,3 &48128&1962409&8247600&16716194\\
+ 4,\ldots,7 &21004526&18135874&11332808&5265074\\
+ 8,\ldots,11 &1839494&482943&94050&13200\\
+ 12,\ldots,15 &1264&74&2&0
+\end{array}
+\]
+Comparison with the binomial expansion of $8(3+t)^{14}/1000$
+gives, using \eqref{eq:l1all} and $t\ge0$,
+\[
+ 2q^{15}\Big(-\Delta_0-\sum_{r\ne0}|\Delta_r|\Big)
+ \ge\sum_jg_j t^j>8q^{14}/1000.
+\]
+Multiplying by $q/c^2$ after dividing by $2q^{15}$ proves
+the lower bound. For the upper bound put $x=1-1/q$.
+By the discrepancy at zero and the tail estimate,
+$\kappa\le x^2 d_0/2+e_0$ with $d_0=2(q-1)/q^2$. Hence
+\[
+ \sum_r|b_r|<2|b_0|\le
+ \frac{2(x^3+x/2)}{(1+x)^2}\le\frac34 .
+\]
+By Rouch\'e's theorem $B_q$ has exactly one zero counted with
+multiplicity in the disk. The endpoint signs follow from the
+negative dominant coefficient and $B_q(0)>0$.
+
+For $q=2$ take $L=32$. Write
+$S(z)=(8/9)\sum_r\Delta_r^{[32]} z^{r+1}=\sum_k s_k z^k$.
+Equation~\eqref{eq:l1all} gives
+$\sup_{|z|=1}|B_2(z)-S(z)|<2\cdot10^{-9}$. We give the
+remaining rational comparisons explicitly. Use the coefficients
+computed in Appendix~\ref{sec:check}. Then
+$\sum_k k|s_k|<0.343$ and $\sum_k|s_k|<0.1059$.
+For $j=0,\ldots,512$ and $\sigma=\pm1$ set
+\[
+ z=\sigma\frac{512^2-j^2+1024j\,\mathrm i}{512^2+j^2}.
+\]
+At each point, evaluating from the highest degree down by
+$u\gets zu+s_k$, starting at zero, gives
+\[
+ |u|^2>(78/10000)^2,\quad
+ \sigma\operatorname{Im}u<0\ \ (j>0),\quad
+ \sigma u<0\ \ (j=0).
+\]
+Together with the conjugates, these points cover the circle
+within distance $1/512$. The parametrization
+$\sigma(1+\mathrm i t)/(1-\mathrm i t)$ has speed at most two.
+Thus $0.007<|B_2(z)|<0.106$ on the circle. Join successive
+sample values of $S$ by segments at constant speed in each
+parameter interval. The resulting polygon is within
+$2(0.343)/512$ of the curve of $S$, so the straight homotopy
+to the curve of $B_2$ misses zero. The sign checks put the polygonal image
+of the upper semicircle in the lower half-plane except at its
+endpoints, from a negative to a positive real value. The other
+half is its reflection. The polygon winds once around zero.
+The argument principle gives the same zero count as above.
+Again $B_2(0)>0$ and $B_2(1)<0$ locate the simple zero.
+
+Finally, put $v_r=\sum_j w_j b_{r+h_j}$. Then
+\[
+       \sum_r v_r z^{r+1}=B_q(z)\sum_j w_j z^{-h_j}.
+\]
+This nonzero Laurent series vanishes at $\rho_q>0$, so the
+coefficients have both signs. Apply the isolation argument
+of Section~\ref{sec:arith} to any selected coefficient of
+each sign. The proof only requires a fixed shift, exponential
+decay and a bounded remainder, all preserved by the finite sum.
+The covariance quadratic form is $\pi^{-2}\sum_r v_r^2$.
+Parseval's identity and \eqref{eq:uniform} give the bounds.
+\end{proof}
+
+For example, the means of $G_q(n)$ over even and odd lengths up
+to $x$ have respective logarithmic coefficients
+$B_q(1)+B_q(-1)/2$ and $B_q(1)-B_q(-1)/2$ by
+\eqref{eq:fourier}. For $q=2$ the same computation as in the
+proof gives $0.04524<B_2(-1)<0.04525$.
+
+The nonvanishing also permits inversion. Subtract $C+\sum_D
+P_D(n-1)$ from $G_q(n)$ to obtain $R(n)$ for $n\ge1$, and set
+$R(n)=0$ otherwise. Write $1/B_q(z)=\sum_{k\in\mathbb Z}d_k z^k$
+in an annulus about the unit circle. For some $A_q>0$,
+\[
+             \tau(n)=\sum_{|k|\le A_q\log n} d_k R(n-k)+o(1).
+\]
+Indeed extend $\tau$ by zero on nonpositive integers. With this
+convention the omitted negative arguments in \eqref{eq:bounded}
+cost exponentially little. Thus $R(n)=\sum_r b_r\tau(n-1-r)$
+up to a sequence exponentially small at both ends. Convolution
+with the exponentially decaying $d_k$ preserves this error
+property. The remaining truncation is $o(1)$ for $A_q$
+sufficiently large since $R(n)=O_q(1+|n|)$.
+
+\appendix
+\section{Reproducing the finite checks}\label{sec:check}
+
+The accompanying \texttt{verify.py} uses only the Python standard
+library. It tests every ordered pair through length $11$ for $q=2$,
+length $6$ for $q=3$, and length $5$ for $q=4$. It sums weights
+by direct suffix comparison and uses integer products to compare
+probabilities. The calculation in Section~\ref{sec:binary} needs
+only the binary cases through length ten.
+
+An independent calculation checks each selected extremizing pair.
+Use as transient states the distinct proper prefixes of the targets,
+including the empty word. After appending a letter, absorb if a
+target has been completed. Otherwise keep the longest suffix among
+the states. Let $J_{ij}$ count the letters taking state $i$ to state
+$j$, and let $r_i$ count the letters completing the first target.
+The vectors of remaining means and first-target probabilities solve
+\[
+ (qI-J)e=q\mathbf 1,\qquad (qI-J)f=r.
+\]
+The system is nonsingular by the disjoint-block bound on survival.
+The program uses rational elimination and reads the entries at the
+empty state. It tests the means separately with one target at a time
+and the race with both targets present.
+
+The second program, \texttt{check\_excess.py}, computes the
+period table by following border chains and evaluates the total
+excess from the two end extensions of each $W$. It compares the
+result with all-pairs enumeration in fifteen small cases. For
+$q=2$ it also yields
+\[
+ 0.08221783<a_2<0.08221786 .
+\]
+Here is a way to certify these endpoints. Given the exclusions
+$E_{-2}$, the two extra bits are forced by the excluded ones.
+Each discrepancy through $j=22$ is a system of affine equations
+over $\mathbb F_2$, consisting of the match equalities and the
+inequality of the two extension indicators. Inclusion--exclusion
+and the ranks of the systems give the union probability.
+Multiplication by $1/8$ accounts for the exclusions and the chosen
+direction of comparison. This gives the truncated value
+$3254380586907/2^{45}$ for $\kappa$, with remaining error between
+zero and $2^{-25}$ by the match bound. Multiply by $8/9$ to
+obtain the stated interval for $a_2$.
+
+For the moment estimates take $L=32$, $e=2^{-L-3}$, and use the
+same computation for $-1\le r\le2L+1$ and for $r=-2$. Denote the
+truncated probabilities by $\kappa_r^{(L)}$. Each truncation
+underestimates $\kappa_r$ by at most $e$, by reflection and
+the union bound conditional on $E_r$. Thus
+$z_r=(8/9)(\kappa_r^{(L)}-\kappa_{-2}^{(L)})$ has error at
+most $8e/9$ on this interval. Put $z_r=0$ outside it.
+For $r\ge2L+2$ the truncated experiments agree through
+$\lfloor(r-2)/2\rfloor$. Summing the resulting bounds gives
+\[
+ \|z-b\|_1\le E=(8/9)(2L+7)e<1.837\cdot 10^{-9}.
+\]
+In particular $B=\sum_r b_r$ differs from $\sum_r z_r$ by at
+most $E$. Each $\sum_r z_r z_{r+h}$ approximates
+$\sum_r b_r b_{r+h}$ within $2E\max_r|z_r|+E^2$.
+The resulting outward bounds for $B$ are $-0.0793931931$
+and $-0.0793931894$. Dividing by the lag-zero sum with its
+error interval gives limiting correlations in
+$(0.1698,0.1700)$ at lag one and $(0.4150,0.4151)$ at lag two.
+
+The third program, \texttt{period\_check.py}, compares the
+primitive block calculation in Section~\ref{sec:bounded} with
+direct correlations of the full words. For alphabet sizes
+$2,3,4$ it checks every block through periods $9,6,4$,
+respectively, in each residue class at two lengths. It verifies
+the event defining $\pi_D$ and the bound \eqref{eq:endD}
+by rational arithmetic. It also calculates all the $g_j$
+in the proof of Theorem~\ref{th:uniform}. The binary circle
+calculation is in \texttt{check\_excess.py} and compares squared
+moduli by integer arithmetic after clearing denominators.
+
+\section*{Acknowledgments}
+\noindent\textbf{AI USE DECLARATION.}
+OpenAI Codex generated the research questions, the conjectures and
+the proofs in this manuscript. Its contributions include the
+periodic-extension argument in Section~\ref{sec:tools}, the joint
+limit classification and error bound in Section~\ref{sec:joint},
+the finite extremal arguments in Sections~\ref{sec:binary}--\ref{sec:gap},
+the counting argument using cyclic constraints in
+Section~\ref{sec:count}, the comparison on a cycle and isolation
+of shifted divisor counts in Section~\ref{sec:arith}, the moment
+argument in Section~\ref{sec:averages}, the periodic terms,
+natural boundary and uniform estimates on the circle in
+Section~\ref{sec:bounded}, and all three
+verification programs in
+Appendix~\ref{sec:check}. It also
+conducted the literature search and drafted the text. The correlation
+identities used in Section~\ref{sec:tools} are classical and are
+attributed there. The tool was OpenAI Codex (GPT-6 family,
+\url{https://github.com/openai/codex}), used on 19 and 20 December 2026 (UTC).
+The starting instruction requested original mathematics without
+specifying a mathematical conjecture. Inputs included that
+instruction, the cited literature and generated drafts and
+calculations. No external empirical data were used.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{DLMF}
+T. M. Apostol,
+Functions of number theory,
+\emph{NIST Digital Library of Mathematical Functions}, Chapter~27,
+\href{https://dlmf.nist.gov/27.7}{Section~27.7} and
+\href{https://dlmf.nist.gov/27.11}{Section~27.11}.
+
+\bibitem{BGT}
+N. H. Bingham, C. M. Goldie and J. L. Teugels,
+\emph{Regular Variation}, Encyclopedia of Mathematics and its
+Applications \textbf{27}, Cambridge University Press, Cambridge,
+1987. \DOI{10.1017/CBO9780511721434}.
+
+\bibitem{Blom}
+G. Blom,
+On the stochastic ordering of waiting times for patterns in
+sequences of random digits,
+\emph{J. Appl. Probab.} \textbf{21} (1984), no.~4,
+730--737. \DOI{10.2307/3213691}.
+
+\bibitem{DPR}
+M. Drexel, X. Peng and J. Richey,
+Word length, bias and bijections in Penney's ante,
+\emph{Electron. J. Combin.} \textbf{32} (2025), no.~4,
+Paper P4.57, 1--23.
+\DOI{10.37236/13609}.
+
+\bibitem{GO}
+L. J. Guibas and A. M. Odlyzko,
+String overlaps, pattern matching, and nontransitive games,
+\emph{J. Combin. Theory Ser. A} \textbf{30} (1981), no.~2,
+183--208. \DOI{10.1016/0097-3165(81)90005-4}.
+
+\bibitem{HS}
+\v{S}. Holub and J. Shallit,
+Periods and borders of random words,
+\emph{33rd Symposium on Theoretical Aspects of Computer Science},
+LIPIcs \textbf{47} (2016), 44:1--44:10.
+\DOI{10.4230/LIPIcs.STACS.2016.44}.
+
+\bibitem{Li}
+S.-Y. R. Li,
+A martingale approach to the study of occurrence of sequence
+patterns in repeated experiments,
+\emph{Ann. Probab.} \textbf{8} (1980), no.~6,
+1171--1176. \DOI{10.1214/aop/1176994578}.
+
+\bibitem{NT}
+M. Nair and G. Tenenbaum,
+Short sums of certain arithmetic functions,
+\emph{Acta Math.} \textbf{180} (1998), no.~1, 119--144.
+\DOI{10.1007/BF02392880}.
+
+\bibitem{Nickerson}
+R. S. Nickerson,
+\href{https://mathwo.github.io/assets/files/penney_game/counterintuitive_probabilities.pdf}{Penney Ante: Counterintuitive probabilities in coin tossing},
+\emph{UMAP J.} \textbf{28} (2007), no.~4, 503--532.
+
+\bibitem{PK}
+V. Pozdnyakov and M. Kulldorff,
+Waiting times for patterns and a method of gambling teams,
+\emph{Amer. Math. Monthly} \textbf{113} (2006), no.~2,
+134--143. \DOI{10.1080/00029890.2006.11920287}.
+\bibitem{Riis}
+S. Riis and M. Paterson,
+Coin flipping and waiting times paradoxes: Why fair coins are
+exceptional, preprint, 2026.
+\href{https://arxiv.org/abs/2601.16580v2}{arXiv:2601.16580v2}.
+
+\bibitem{Wigert}
+S. Wigert, Sur l'ordre de grandeur du nombre des diviseurs d'un
+entier, \emph{Ark. Mat. Astron. Fys.} \textbf{3} (1907),
+no.~18, 1--9.
+\end{thebibliography}
+\end{document}

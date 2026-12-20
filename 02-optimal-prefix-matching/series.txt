@@ -1,0 +1,20 @@
+ l   eligible   signatures   equal types   other pairs   other signatures
+ 1          2            2             2             0                  0
+ 2          4            4             4             0                  0
+ 3         12           12            12             0                  0
+ 4         28           22            16            12                  8
+ 5         88           66            56            32                 24
+ 6        260          137           104           156                 82
+ 7        872          258           424           448                144
+ 8       2980          440           996          1984                282
+ 9      11120          760          4616          6504                488
+10      40252         1171         12660         27592                806
+11     153660         1894         59308         94352               1296
+12     566576         2896        171520        395056               2122
+Eligible short-overlap pairs, reflected, other individual: 736124 221852 20300
+Totals: 775854 7662 249718 526136 5252
+Minimal mixed count below 2, last observed degree (0 for none): 3
+Largest directed ratio on rows with all mixed counts at least two: 31/64 at ('0010', '0111', 64, 1)
+All eligible overlap signatures checked against automata through preceding length 10.
+Nonidentical series checked through preceding length 64
+These measurements give no bound for greater lengths.

@@ -1,0 +1,1372 @@
+% Research supplement. Bibliography embedded. No external figures.
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amssymb,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Individual records, asymptotic counts and cutoff lengths in word races},
+pdfsubject={Research supplement. Internal draft.}}
+\setlength{\textwidth}{6.18in}
+\setlength{\textheight}{8.95in}
+\calclayout
+\allowdisplaybreaks[1]
+\raggedbottom
+\newtheorem{thm}{Theorem}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{lem}[thm]{Lemma}
+\renewcommand{\thethm}{S\arabic{thm}}
+\renewcommand{\theequation}{S\arabic{equation}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathcal R}
+\newcommand{\J}{\mathcal J}
+\newcommand{\D}{\mathcal D}
+\newcommand{\B}{\mathcal B}
+\newcommand{\A}{\mathcal A}
+\newcommand{\F}{\mathcal F}
+\newcommand{\X}{\mathcal X}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\ts}{\theta}
+\newcommand{\ww}[1]{\mathtt{#1}}
+\title[Individual records, asymptotic counts and cutoff lengths]{Individual records, asymptotic counts and cutoff lengths in word races}
+\date{}
+\begin{document}
+\maketitle
+\begin{center}
+\small Supplement to \emph{Optimal prefix matching for Markov sources and\\
+ finite partitions in word races}
+\end{center}
+
+\section{Three counts}
+A sequence of independent bits with $\Pp(1)=p$ is read
+until one of two distinct words $v,w$ of length $n$ appears.
+A record is the entire finite string up to this time. Let $W(p)$ be
+the probability that $v$ wins. We consider three classes of ordered
+pairs. Each requirement is simultaneous over $0<p<1$.
+\begin{itemize}
+\item $O_n$ counts pairs with odd symmetry, $W(p)=1-W(1-p)$.
+\item $F_n$ counts such pairs with $\#1(v)=\#0(w)$. By Theorem~10
+of the main paper these are precisely the pairs for which finite
+parts of the two sets of winning records can be matched with equal
+mass after changing $p$ to $1-p$.
+\item $I_n$ counts pairs for which individual winning records can
+be matched in this way. A single bijection must work at every bias.
+\end{itemize}
+The counting results for $F_n$ use its two elementary conditions
+only. Its interpretation in terms of finite parts uses the
+sufficiency theorem in the main paper. A part contains finitely
+many records, and there can be infinitely many parts.
+
+Let $R_n$ count pairs with property $\R$, meaning equality of the
+two languages of admissible strings preceding the winning word.
+Drexel, Peng and Richey \cite{DPR} proved that these pairs have odd
+symmetry and asked in Problem~26 about pairs outside $\R$.
+The boundary approximation in \cite{R} proves their Conjecture~14
+on the limiting density of $\R$. We use that approximation below.
+An earlier positive-density construction is given in \cite{BMR}.
+The distinction between the two counting conditions for $F_n$
+is motivated by the obstruction in \cite[Section~4]{Update}.
+
+For example, $\ww{10001}$ and $\ww{01011}$ satisfy both conditions.
+Among winning records of length eight with four ones, there are
+three on the first side but only two on the bitwise complemented
+second side. Thus this pair contributes to $F_5-I_5$.
+We find that a positive fraction of the pairs counted by $F_n$
+continue to require grouping, even after removing all pairs in $\R$.
+
+Put $b_n=4^{-n}\binom{2n}{n}$, so $b_n\sim(\pi n)^{-1/2}$.
+The constants in our formulas are probabilities specified below
+by four independent sequences of fair bits. Subscripts $s=0,1$
+refer to even and odd lengths, respectively.
+
+\begin{thm}\label{th:count}
+As $n\to\infty$, with $s=n\bmod 2$, there are expansions
+\begin{align}
+ 4^{-n}(O_n-R_n)&=(d+e)b_n-2u_s b_n^2+O(n^{-3/2}),\label{eq:o}\\
+ 4^{-n}F_n&=f_0 b_n+2v_s b_n^2+O(n^{-3/2}),\label{eq:f}\\
+ 4^{-n}I_n&=i_0 b_n+2w_s b_n^2+O(n^{-3/2}).\label{eq:i}
+\end{align}
+Here $u_1>u_0$, $v_1>v_0$, and $w_1>w_0$.
+On each parity class there are asymptotic expansions to every order
+in $n^{-1/2}$, with effectively approximable coefficients.
+\end{thm}
+
+\begin{thm}\label{th:gap}
+The fraction $(F_n-I_n)/F_n$ converges to a number between
+$0.736$ and $0.739$. If pairs in $\R$ are deleted from both counts,
+the limiting fraction exists and is between $0.411$ and $0.422$.
+\end{thm}
+
+The two terms in \eqref{eq:o} come from two possible linear
+constraints on the letter counts. Each has probability of order
+$n^{-1/2}$. The intersection has probability of order $n^{-1}$
+when the parities agree and is empty otherwise. The same lattice
+effect enters \eqref{eq:f} and \eqref{eq:i}.
+
+Sections~\ref{sec:depth}--\ref{sec:rate} ask how long the records in one part
+must be. For fixed targets we show that one can bound the longest record
+by a constant multiple of the shortest in each pair of parts.
+For a length-five example we determine the asymptotic cost.
+The least cutoff needed to include every record through length $N$
+is $(C_0+o(1))N$ with $1.1241334<C_0<1.1241335$.
+
+\section{An exact test for individual records}
+Use independent weights $x,y$ for $1,0$, respectively.
+Let $m_1,m_2$ be the monomials for $v,w$. For source $i$ and target
+$j$, sum the reciprocals of the monomials of all nonempty
+\emph{proper} suffixes of $i$ equal to prefixes of $j$. Denote
+the four Laurent polynomials by
+\[
+ \begin{pmatrix}U&S\\ T&V\end{pmatrix}.
+\]
+Put $L=U-S$, $M=V-T$ and
+\begin{align*}
+  U_1=1+m_1 U,\quad &S_1=m_1 S,\quad
+  T_2=m_2 T,\quad V_2=1+m_2 V,\\
+  f=1+m_1 L,\quad &g=1+m_2 M,\qquad P=1-x-y,\\
+  H&=P(U_1 V_2-S_1 T_2)+m_1 g+m_2 f .
+\end{align*}
+A star interchanges $x,y$. On $x=p$, $y=1-p$ the quantities
+$f,g$ are the signed shift polynomials of the main paper.
+
+\begin{prop}\label{prop:single}
+An individual matching exists if and only if $m_1=m_2^*$ and
+\begin{equation}\label{eq:test}
+                    gH^*=f^*H.
+\end{equation}
+The polynomials in the test have total degree at most $3n-2$.
+\end{prop}
+\begin{proof}
+Individual mass equality at every bias forces equal lengths and
+equal counts after complementing the second record. The minimum
+one-count is the one-count in the terminal word, giving the
+monomial condition. Remove the two terminal words and denote the
+preceding-history series \emph{before} complementation by $A,B$.
+Write $K$ for the series of strings avoiding both words.
+Appending a letter, and then separately appending each target
+to an avoiding string and cutting at the first completion, give
+\[
+ m_1 A+m_2 B+PK=1,\qquad
+ U_1 A+T_2 B=K,\qquad S_1 A+V_2 B=K.
+\]
+For the second and third identities, the overlap specifies the
+remaining part of the appended target. Its weight divided by
+the target weight is the reciprocal overlap weight. This
+also describes the inverse decomposition. Hence $A=g/H$ and
+$B=f/H$, where $H$ has constant term one. Equality of counts
+by length and one-count after complementation is $A=B^*$,
+equivalent to \eqref{eq:test}. In each type pair records in
+lexicographic order, then undo the complement. The degree bound
+uses $\deg H\le2n-1$ and $\deg f,\deg g\le n-1$.
+\end{proof}
+
+\section{Conditions determined by short overlaps}
+Write $i=\#1(v)$, $j=\#1(w)$ and define the two integer statistics
+\[
+            D=i-j,\qquad E=i+j-n .
+\]
+Suppose all proper overlaps have length at most $r$, where
+$n>3r+1$. Set $t=x/y$ and write $L(t),M(t)$ for the restrictions
+to $x=t/(1+t)$, $y=1/(1+t)$. Each reciprocal monomial of length
+$k$ with $a$ ones becomes $t^{-a}(1+t)^k$. Thus the restrictions
+are Laurent polynomials supported in $[-r,r]$.
+A row difference vanishes at $t=1$ exactly when its two entries
+agree as formal polynomials. Indeed the signed sum of powers
+$2^k$ cannot vanish unless all its digits in $\{-1,0,1\}$ vanish.
+At equal length the two matching suffixes of the same word coincide.
+
+Define the following events using only the four overlap lists.
+\begin{itemize}
+\item $\A$ means $L=M=0$ as formal Laurent polynomials.
+\item $\D$ means both restrictions are nonzero and
+$t^{\delta}L(t)=M(t)$ for some integer $\delta$.
+\item $\B$ means both restrictions are nonzero and
+$t^{\epsilon}L(t)=M(t^{-1})$ for some integer $\epsilon$.
+Let $\B_0=\B\cap\{\epsilon=0\}$.
+\item $\J$ means $U=V^*$ and $S=T^*$ with independent variables.
+\end{itemize}
+The shifts, when they exist, are unique and bounded by $2r$ in
+absolute value, by comparing extreme exponents.
+
+\begin{lem}\label{lem:layers}
+Odd symmetry is the union of
+\begin{equation}\label{eq:un}
+        \A,\qquad \D\cap\{D=\delta\},\qquad
+                         \B\cap\{E=\epsilon\}.
+\end{equation}
+\end{lem}
+\begin{proof}
+On the probability line, the odds of a win are $m_1g/(m_2f)$,
+so the required identity is $ff^*=gg^*$. This uses
+$m_1m_1^*=m_2m_2^*$. The functions $f,g$ are positive at $1/2$,
+since the absolute sum of the proper terms there is less than one.
+Write $q=1-p$. The polynomial
+\[
+ f+f^*-g-g^*=(g-1)(g^*-1)-(f-1)(f^*-1)
+\]
+is divisible by $(pq)^{n-r}$, since every nonconstant monomial in
+each shift sum includes the entire initial block of length $n-r$.
+Its degree is at most $n-1$, so it is zero. Equality of sums and
+products gives $f=g$ or $f=g^*$ on the line. The converse also
+holds. Since $m_1/m_2=t^D$ and $m_1/m_2^*=t^E$, these two tests
+give \eqref{eq:un}.
+\end{proof}
+
+
+\subsection{The exceptional layer for individual matches}
+Let $\X$ mean that $\J$ fails but there is an integer $\eta$ such
+that, for $\lambda=(x/y)^{\eta}$,
+\begin{equation}\label{eq:x}
+ \lambda L=M,\qquad \lambda U+T=U^*+\lambda T^* .
+\end{equation}
+Here equalities without the argument $t$ use independent weights.
+The two conditions in \eqref{eq:x} imply
+\begin{equation}\label{eq:one}
+            \lambda(V^*-U)=T-S^* .
+\end{equation}
+Indeed the first equation gives $\lambda U+T=V+\lambda S$,
+whose reflection times $\lambda$ gives $U^*+\lambda T^*
+=\lambda V^*+S^*$. Since $\J$ fails, \eqref{eq:one} determines
+$\eta$ uniquely, with $|\eta|\le2r$.
+
+\begin{lem}\label{lem:ilayer}
+Individual matching is equivalent to $E=0$ together with
+\[
+                \J\quad\text{or}\quad \X\cap\{D=\eta\}.
+\]
+\end{lem}
+\begin{proof}
+Assume $E=0$. Write $\lambda=(x/y)^D$ and replace $m_2$ by
+a formal variable $z$, $m_1$ by $\lambda z$. Extend reflection
+by $z^*=\lambda z$. In the polynomial $gH^*-f^*H$ every
+coefficient of $z^k$, $0\le k\le3$, has Laurent monomials
+of total degrees between $-3r$ and $1$. On restoring $z=m_2$
+these degree ranges are disjoint, since $n>3r+1$. Thus
+\eqref{eq:test} is an identity in $z$ over $\mathbb Q(x,y)$.
+
+If $f=g$, then $H=f(P(U_1+T_2)+m_1+m_2)$. The test reduces to
+$U_1+T_2=U_1^*+T_2^*$, which gives exactly \eqref{eq:x} with
+$\eta=D$. The condition $\J$ always suffices since it gives
+$g=f^*$ and $H=H^*$.
+
+Suppose $f\ne g$. We claim $g=f^*$. Otherwise $g,f^*$ are coprime
+as polynomials of degree at most one with constant term one.
+Interchanging the two words if needed, take $g$ nonconstant.
+Equation~\eqref{eq:test} gives $g\mid H$. But
+\[
+           H=f(PV_2+z)+g(PS_1+\lambda z).
+\]
+Since $g\nmid f$, this forces $PV_2+z=Pg$ by the constant
+terms, so $PT=-1$, impossible upon restricting to $x+y=1$.
+This proves the claim. Now $H=H^*$ gives
+\[
+             f(T_2-S_1^*)+g(S_1-T_2^*)=0
+\]
+by expanding $U_1V_2-S_1T_2=fg+fT_2+gS_1$.
+Both differences in parentheses are multiples of $z$ with
+coefficients independent of $z$. Since $f,g$ are linearly
+independent over $\mathbb Q(x,y)$, both differences vanish.
+Together with $g=f^*$ this is $\J$.
+\end{proof}
+
+\section{From the boundary to asymptotic counts}
+Use four independent infinite sequences of fair bits for the
+beginning and end of each word. Each end sequence is read from
+the last position inwards, so its first $k$ bits must be reversed
+when testing a suffix in forward order. The chance of any match
+of length exceeding $r$ is at most $4\cdot2^{-r}$ by summation.
+The four proper-overlap sums in this model are therefore finite
+almost surely. Use them to define $\A,\D,\B,\B_0,\J,\X$ and
+the random shifts above. Put
+\begin{align*}
+ a&=\Pp(\A),&d&=\Pp(\D),&e&=\Pp(\B),\\
+ f_0&=a+\Pp(\B_0),&i_0&=\Pp(\J),& i_{\rm out}&=\Pp(\J\setminus\A).
+\end{align*}
+The last quantity is used only when pairs in $\R$ are excluded.
+For $s=0,1$ set, with all congruences modulo two,
+\begin{align*}
+ u_s&=\Pp(\D\cap\B,\ \delta+\epsilon\equiv s),\\
+ v_s&=\Pp(\D\setminus\B_0,\ \delta\equiv s),\\
+ w_s&=\Pp(\X,\ \eta\equiv s).
+\end{align*}
+
+\subsection{Two exponentially small errors}
+Take two independent fair words of length $n$, so equal words
+have probability $2^{-n}$. Expose their four boundary blocks
+of length $r=\lfloor n/8\rfloor$. Their joint distribution is
+that of the truncated infinite model. The probability of a
+longer proper overlap is at most $4\cdot2^{-r}$ here too.
+A self-overlap of length $k$ has probability $2^{-k}$ even when
+the two overlapping intervals intersect, since it imposes
+period $n-k$.
+
+We recall why, up to an exponentially small error, property $\R$
+is exactly $\A$ in this model. This boundary argument is due
+to \cite[Sections~2--5]{R}. If both row differences vanish, every
+crossing occurrence before one target is possible before the other,
+because the two targets agree on the overlap. If a row differs
+at length $k\le r$, take as preceding string $u$ the first $n-k$
+bits of the source word. It is forbidden before one of the two
+targets. For it to be forbidden before the other as well would
+require a prefix of one of the words of length $n-j$, $k\le j\le r$,
+equal to the suffix of $u$ of that length. The identical comparison at $j=k$ is excluded
+by the row discrepancy. All other comparisons are between
+independent blocks or use a nonzero shift in the same word and
+each has probability $2^{-(n-j)}$. A union bound gives at most
+$4r^2 2^{-(n-r)}$. This also proves
+\[
+              4^{-n}R_n=a+O(2^{-c n})
+\]
+for some $c>0$.
+
+\subsection{One or two count constraints}
+For a boundary configuration, test the events using
+only overlaps through length $k\le r$. Imposing one of
+$D=d'$ or $E=e'$ for a prescribed integer of absolute value
+at most $2k$ has conditional probability
+\begin{equation}\label{eq:sing}
+             b_n+O((k+1)^2 n^{-3/2}).
+\end{equation}
+Imposing both gives
+\begin{equation}\label{eq:both}
+ \ind_{\{d'+e'\equiv n\bmod 2\}}
+       \big(2 b_n^2+O((k+1)^2 n^{-2})\big).
+\end{equation}
+In these two assertions condition only on the four blocks of
+length $k$. To see them, put $N=n-2k$. For a single constraint
+one counts the ones in $2N$ unexposed fair bits, complementing
+one set of bits for the difference. The required count differs
+from $N$ by $O(k+1)$. For two constraints the required totals are
+$i=(n+d'+e')/2$, $j=(n-d'+e')/2$. Once integrality holds, two
+independent counts on $N$ bits are each specified within
+$O(k+1)$ of their center. Stirling's formula at the center gives
+\eqref{eq:sing} and \eqref{eq:both}, since moving by $O(k+1)$
+changes the central mass by a relative $O((k+1)^2/n)$.
+For $k\le\sqrt n$ this follows by multiplying successive
+binomial ratios. For larger $k$ use maximality at the center.
+
+These error bounds may be averaged without a logarithmic loss.
+For an event imposing a prescribed count or pair of counts,
+telescope its indicators from the empty boundary through length $r$.
+The change at $k$ is the difference of at most two prescriptions
+and is zero unless there is a match of length $k$. Condition on
+the length-$k$ blocks for both terms of this difference.
+The expected error at that step has the extra factor at most
+$4\cdot2^{-k}$. Thus the sum of the errors is $O(n^{-3/2})$
+for one constraint and $O(n^{-2})$ for two. The main coefficients
+telescope as well, and extending their boundary probabilities
+to infinite length makes an exponentially small error.
+
+\begin{proof}[Proof of Theorem~\ref{th:count}, apart from strict inequalities]
+In \eqref{eq:un} use inclusion-exclusion for the last two events
+and subtract the contribution of $\R$. This gives \eqref{eq:o}.
+Imposing $E=0$ first gives a single constraint on $\A\cup\B_0$,
+and both constraints on $\D\setminus\B_0$. This gives \eqref{eq:f}.
+Lemma~\ref{lem:ilayer} gives \eqref{eq:i} by the same calculation.
+After excluding $\R$ the leading coefficients for $F_n,I_n$
+become $\Pp(\B_0),i_{\rm out}$, respectively.
+
+To continue to arbitrary order, truncate the telescoping sum at
+$k=C\log n$ with $C$ large enough for the desired error.
+For a binomial probability with $a n+b$ trials, $a=1,2$,
+and displacement $h$ from its center, both $|b|$ and $|h|$
+are $O(k+1)$. On the allowed lattice, for every fixed $J$ its
+expansion is
+\[
+ n^{-1/2}\left(\sum_{j=0}^J n^{-j}P_{a,j}(b,h)
+          +O_J\big(n^{-J-1}(1+k)^{C_J}\big)\right).
+\]
+Indeed apply Stirling's expansion with remainder to the three
+factorials and expand their logarithms about $an,an/2,an/2$,
+respectively. The linear terms from the powers of two cancel,
+and the remaining log terms after the central normalization
+start at order $n^{-1}$. Taylor's remainder is bounded by a power
+of $1+k$ times the first omitted power of $n^{-1}$, since all
+three arguments are of order $n$. Exponentiation gives the
+displayed polynomials. The two-count case uses their products
+on each parity class. The increments in each coefficient are
+absolutely summable by the match probability bound, even with
+any fixed polynomial in $k$. Extending those sums to infinity
+gives the stated expansions and an effective truncation rule.
+\end{proof}
+
+
+\section{Finite certificates for the constants}
+For four boundary strings of length $k$, all $2^{4k}$ possibilities
+are equiprobable. The table gives integer numerators for the
+truncated events. In the last three rows the numerators are
+listed in even, odd order.
+\begin{center}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Event or coefficient & $k$ & Numerator\\ \midrule
+$\A$ & 11 & $2\,690\,068\,227\,784$\\
+$\D$ & 11 & $746\,386\,512\,160$\\
+$\B$ & 11 & $948\,434\,008\,272$\\
+$\B_0$ & 11 & $702\,523\,460\,832$\\
+$\J$ & 11 & $890\,178\,196\,000$\\
+$\J\setminus\A$ & 11 & $409\,994\,710\,800$\\
+$u_0,\ u_1$ & 11 & $226\,605\,963\,152,\quad 517\,693\,910\,360$\\
+$v_0,\ v_1$ & 11 & $2\,437\,713\,704,\quad 245\,133\,769\,128$\\
+$w_0,\ w_1$ & 8 & $27\,225\,936,\quad 183\,786\,960$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Here are details for independent reproduction. For each ordered
+pair of beginnings, form the set of all their prefixes, including
+the empty string. Give each nonempty prefix a parent, its longest
+proper suffix in the set. An ending has a unique longest matching
+prefix $u$ and matches precisely the chain from $u$ to the root.
+The number of endings of this type is
+\[
+             2^{k-|u|}-\sum_{\text{child }b\text{ of }u}2^{k-|b|}.
+\]
+Indeed the subtracted cylinders are disjoint and account for every
+longer match. Choose two such types independently with these
+multiplicities and form the four proper-overlap sums. Test
+$\A,\D,\B,\B_0,\J$ directly, and test \eqref{eq:x} outside $\J$.
+In \eqref{eq:one}, comparing the first surviving monomial on each
+side in lexicographic order of length and one-count fixes the
+only candidate for $\eta$. An empty difference on just one side
+rules out equality. This finite algorithm gives every entry.
+
+The program \texttt{boundary\_counts.py} implements the algorithm.
+For the unrestricted shifts it groups Laurent polynomials up to
+multiplication by powers of $t$ by translating their lowest exponent
+to zero. It also uses simultaneous bit complementation, which
+negates shifts and preserves their parities. For clarity about
+the integer arithmetic, a restricted row difference times $t^k$
+is evaluated at $t=2^{k+3}$. Each coefficient in absolute value
+is at most $\sum_{h=1}^k2^h<2^{k+1}$. Thus the exponent of the
+largest power of the base dividing a nonzero evaluation gives
+the lowest exponent. Division by that power encodes the translated
+polynomial without collisions: subtract two encodings and reduce
+modulo the base, successively. The reflection is encoded separately.
+Through $k=4$ the output is cross-checked by enumerating individual
+endings and comparing coefficient arrays.
+
+\begin{proof}[Strict inequalities in Theorem~\ref{th:count}]
+Every event computed at depth $k$ can differ from the infinite
+one only if a longer overlap occurs. This has probability at most
+$\Delta_k=4\cdot2^{-k}$. Each odd versus even difference in the
+table exceeds $2\Delta_k$ after normalization.
+\end{proof}
+
+\subsection{A more accurate estimate for conditional proportions}
+The loss when extending the boundary by one bit is similar in
+the numerator and denominator. We quantify this fact. Let $C_k$
+and $B_k$ denote the depth-$k$ versions of nested events
+$C\subseteq B$ from the overlap lists, with $C_k\subseteq B_k$
+at every depth. Suppose $B_k$ requires the tie $L(1)=M(1)$ in
+the truncated model. Write $c=\Pp(C)/\Pp(B)$ with $\Pp(B)>0$.
+
+\begin{lem}\label{lem:rate}
+If $k\ge3$ and $\Pp(B_k)>0$, then
+\begin{equation}\label{eq:improved}
+ \left|c-\frac{\Pp(C_k)}{\Pp(B_k)}\right|
+ \le\frac{\sum_{h>k}(32\cdot2^{-h-\lfloor h/2\rfloor}
+                          +44\cdot4^{-h})}
+          {(1-\Delta_k)\Pp(B_k)} .
+\end{equation}
+\end{lem}
+\begin{proof}
+Write $Y_j=\ind_{C_j}-c\ind_{B_j}$. Its values lie in
+$[-c,1-c]$. Let $H_h$ be the number of matches of length $h$,
+one indicator $I$ for each of the four choices of source and target.
+In this infinite boundary model the probability of a match is
+$2^{-h}$, and any two distinct match indicators are pairwise
+independent. For two lengths $j<h$ in the same direction, condition
+on the longer match. The common $h$-block is still uniform, and the
+shorter match asks for a border of length $j$, with probability
+$2^{-j}$. For distinct directions condition on the one shared
+sequence if there is one. Also, each length-$h$ indicator is
+independent of all four boundary blocks of length $m=\lfloor h/2\rfloor$
+jointly. Each of the $h$ equalities pairs either two unexposed bits
+or one exposed and one unexposed bit.
+
+On $H_h>0$ a tie through length $h$ requires either $H_h\ge2$
+or $H_{h-1}>0$. Indeed a single signed contribution $2^h$
+cannot be offset by lengths through $h-2$, whose total contribution
+is bounded by $2\sum_{j=1}^{h-2}2^j<2^h$. Thus
+\[
+ \left|\E[\ind_{\{H_h>0\}}Y_h]\right|
+       \le (6+32)4^{-h},\qquad
+ \E(H_h-\ind_{\{H_h>0\}})\le 6\cdot4^{-h}.
+\]
+Moreover, for each $I$ above,
+\begin{align*}
+ \big|\E[(I-2^{-h})Y_{h-1}]\big|
+ &=\big|\E[(I-2^{-h})(Y_{h-1}-Y_m)]\big|\\
+ &\le 8\cdot 2^{-h}\sum_{j=m+1}^{h-1}2^{-j}
+ \le 8\cdot2^{-h-m}.
+\end{align*}
+Here $Y_{h-1}-Y_m$ is at most one in absolute value and vanishes
+unless a match intervenes. Use pairwise independence for the
+bound. Since $Y_h=Y_{h-1}$ when $H_h=0$, it follows that
+\[
+ \left|\E Y_h-(1-4\cdot 2^{-h})\E Y_{h-1}\right|
+       \le32\cdot2^{-h-m}+44\cdot4^{-h}.
+\]
+Iterate this inequality. The product of the factors for $h>k$ is
+at least $1-\Delta_k$, and $\E Y_h\to0$ by the definition of $c$.
+Dividing by $\Pp(B_k)$ gives \eqref{eq:improved}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:gap}]
+We have $\J\subseteq\A\cup\B_0$ at every depth by reflection.
+For all pairs take $B=\A\cup\B_0$, $C=B\setminus\J$.
+When excluding $\R$, take $B=\B_0$, $C=\B_0\setminus\J$.
+In both cases the denominator event requires a tie, and its
+probability is positive by the table and the bound $\Delta_{11}$.
+Theorem~\ref{th:count} and its proof identify the required limits
+with the ratios in Lemma~\ref{lem:rate}.
+At $k=11$ the numerator and denominator counts, respectively, are
+\[
+ (2\,502\,413\,492\,616,\ 3\,392\,591\,688\,616),
+ \qquad (292\,528\,750\,032,\ 702\,523\,460\,832).
+\]
+Divide by $2^{44}$ for the probabilities. The numerator of
+\eqref{eq:improved} is
+$(384/7)2^{-18}+(44/3)4^{-11}$ by pairing successive terms
+starting at $h=12$. Substitution gives the stated bounds.
+\end{proof}
+
+\subsection{Check on finite words}
+The program \texttt{series\_audit.py} tests
+Proposition~\ref{prop:single} for lengths one through twelve.
+Among $775\,854$ ordered pairs with odd symmetry and complementary
+counts, $249\,718$ admit an individual matching. The remaining
+$526\,136$ cannot be paired record by record. These totals pool
+different lengths and are not used in the limiting calculation.
+For each of the $7\,662$ distinct sets of weighted overlap data
+in this test, the series from Proposition~\ref{prop:single} were
+also compared with direct automaton counts through preceding
+length ten.
+
+\section{How long must the records in a part be?}\label{sec:depth}
+
+We now fix the targets and vary the length of the history.
+In the rest of this supplement $\ell$ denotes the common target
+length. Suppose that the two conditions defining $F_\ell$ hold.
+The second side is complemented. A \emph{balanced selection} is a
+finite list on each side, without repetitions, with the same
+mass on both sides at every bias. For $N\ge\ell$ define $M(N)$ as
+the least $M\ge N$ permitting such a selection that includes
+\emph{every} record of length at most $N$ on both sides and
+uses only records of length at most $M$. These lengths include
+the terminal words. When constructing a partition we can prescribe
+the next $N$ to exceed the previous $M$ and take differences.
+
+\begin{thm}\label{th:cut}
+For each fixed eligible pair there is a constant $C$ such that
+$M(N)\le CN$ for all $N\ge\ell$. A selection with cutoff at
+most $CN$ can be found in polynomial time in $N$ for fixed
+targets, using counts of records by type. The construction uses a modification of the
+interval rule of Lemma~11 of the main paper when one of the
+letters occurs only once.
+
+For $v=\ww{10001}$, $w=\ww{01011}$,
+\begin{equation}\label{eq:cost}
+          \liminf_{N\to\infty} M(N)/N>281/250.
+\end{equation}
+\end{thm}
+
+The constant and the running time can depend on the targets.
+The bound does not describe the cost of listing all individual
+records or give a polynomial bound in the target length.
+No polynomial-time claim is made for finding the exact minimum.
+
+There is also a tail interpretation. Assign to each original
+winning record the greatest length in its part or the paired
+part. There is a single partition for which the assigned value
+on a record of length $m$ is $O(m)$. Indeed take the next
+prescription to be the preceding stopping depth plus one. All
+earlier records have already been included, and taking successive
+differences gives the assertion. The original stopping time has
+an exponential tail at each interior bias, by testing disjoint
+blocks. Hence the assigned value also has an exponential tail at each
+such bias, even though no terminal record has been extended.
+
+\subsection{A bound from the masses that remain}
+We first prove \eqref{eq:cost}. For either side let $T_X(m)$
+denote the mass of its records longer than $m$ at a fixed bias.
+Since the total masses agree, the omitted masses in a balanced
+selection agree. In particular
+\[
+                    T_B(M)\le T_A(N).
+\]
+For the displayed pair take $p=37/50$. On the original
+uncomplemented graph the two biases are $a/50$ for $a=37,13$,
+respectively. In state order
+\[
+ \varnothing,\ \ww0,\ \ww1,\ \ww{01},\ \ww{10},\ \ww{010},\
+ \ww{100},\ \ww{0101},\ \ww{1000},
+\]
+numbering from zero, the two destinations at each state are
+\[
+ (1,2),(1,3),(4,2),(5,2),(6,3),(6,7),(8,3),(5,-),(1,-).
+\]
+A dash denotes a discarded transition. Give the two letters
+weights $50-a,a$ and call the resulting integer matrix $D_a$.
+With $u_a=D_a^{30}\mathbf1$ one has, componentwise,
+\begin{align*}
+ D_{37}u_{37}&<50\alpha u_{37},&
+ \alpha&=958527/10^6,\\
+ D_{13}u_{13}&>50\beta u_{13},&
+ \beta&=963020/10^6,\qquad \alpha^{250}<\beta^{281}.
+\end{align*}
+These integer comparisons can be checked by the nine displayed
+pairs of destinations, and are reproduced by \texttt{cutoffs.py}.
+The two vectors are positive. Iteration bounds the respective
+survival probabilities above by $C\alpha^N$ and below by
+$c\beta^M$. The latter gives the same lower bound up to a
+constant for $T_B(M)$. From every surviving state five zeros
+are safe and permit appending $w$. This also follows directly
+from the destinations. Therefore
+$c'\beta^M\le C\alpha^N$, giving a limit inferior at least
+$\log\alpha/\log\beta>281/250$.
+
+\subsection{Progress of the interval algorithm}
+We prove the upper bounds. Use the notation $a_{n,k},b_{n,k},h_{n,k}$
+of Sections~9--10 of the main paper, with $n$ the preceding length.
+In those cases where the histories pair individually, simply pair
+within each type. In the other cases take $N$ sufficiently large
+for the estimates of Section~10 to apply at every subsequent step.
+There are no more restarts. Write $\sigma_n$ for the scale denoted
+by $s_n$ in Lemma~11. Stop when the selection closes. Any
+estimate below for an update need only hold if it does not close.
+In particular, if the cap at one is active we are done.
+
+Orient a mixed type with $h_{n,k}\ne0$ so that $h=|h_{n,k}|$
+is positive, interchanging $a=a_{n,k}$ and $b=b_{n,k}$ if
+$h_{n,k}<0$. Put $D=h/b$. For current scale $\sigma$ the
+constraint on its increment is
+\[
+ \Delta\sigma\le \frac{(1-\sigma)a+\sigma b-3/2}{h}.
+\]
+The numerator is at least one fourth of $(1-\sigma)a+\sigma b$
+since $a,b\ge2$. The algorithm takes the greatest feasible
+increment. At any nonclosing update choose a type attaining the
+minimum in these bounds, with the exact numerator above. Then
+\begin{equation}\label{eq:step}
+ \Delta\sigma\ge\frac{\sigma+(1-\sigma)a/b}{4D},
+ \qquad D\le Cn.
+\end{equation}
+Initially $\sigma=0$. The bound $h\le(n+1)2^n$ gives
+$-\log\sigma_n=O(N)$ at the first update $n=N-\ell+1$, if needed.
+At any positive scale the log of the scale increases by at least
+$c/n$ until closure. Throughout the proof $c,C$ denote positive
+constants that may change from line to line and may depend on
+the fixed pair. If $y=-\log\sigma\ge\log 2$, \eqref{eq:step}
+implies
+\begin{equation}\label{eq:drop}
+ y-y_{\rm new}\ \ge\ c\min\{1,(1+e^y a/b)/D\}.
+\end{equation}
+
+\section{Bounds for the number of updates}
+
+\subsection{At least two occurrences of both letters}
+Put $s=\min(k,n-k)/n$. When $s$ stays away from zero,
+$D=O(1)$ by the interior estimates of Section~10.3.
+Near each endpoint there is a fixed integer $j\ge2$ such that
+\begin{equation}\label{eq:axis}
+ D\le C\min(n,s^{-j}),\qquad
+      |\log(a/b)|\le C(1+ns^{j+1}).
+\end{equation}
+To verify this, exchange the letters if necessary and use the
+small positive variable $t$ of Section~10.4. Both functions
+$1+t-\lambda_X(t)$ have the same first term $c_0t^j$, $c_0>0$.
+Indeed $R(t)=(1+t)C_X(t)/(1+t-\lambda_X(t))+O(1)$ is common
+to the two sides, with $C_X(0)=1$. In particular
+$\log\lambda_A(t)-\log\lambda_B(t)=O(t^{j+1})$ by analyticity.
+The minimizing radii $r_X$ are asymptotic to $s$. Evaluating each
+minimum at the other radius bounds $|\log L_A-\log L_B|$ by
+$Cs^{j+1}$. The prefactors in the two saddle estimates have
+bounded ratio in both directions, since $V_X(r_X)\sim s$.
+This proves the log estimate when $ns\to\infty$. The separate
+Laurent coefficient estimates there give $D\le C s^{-j}$ by
+discarding the subtracted positive term. The bound $Cn$ already
+holds. At fixed $ns$ use the binomial asymptotics and the crude
+bound of Section~10.4. These alternatives give uniform constants
+by subsequence extraction.
+
+Let $\gamma$ be the larger of $j/(j+1)$ at the two endpoints,
+so $0<\gamma<1$. As long as $y\ge C_0\log n$ for a sufficiently
+large fixed $C_0$, we have
+\[
+                    y-y_{\rm new}\ge c(y/n)^\gamma .
+\]
+Indeed $y=O(n)$ from the first update. In the interior the
+decrease is bounded below by a positive constant. At an endpoint,
+if $y\ge2C(1+ns^{j+1})$ with the constant of \eqref{eq:axis},
+use $e^y a/b\ge e^{y/2}$ and $D\le Cn$ in \eqref{eq:drop}.
+Otherwise $s^{j+1}\ge c y/n$, which gives the assertion by
+the other bound on $D$. By concavity the drop in $y^{1-\gamma}$
+is at least $c n^{-\gamma}$ at each such step. Summing until
+a sufficiently large fixed multiple of $N$ shows that the scale
+closes or enters $y<C_0\log n$ by then.
+
+From there, while $y\ge\log 2$, every step either increases
+$\sigma$ by at least $c/n$ or decreases $y$ by at least
+$c n^{-\gamma}$. For $ns^{j+1}\le1$ use the ratio bound
+in \eqref{eq:axis} and \eqref{eq:step}. For $ns^{j+1}>1$
+use $D\le C n^\gamma$ in \eqref{eq:drop}, which also handles
+the interior. If this phase starts at $m$, steps of the second
+kind contribute at most $O(m^{\gamma-1}\log m)$ to the sum of
+$1/n$ over the phase. Steps of the first kind contribute $O(1)$
+because the scale increases to at most one. Thus this phase
+lasts at most a fixed multiple of $m$. From $\sigma\ge1/2$
+the bound $c/n$ on log growth finishes in another constant
+factor. This proves the linear bound.
+
+
+\subsection{The rare-letter case}
+It remains to prove the linear bound for the pairs treated
+by the digit model of Section~10.5. After the exchanges in that
+section, write $d=\ell-2\ge2$ and
+\[
+ B(x,y)=\frac1{(1-x)(1-yS_d(x)+xy^d)},\qquad
+ S_d(x)=1+x+\cdots+x^d,\qquad A(x,y)=B(y,x).
+\]
+In this subsection $x,y$ are formal variables. Write
+$b(i,j)=[x^iy^j]B$ and $U(i,j)=\sum_{r=0}^j b(i,r)$, with
+negative indices giving zero.
+
+\begin{lem}\label{lem:digits}
+For $i\ge1$ and $j\ge 4d(i+1)$,
+\[
+ \frac{U(i,j)}{b(i,j)}\le C\frac{j}{i+1},\qquad
+ \frac{b(i-1,j)}{b(i,j)}
+       \le C\left(\frac1{i+1}+\sqrt{i/j}\right).
+\]
+\end{lem}
+\begin{proof}
+We use a nonnegative expansion separating digits equal to one
+from digits of size at least two. We have
+\[
+ B=\frac1{(1-x)(1-y)}
+   \sum_{u,v\ge0}\binom{u+v}u
+   \big[x(y+\cdots+y^{d-1})\big]^u
+   \left[\frac{y(x^2+\cdots+x^d)}{1-y}\right]^v .
+\]
+This follows by summing a geometric series. Write $B_{u,v}(i,j)$
+for a summand's coefficient including the prefactor.
+For each list of $u$ integers in $[1,d-1]$ with sum $z$ and
+each list of $v$ integers in $[2,d]$ with sum at most $i-u$,
+the contribution is
+\begin{equation}\label{eq:digitweight}
+              \binom{u+v}u\binom{j-z}v .
+\end{equation}
+Here $u+2v\le i$ and $z\le(d-1)i$. Summing over the second
+index $0,\ldots,j$ multiplies this weight by
+$(j-z+1)/(v+1)$.
+
+For $u\ge2$ remove the last two entries in the first list and
+append a $2$ to the second. The multiplicity of this operation
+is at most $(d-1)^2$. The ratio of new to old first binomial
+coefficients is $u(u-1)/((u+v)(v+1))$ and the ratio for the
+second binomial coefficients is at least $c j/(v+1)$.
+Consequently
+\begin{equation}\label{eq:move}
+ B_{u-2,v+1}(i,j)
+ \ \ge\ c\,\frac{j u(u-1)}{(u+v)(v+1)^2}\, B_{u,v}(i,j).
+\end{equation}
+Summing gives
+\[
+ \sum_{u,v}u(u-1)B_{u,v}(i,j)\le C i^3 b(i,j)/j .
+\]
+We also have
+\begin{equation}\label{eq:lowv}
+ \sum_{v\le i/(4d)}\sum_u B_{u,v}(i,j)/(v+1)
+                       \le C b(i,j)/j
+ \qquad(i\ge8).
+\end{equation}
+For $u\ge i/4$ use \eqref{eq:move}, whose multiplier is at
+least $cj/(v+1)$ in this range. For $u<i/4$ there is room
+to append a $2$ without deleting any entry. The first binomial
+coefficient does not decrease and the second increases by
+a factor at least $cj/(v+1)$. Each procedure has bounded
+multiplicity. For $v>i/(4d)$ use $1/(v+1)\le4d/i$. The
+formula for the sum of the weights proves the first assertion.
+
+To compare $b(i-1,j)$ with $b(i,j)$, for $v>i/(4d)$ append
+a $1$ to the first list. The multiplier in \eqref{eq:digitweight}
+is
+\[
+          \frac{u+v+1}{u+1}\frac{j-z-v}{j-z}
+                       \ge c\,\frac{i}{u+1}.
+\]
+Thus the contribution of those terms of $b(i-1,j)$ is at
+most $C i^{-1}\sum_{u,v}u B_{u,v}(i,j)$. By Cauchy--Schwarz
+and the factorial moment bound this is at most
+$C(i^{-1}+\sqrt{i/j})b(i,j)$. The remaining terms are bounded
+by $Ci b(i,j)/j$ by monotonicity in $i$ and \eqref{eq:lowv}.
+For $i<8$ both conclusions follow on increasing $C$ from
+monotonicity in both indices. This proves the lemma.
+\end{proof}
+
+Put $u=\min(k,n-k)$, with $u\ge1$. We claim that
+\begin{equation}\label{eq:rareD}
+ D\le C\left(\frac n{u^2}+\sqrt{\frac n u}\right).
+\end{equation}
+The interior of Section~10.5 gives $D=O(1)$ on compact slope
+intervals. Near the lower endpoint take $i=k,j=n-k$.
+The extreme-slope argument there gives $h_{n,k}>0$ and
+$h_{n,k}\le C U(i-1,j)$ along every sequence with $i/j\to0$.
+Apply the first bound of Lemma~\ref{lem:digits} at $i-1$
+(using $U(0,j)=j+1$) and the second at $i$. This proves
+\eqref{eq:rareD} there. By exchanging letters the other endpoint
+has the same bound with the reverse orientation.
+
+We modify the interval rule for these pairs. The reason is that
+at a small fixed number of ones, $D$ can grow proportionally to $n$
+while $a/b$ is small. A scale shared by all types can then be
+unnecessarily restrictive.
+
+\subsection{Treating the two ends separately}
+As in Lemma~11 it suffices to find integer rows $U_n$,
+zero through preceding length $m=N-\ell$ and equal to $H_n$
+from a final depth onwards, with
+\begin{equation}\label{eq:capacity}
+       -b_{n,k}\le U_{n,k}-U_{n-1,k}-U_{n-1,k-1}\le a_{n,k}
+       \quad(0\le k\le n).
+\end{equation}
+Here $U_{n,k}=[t^k]U_n(t)$, with missing entries set to zero.
+The preceding digit sums $U(i,j)$ are unrelated to these integer
+rows. Let $[z]$ denote nearest-integer rounding, with ties towards
+zero. Choose $J=\lfloor\delta m\rfloor$ with $\delta>0$ a small
+fixed constant. For $m$ sufficiently large, $n>m$ and
+$1\le k\le J+1$, we can arrange
+\begin{equation}\label{eq:boundarycontrol}
+ h_{n,k}>0,\qquad h_{n-1,k-1}\le C_1 b_{n,k}.
+\end{equation}
+For the sign, failure for arbitrarily small $\delta$ and arbitrarily
+large $m$ contradicts the extreme-slope result. For the second
+bound take $i=k,j=n-k$. When $i\ge2$ the same argument bounds
+$h_{n-1,k-1}$ by $C U(i-2,j)$. Section~10.5 of the main paper
+bounds this sum by $C(i+1)U(i,j)/j$. Apply
+Lemma~\ref{lem:digits}. For $i=1$ the left side is zero.
+The constants are uniform on choosing $\delta$ sufficiently small,
+again by considering sequences with $i/j\to0$.
+Take $0<\delta<1/4$ and a positive rational $\epsilon$ such that
+$\epsilon\le 1/16$ and $\epsilon C_1\le1/16$.
+
+Use $U_{n,0}=0$. In the range $1\le k\le J$ set
+\[
+ R_{n,k}=[\epsilon h_{n,k}],\qquad
+ U_{n,k}=\min\big\{R_{n,k},
+       U_{n-1,k}+U_{n-1,k-1}+a_{n,k}\big\}.
+\]
+At the other end set $U_{n,n-k}=-U_{n,k}$. This works since
+the arrays $a,b$ are exchanged by reflection and $H_n$ is
+antisymmetric. The entries on the left are nonnegative and
+at most $R_{n,k}$, including at $n=m$ by the sign bound for
+large $m$. The upper bound in \eqref{eq:capacity} holds by
+construction. For the lower bound compare $R_{n,k}$ with
+$R_{n-1,k}+R_{n-1,k-1}$. Their difference is at least
+$\epsilon(a_{n,k}-b_{n,k})-3/2\ge-b_{n,k}$.
+Until both ends have reached their rounded values, use zero
+in the middle. At $k=J+1$ the increment in
+\eqref{eq:capacity} is then $-U_{n-1,J}$, which is at least
+$-\epsilon C_1b_{n,k}-1/2\ge-b_{n,k}$. At the other boundary
+use reflection. All other middle increments are zero.
+
+We bound the time to reach the rounded values. Once column $k-1$
+has attained its rounded value permanently, the deficit
+$E_{n,k}=R_{n,k}-U_{n,k}$ satisfies at the following steps
+\[
+ E_{n,k}\le \max\{0,E_{n-1,k}-\epsilon b_{n,k}\}.
+\]
+Indeed the three rounding errors cost at most $3/2$, which is
+absorbed by $(1-\epsilon)a_{n,k}$. The counts $b_{n,k}$ are
+nondecreasing in $n$ at fixed $k$, by appending a zero digit.
+At a depth $t$ from which the preceding column is settled, the
+current deficit is at most
+\[
+ R_{t,k}\le C(t/k^2+\sqrt{t/k}) b_{t,k}
+\]
+by \eqref{eq:rareD}. Thus if $t_k$ denotes a depth by which
+columns $0,\ldots,k$ are settled, we can take $t_0=m$ and
+\[
+ t_k\le t_{k-1}
+      \left(1+C/k^2+C/\sqrt{mk}\right).
+\]
+Here $t_{k-1}\ge m$ and a unit rounding of the number of steps
+is absorbed by the bound. The product up to $J$ is bounded since
+$\sum_{k\le J}(k^{-2}+(mk)^{-1/2})=O(1)$. Hence $t_J=O(m)$.
+
+\subsection{Joining the middle to the ends}
+Keep both ends at their rounded values. In the middle use the
+original interval rule of Lemma~11, starting at scale zero and
+capping the scale at $\epsilon$. Use only the middle types in the
+interval constraints. For an interior increment this gives
+\eqref{eq:capacity} directly. At $k=J+1$ the unrounded increment
+has the additional term
+$-(\epsilon-\sigma)h_{n-1,J}$, where $\sigma$ is the preceding
+middle scale. This helps the upper bound. The new scale is
+nondecreasing and $h_{n,k}>0$. Hence the increment after rounding
+is at least
+\[
+       -\epsilon b_{n,k}-\epsilon C_1 b_{n,k}-3/2
+                  \ge -b_{n,k}.
+\]
+The other end is symmetric. This is the reason for the fixed
+small cap.
+
+For $t_J<n\le m^2$ every middle type with nonzero excess satisfies
+$D\le C\sqrt{n/m}$ by \eqref{eq:rareD}, as $u>J$.
+Unless the cap is attained at the first middle step, that step
+gives a scale at least $\exp(-Cm)$. At every subsequent step
+short of the cap, \eqref{eq:step} gives log growth at least
+$c\sqrt{m/n}$. Summing up to $Lm$, for a sufficiently large
+fixed $L$, exceeds the required $O(m)$ since $t_J=O(m)$ and
+$Lm\le m^2$ eventually. We now have $U_{n,k}=[\epsilon h_{n,k}]$
+at every type. Resume the interval algorithm on the entire
+row with this common scale. The unconditional log growth $c/n$
+closes the selection within a further constant factor. This
+proves Theorem~\ref{th:cut}.\qed
+
+The construction need not know the constants in advance. For
+example, try dyadic $\delta,\epsilon$ with exponents from $1$
+to $\lceil\log_2(m+2)\rceil$, discarding overlapping ends or a
+sign or capacity failure. Stop each trial by $(m+2)^2$ and use
+the shortest verified selection found. Keep the original rule
+as a fallback if necessary. Fixed sufficiently small dyadic
+parameters succeed for all large $m$, with a linear bound.
+For the finitely many smaller inputs Lemma~11 supplies a finite
+cutoff. This search has polynomial cost for fixed targets. The
+rows and each attempted scale have polynomial bit length by the
+same argument as in Lemma~11. The checks in \eqref{eq:capacity}
+and the final equality $U_n=H_n$ certify success independently
+of any estimates used to predict the depth.
+
+
+\section{Certificates of minimality at finite lengths}
+For the length-five pair in Theorem~\ref{th:cut}, the following
+values use total record lengths. To certify an optimum we compare
+a lower bound with a feasible selection.
+\[
+\begin{array}{c|rrrrrrrrr}
+ N & 8&10&12&15&25&45&85&125&205\\ \hline
+ M(N)&9&11&13&17&28&51&96&141&231
+\end{array}
+\]
+After removal of the common terminal weight, raise all terms
+to degree $M-\ell$ by multiplication by powers of $x+y$.
+Two masses agree on $x+y=1$ if and only if these homogeneous
+polynomials agree, by scaling. At every coefficient the mandatory
+records of side $A$ through $N$ must therefore fit under the
+coefficients of \emph{all} records of side $B$ through $M$.
+The same holds with the sides exchanged. These tests are necessary.
+For example, at $N=15,M=16$ the coefficient with eight preceding
+ones has excess $40$ in the first comparison. For $N=12,M=12$
+the excess at five preceding ones is $15$.
+
+For an upper bound include all mandatory records. At each next
+degree multiply the residual difference by $x+y$. For every
+positive coefficient use as many records of the second side of
+this type as needed, or all available ones if fewer. Use the first
+side for negative coefficients in the same way. A zero residual
+certifies equality of the two finite masses. For every $N$ from
+$5$ through $205$ this procedure closes at the first depth passing
+both lower-bound tests. We make no assertion of this agreement
+for arbitrary inputs. The interval algorithm of the main paper
+can use a larger depth. For example, for $N=12$ it closes at
+$14$ in the successive-parts demonstration.
+
+The program \texttt{cutoffs.py} computes capacities independently
+of the prefix automaton. Use Proposition~\ref{prop:single} to obtain
+$K$ in each degree from lower degrees and then solve for $A,B$
+using the constant identity matrix. Reflect the second side.
+The program checks ranks, coverage and mass identities for the
+lists from \texttt{finite\_parts.py}.
+
+It also tests both rare-letter forms for $2\le d\le9$ and
+$m=16,32,64$ with $J=m/8$, $\epsilon=1/16$. It checks each
+increment in \eqref{eq:capacity} and expands the final mass
+identity by the binomial theorem. For $d=2,m=64$ the ends
+settle at preceding length 79, the middle scale reaches the
+cap at 126 and the selection closes at 382.
+
+\section{The asymptotic cost of a cutoff}\label{sec:rate}
+
+The length-five example in Section~\ref{sec:depth} has a limiting
+ratio. We identify it as the largest ratio of two exponential decay
+rates. The lower bound uses a single bias at a time. To attain
+that bound the selection must work at \emph{all} biases, which
+requires controlling each coefficient separately.
+
+We work in the setting of Sections~10.1--10.4 of the main paper.
+Assume that $\ell\ge5$, that the pair is eligible and that
+each letter occurs at least twice in each target.
+Exclude complementary targets, which pair individually. Write $t=p/(1-p)$ and, for $X=A,B$, put
+\begin{align*}
+ u_X(p)&=\lambda_X(t)/(1+t), & D_X(p)&=-\log u_X(p),\\
+ \Lambda_X(z)&=\log\lambda_X(e^z), & K(z)&=\log(1+e^z).
+\end{align*}
+Here $\lambda_X$ is the Perron root of the avoidance matrix on
+side $X$. In particular $V_X(t)=\Lambda_X''(\log t)$ in the
+notation of the main paper. For $0<s<1$ define
+\[
+ H(s)=-s\log s-(1-s)\log(1-s),\qquad
+ J_X(s)=\min_z\{\Lambda_X(z)-sz\},\qquad E_X(s)=H(s)-J_X(s).
+\]
+The two constants are
+\begin{equation}\label{eq:rates}
+ C_0=\sup_{X,Y,p}\frac{D_X(p)}{D_Y(p)},\qquad
+ C_1=\sup_{X,Y,s}\frac{E_X(s)}{E_Y(s)} .
+\end{equation}
+The variables $p,s$ range over $(0,1)$ and both orders of the
+sides occur. All the denominators are positive, since
+$\Lambda_X<K$ and $H(s)=\min_z(K(z)-sz)$.
+
+\begin{thm}\label{th:rate}
+In the preceding setting,
+\[
+ C_0\le\liminf_{N\to\infty}\frac{M(N)}N
+     \le\limsup_{N\to\infty}\frac{M(N)}N\le C_1<\infty .
+\]
+If
+\begin{equation}\label{eq:curvature}
+       \inf_{X,\,0<p<1}\frac{V_X(t)}{p(1-p)}>1-1/C_0,
+\end{equation}
+then $M(N)/N\to C_0$. In particular, for
+$v=\ww{10001}$, $w=\ww{01011}$,
+\begin{equation}\label{eq:examplelimit}
+        1.1241334<\lim_{N\to\infty} M(N)/N<1.1241335 .
+\end{equation}
+\end{thm}
+
+To prove the lower bound, the positive leading factors of the
+avoidance matrices give $T_X(n)\asymp_p u_X(p)^n$ for each fixed
+bias, by summation of the geometric tail. Apply
+$T_Y(M)\le T_X(N)$ in both directions. The main issue is the
+upper bound. We use the signed integers $h_{n,k}$ and counts
+$a_{n,k},b_{n,k}$ of the main paper. Below we write $x_X(n,k)$
+for either count. All row numbers $n$ refer to the preceding
+length. The change from $n$ to total length adds the same
+constant $\ell$ to both lengths.
+
+\subsection{Estimates at neighboring coefficients}
+
+Let $s=k/n$ and write $z_X(s)$ for the minimizer defining $J_X$,
+so $r_X=e^{z_X(s)}$. At the left endpoint the argument for
+\eqref{eq:axis} gives, for both sides with the same $c>0$ and
+$j\ge2$,
+\begin{equation}\label{eq:endpointloss}
+ K(\log t)-\Lambda_X(\log t)=ct^j+O(t^{j+1}),\qquad
+ E_X(s)=cs^j+O(s^{j+1}).
+\end{equation}
+Indeed the minimizing $r_X$ is $s/(1-s)+O(s^j)$, analytic
+near zero by the inverse function theorem. Moving the minimum
+of $K(z)-sz$ to $z_X$ costs $O(s^{2j-1})$ by Taylor expansion.
+The difference from $H$ is analytic, since the terms $s\log s$
+cancel. There are analogous estimates at the right endpoint
+after exchange of the symbols. This also proves finiteness of
+both suprema and shows that the endpoint limits of the ratios
+are one.
+
+Uniformly over mixed types,
+\begin{equation}\label{eq:comparison}
+ x_X(n,k)\asymp
+ \frac{\exp(nJ_X(s))}{\sqrt{ns(1-s)}} .
+\end{equation}
+For $\min(k,n-k)\to\infty$ this follows from the saddle estimates
+in Sections~10.3--10.4 of the main paper. For fixed $k$ the two
+counts are asymptotic to $\binom nk$, giving the assertion by
+\eqref{eq:endpointloss}, and likewise at the other end. The
+minimum of the two counts tends to infinity uniformly over mixed
+types as $n\to\infty$. When $\min(k,n-k)\to\infty$ the sharper
+estimates give
+\begin{equation}\label{eq:neighbors}
+ \frac{x_X(n-1,k)}{x_X(n,k)}\sim\frac1{\lambda_X(r_X)},\qquad
+ \frac{x_X(n-1,k-1)}{x_X(n,k)}\sim\frac{r_X}{\lambda_X(r_X)}.
+\end{equation}
+In fact $J_X'=-z_X$, $J_X''=-1/V_X(r_X)=O(1/(s(1-s)))$.
+Thus the errors from the second derivatives of $nJ_X(k/n)$
+are $O(1/k+1/(n-k))$, and the leading prefactors have ratios
+tending to one. Near an endpoint use $V_X(r_X)\sim s$
+after reflection if needed, with the projection coefficient
+tending to one. The two ratios in \eqref{eq:neighbors} remain
+bounded also when one count of letters is fixed, by the binomial
+estimate, including the axes.
+
+For the last stage we need a sublinear version of the bound
+on $D$ from \eqref{eq:step}. There is some $\gamma<1$ such that
+\begin{equation}\label{eq:sublinear}
+ h_{n,k}>0\ \Longrightarrow\ h_{n,k}\le Cn^\gamma b_{n,k},
+ \qquad
+ h_{n,k}<0\ \Longrightarrow\ -h_{n,k}\le Cn^\gamma a_{n,k}.
+\end{equation}
+Take the larger of $j/(j+1)$ at the two endpoints. Only
+$s\to0$ with $ns^{j+1}\le1$ and its reflection need further
+proof, by \eqref{eq:axis}. On a small punctured disk the two
+rational tails used in Section~10.3 of the main paper have
+expansions
+\[
+ T_{X,n}(z)=d_X(z)C_X(z)\lambda_X(z)^n+O(\theta^n),
+ \qquad d_X(z)=\frac{\lambda_X(z)}{1+z-\lambda_X(z)},\quad
+ 0<\theta<1.
+\]
+The other spectral terms are uniformly bounded as stated, since
+their resolvent at $1+z$ is regular there. The common resolvent
+identity gives $d_X C_X=R+O(1)$, so the two amplitudes differ
+by $O(1)$ although individually they are $O(|z|^{-j})$.
+Also $\lambda_A(z)-\lambda_B(z)=O(z^{j+1})$. Use the circle
+$z=r e^{\mathrm i\alpha}$ with $r=r_B\sim s$.
+Both eigenvalues on it have modulus at most
+$\lambda_B(r)\exp(Cr^{j+1}-c' r(1-\cos\alpha))$, by the
+angular estimate of Section~10.4 of the main paper. Since
+$nr^{j+1}=O(1)$, factoring the difference of the two $n$th
+powers bounds $|T_{B,n}-T_{A,n}|$ by
+\[
+ C(1+nr)\lambda_B(r)^n
+              \exp(-c''n r(1-\cos\alpha))+O(\theta^n).
+\]
+Integrate and apply \eqref{eq:comparison}. This gives
+$|h_{n,k}|\le C(1+k)b_{n,k}$, and the same bound with $a$
+using the other radius. Now $k\le n^{j/(j+1)}$, proving
+\eqref{eq:sublinear}.
+
+\subsection{A selection whose scale depends on the type}
+
+Choose $C_*>C_1$ for the general upper bound. Under
+\eqref{eq:curvature} choose instead $C_*>C_0$ sufficiently
+close to $C_0$ that \eqref{eq:curvature} still holds with $C_*$
+in its place. Write $m=N-\ell$, $L=\lceil C_*m\rceil$.
+In the respective cases choose a fixed $0<\varepsilon<1$ so that
+$1+(1-\varepsilon)(C_*-1)$ is still greater than $C_1$ or $C_0$.
+For $m<n\le L$ put
+\[
+ \nu=(1-\varepsilon)(L-n),\qquad a=\nu/n .
+\]
+In this subsection $a$ without subscripts denotes this parameter,
+not a count. Use the following functions in the two cases.
+\begin{align}
+ P_X(a,s)&=J_X(s)-aE_X(s)
+                      &&\text{for the general bound},\label{eq:generalP}\\
+ P_X(a,s)&=\min_z\{(1+a)\Lambda_X(z)-aK(z)-sz\}
+                      &&\text{under \eqref{eq:curvature}}.\label{eq:betterP}
+\end{align}
+In \eqref{eq:betterP} the second derivative in $z$ is bounded
+below by a positive multiple of $K''(z)$, since
+$a/(1+a)\le1-1/C_*+o(1)$. Its first derivative before subtracting
+$s$ increases from zero to one. Thus the minimizer is unique
+and smooth. Both choices have three useful properties.
+\begin{itemize}
+\item $P_X(0,s)=J_X(s)$ and $P_X(a,s)\le J_X(s)$. At $n=m+1$
+one has $P_X(a,s)\le J_Y(s)$ for either side $Y$, for large
+$m$. For \eqref{eq:betterP} this follows before minimizing,
+by $(1+a)D_X\ge D_Y$.
+\item At zero, $P_X(a,s)=H(s)-(1+a)cs^j+O(s^{j+1})$.
+After subtracting $H$ the expansion is analytic in $s$ and
+smooth in $a$, uniformly on the parameter interval. Indeed,
+the minimizer in \eqref{eq:betterP} has exponential
+$s/(1-s)+O(s^j)$ by the same inversion as before. The reflected
+assertions hold at one.
+\item In the interior set $Q(n,k)=nP_X(\nu/n,k/n)$, allowing
+real $n,k$ for differentiation with $L$ fixed. Then
+\begin{equation}\label{eq:grow}
+               K(-\partial_k Q)-\partial_n Q>0
+\end{equation}
+with a uniform positive gap on compact slope intervals.
+For \eqref{eq:betterP}, at the minimizer $z$ the left side
+is $\varepsilon(K(z)-\Lambda_X(z))$. For \eqref{eq:generalP},
+write $z=-\partial_k Q$. Then
+$\partial_n Q=J_X(s)+(1-\varepsilon)E_X(s)+sz$.
+Use $K(z)-sz\ge H(s)$ to get a gap at least
+$\varepsilon E_X(s)$.
+\end{itemize}
+
+We now specify real numbers $Z_{n,k}$ to be rounded to the
+integers $u_{n,k}$ of the main paper. Set them to zero through
+$m$, and also on the axes. For $m<n\le L$ choose $X=B$ if
+$h_{n,k}>0$, $X=A$ if it is negative and either if zero. Put
+\begin{equation}\label{eq:scaled}
+ Z_{n,k}=m^{-3}h_{n,k}\exp\{n(P_X(a,s)-J_X(s))\}.
+\end{equation}
+We claim that for large $m$ and every mixed type in these rows,
+\begin{equation}\label{eq:reserve}
+ -b_{n,k}+3/2\le Z_{n,k}-Z_{n-1,k}-Z_{n-1,k-1}
+                       \le a_{n,k}-3/2 .
+\end{equation}
+At $m+1$ the first feature and \eqref{eq:comparison} give
+$|Z_{n,k}|\le O(m^{-2})\min(a_{n,k},b_{n,k})$ by the one-sided
+estimate. In later rows each of the three quantities is at most
+$O(m^{-2})\max(a_{n,k},b_{n,k})$ in absolute value, by the bounded
+neighbor ratios. Thus only unbounded ratios of counts require
+attention. Pass to a subsequence with $b_{n,k}/a_{n,k}\to\infty$,
+swapping sides and signs if necessary. Both $k$ and $n-k$ tend
+to infinity. By \eqref{eq:neighbors} the ratio tends to infinity
+at both preceding types as well. The two minimizing radii have
+bounded ratio, including near either endpoint, and the same
+holds for the corresponding Perron roots.
+
+For these three entries the signed saddle estimates give
+\[
+                     h_{n,k}\sim d_B(r_B)b_{n,k}>0
+\]
+and the analogous relations in the preceding row. The two
+$d_X$ are comparable at their respective radii by the common
+endpoint orders. It suffices to prove that the preceding two
+$Z$'s sum to at least the current one, since the lower bound in
+\eqref{eq:reserve} already holds. On compact slope intervals,
+\eqref{eq:neighbors} and Taylor expansion in \eqref{eq:scaled}
+give
+\[
+ \frac{Z_{n-1,k}+Z_{n-1,k-1}}{Z_{n,k}}
+          =(1+o(1))\exp\{K(-\partial_k Q)-\partial_n Q\}.
+\]
+Indeed the leading prefactors of $h$ have ratios tending to one
+and second derivatives of $Q$ are $O(1/n)$ there. This proves
+the claim by \eqref{eq:grow}.
+
+When $s\to0$ the gap shrinks, so we use the exact recurrence
+for $h$. Write $F=Q-nJ_B(s)$,
+$\delta=F(n-1,k)-F(n,k)$ and
+$\xi=F(n-1,k-1)-F(n-1,k)$. Differencing the endpoint expansion
+$F=-\nu cs^j+O(ns^{j+1})$ gives
+\[
+ \delta=-((1-\varepsilon)+aj)cs^j+o(s^j),\qquad
+ \xi=ajcs^{j-1}+o(s^{j-1}).
+\]
+The errors follow by differentiating the smooth remainder,
+using $k\to\infty$ so the relative change in $s$ tends to zero.
+By \eqref{eq:neighbors} and the signed estimates,
+$h_{n-1,k-1}/h_{n,k}\sim s$ and
+$(b_{n,k}-a_{n,k})/h_{n,k}\sim cs^j$. Consequently
+\begin{align*}
+ \frac{Z_{n-1,k}+Z_{n-1,k-1}}{Z_{n,k}}
+   &=e^\delta\left(1+\frac{b_{n,k}-a_{n,k}}{h_{n,k}}
+           +\frac{h_{n-1,k-1}}{h_{n,k}}(e^\xi-1)\right)\\
+   &=1+\varepsilon cs^j+o(s^j).
+\end{align*}
+The reflection treats $s\to1$. This proves \eqref{eq:reserve}
+by excluding every possible violating subsequence.
+
+Round \eqref{eq:scaled} as in Lemma~11 of the main paper.
+The error in a difference of three entries is at most $3/2$,
+so the required integer capacities hold. At row $L$ the scale
+is exactly $m^{-3}$ for every mixed type. From there use the
+common interval rule. By \eqref{eq:sublinear} and
+\eqref{eq:step} its scale grows by a factor of at least
+$1+c' n^{-\gamma}$ until the cap is reached. Thus
+$O(m^\gamma\log m)=o(m)$ additional rows suffice, by summing
+logarithms while $n\le2L$. The telescoping construction gives
+a balanced selection, hence $\limsup M(N)/N\le C_*$. Letting
+$C_*$ decrease proves the two general assertions of
+Theorem~\ref{th:rate}. The real numbers in \eqref{eq:scaled}
+are used for existence only. The algorithmic assertion of
+Theorem~\ref{th:cut} uses the earlier rational construction.
+
+\subsection{An enclosure for the length-five example}
+
+We finish the proof of \eqref{eq:examplelimit}. On side $A$
+write $u=u_A(p)$, $q=1-p$. Exchanging the bias gives
+$u_B(p)=u_A(q)$. With weights $x,y$ for one and zero,
+the determinant of the identity minus the transition matrix
+in Section~\ref{sec:depth}.1 is
+\[
+ (1-x-y)(1+xy^3)+x^2y^2(x+y)-x^3y^4(1-y).
+\]
+Substitute $x=p/u$, $y=q/u$. By Lemma~13 of the main paper,
+$9/10<u\le1$ in the interior. The resulting equation, extended
+to the endpoints, is
+\begin{align*}
+ F(p,u)&=(u-1)T+p^2q^2 U=0,\\
+ T&=u^7+pq^3 u^3,\qquad U=u^3-pq^2(u-q).
+\end{align*}
+There is a unique root in this interval since
+\[
+ F_u=u^6(8u-7)+pq^3u^2(4u-3)+p^2q^2(3u^2-pq^2)>0.
+\]
+Avoid division by vanishing losses by putting
+\[
+ L_0(x)=\sum_{j\ge0}\frac{x^j}{j+1},\qquad
+ f(p)=(U/T)L_0(1-u),\qquad g(p)=f(p)/f(1-p).
+\]
+Thus $D_A(p)=p^2q^2 f(p)$ and $C_0=\max_{[0,1]}g$. Also
+\begin{equation}\label{eq:implicitV}
+ \frac{V_A(t)}{pq}
+ =1+(1-2p)\frac{u'}u+pq\left(\frac{u''}u-\frac{(u')^2}{u^2}\right).
+\end{equation}
+We record the finite rational checks and the details for repeating
+them. They give
+\[
+ \inf_{0<p<1}V_A(t)/(pq)>0.72,\qquad
+ 1.1241334<g(7403/10000)\le C_0<1.1241335 .
+\]
+In particular \eqref{eq:curvature} holds on both sides.
+
+Start at dyadic depth seven on $[0,1]$. On each interval $I$
+with midpoint $p_0$ and half-width $h$, enclose $u(p_0)$ by
+bisection using the sign of $F$. Start with the full range of
+$u$ on $I$. Five times, intersect the current enclosure with
+\[
+ u(p_0)+[-h,h]\,(-F_p/F_u)(I,u(I)).
+\]
+Use interval arithmetic in $F$ and the formulas
+\[
+ u'=-F_p/F_u,\qquad
+ u''=-(F_{pp}+2F_{pu}u'+F_{uu}(u')^2)/F_u .
+\]
+Bound $f,f'$ by the product and quotient rules. For $L_0,L_0'$
+use terms of degrees zero through fifteen in each series,
+adding $[0,2\cdot10^{-16}]$ to each since $0\le1-u\le0.1$.
+Repeat on $1-I$. Enclose $g$ by $g(p_0)+[-h,h]g'(I)$ with
+\[
+ g'(p)=\frac{f'(p)f(1-p)+f(p)f'(1-p)}{f(1-p)^2}.
+\]
+Accept an interval if the lower bounds on both variance ratios
+exceed $1/2$ and the upper bound on $g$ is below $1.1241335$.
+Bisect otherwise. The stronger lower bound $0.72$ above is the
+result of the calculation. The program \texttt{rate.py} uses
+outward rounding to multiples of $2^{-76}$, with midpoint root
+brackets of width $2^{-76}$. The accepted intervals are
+\[
+\begin{array}{c|rrrrrrrrr}
+ \text{depth}&7&8&9&10&11&12&13&14&15\\ \hline
+ \text{number}&119&9&10&8&7&9&9&12&12
+\end{array}
+\]
+At the test bias the direct bounds are
+\[
+          1.124133428462<g(7403/10000)<1.124133428463.
+\]
+This completes
+the proof of Theorem~\ref{th:rate}.\qed
+
+\section*{Acknowledgments}
+\noindent\textbf{AI USE DECLARATION.}
+OpenAI Codex (GPT-6 family) developed the statements, proofs and
+programs in this supplement and wrote the text. The boundary
+reduction for property $\R$ is from \cite{R}. The finite-part
+question and the earlier obstruction are attributed in Section~1.
+This draft has not undergone independent peer review.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{BMR}
+M. B\'ona, B. Maga and J. Richey,
+Letter frequency in shifts of finite type with one forbidden word,
+preprint, 2026. \href{https://arxiv.org/abs/2606.06655v2}{arXiv:2606.06655v2}.
+\bibitem{DPR}
+M. Drexel, X. Peng and J. Richey, Word length, bias and bijections
+in Penney's ante, \emph{Electron. J. Combin.} \textbf{32} (2025),
+no.~4, Paper P4.57, 1--23.
+\href{https://doi.org/10.37236/13609}{doi:10.37236/13609}.
+\bibitem{R}
+\href{https://github.com/discord9/penney-property-r-density/blob/main/paper/main.md}
+{\emph{Positive limiting density of property R in Penney's ante}}.
+Public proof posted under the GitHub account discord9, consulted
+19 December 2026.
+\bibitem{Update}
+\href{https://jfrichey.github.io/pagedocs/penney-ante-updates.pdf?v=20261205}
+{\emph{Progress on the questions in Penney's ante}},
+update to \cite{DPR}, 5 December 2026. Hosted by J. Richey.
+\end{thebibliography}
+\end{document}
+
+

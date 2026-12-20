@@ -1,0 +1,1441 @@
+% Compile in this directory with Tectonic, or run XeLaTeX twice.
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb,booktabs,microtype,graphicx}
+\usepackage[hidelinks]{hyperref}
+\setlength{\textwidth}{6.05in}
+\setlength{\textheight}{8.81in}
+\calclayout
+\allowdisplaybreaks[1]
+\raggedbottom
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\CC}{\mathbb C}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\wk}{\mathcal W}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\GG}{\mathcal G}
+\newcommand{\Res}{\mathcal R}
+\newcommand{\sig}{\sigma}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\word}[1]{\mathtt{#1}}
+\newcommand{\doo}[1]{\href{https://doi.org/#1}{\texttt{doi:#1}}}
+\newcommand{\cst}{C_*}
+\date{}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{cor}[theorem]{Corollary}
+\hypersetup{pdftitle={Optimal prefix couplings of finite-state Bernoulli factories},
+ pdfsubject={Algorithms, probability and formal languages. Research draft.}}
+\title[Optimal prefix couplings of Bernoulli factories]{Optimal prefix couplings of\\ finite-state Bernoulli factories}
+\begin{document}
+\begin{abstract}
+Two finite automata read independent tosses of an unknown coin and
+produce the same output law for every bias. We couple their executions
+by permuting a finite input prefix, preserving the output and copying
+the remaining input. When stopping times are not both bounded,
+the minimum probability of still waiting at depth $n$, divided by
+the mean of the two stopping tails, has order $1$, $\sqrt n$ or $n$.
+The last two occur at only
+finitely many algebraic biases and have positive periodic leading
+coefficients. A rational bias can exhibit either growth order for
+some pair exactly when the larger probability is an integer multiple
+of the smaller. We classify all corresponding exponential bases and
+prove a sharp minimum of ten transient states at fairness.
+Two orders of vanishing of a bivariate polynomial decide
+the case in polynomial bit time for rational biases. The proof
+resolves a signed counting measure into a piecewise
+polynomial profile and Gaussian boundary terms with an error controlled
+in total variation. An exact ranking algorithm realizes the optimum in
+both directions. In the square-root case even recognizing the stopping
+prefixes of an optimal coupling requires more than finite-state memory.
+We exhibit a pair for which a finite-state stopping decision costs
+an additional factor of order $\sqrt n$, and match that lower bound.
+\end{abstract}
+\maketitle
+\section{What does it cost to rearrange the input?}
+
+Toss a coin until the first change. Write $j$ for the length of the
+initial run minus one, and look up the $j$th entry, starting at zero,
+of the periodic list
+\[
+             1,\ 1,\ 0,\ -1,\ -1,\ 0.
+\]
+Negate the entry if the run started with a zero. Program $A$ returns
+one exactly when the resulting sign is positive. Program $B$ returns
+one exactly when it is negative. For every coin bias the two programs
+return one with the same probability. They even halt at the same time
+on every common input.
+
+Can we turn an execution of $A$ into one of $B$ with the same output
+by rearranging just the bits read so far? On input $\word{110}$,
+program $A$ returns one. A run of $B$ returning one within three bits
+and using two ones can start with $\word{01}$, but the prefix $\word{01}$ is
+already needed at depth two to pair with $\word{10}$. The shortage is global. For a fair
+coin the probability of still needing bits at depth $256$ is at least
+$86$ times the probability of still waiting for the first change. The
+bound is attained by a single rule that is optimal at every depth and
+every bias. At fairness this rule reads only $4/7$ extra bits on average.
+
+\subsection{Model}
+A \emph{factory} is a deterministic finite automaton with an initial
+state, transient states and two absorbing decisions, $0$ and $1$.
+The input is an i.i.d.\ bit stream with $\PP_p(1)=p$, $q=1-p$,
+$0<p<1$. Every reachable transient state has a path to a decision,
+so the first decision time $\tau$ has an exponential tail at each
+fixed $p$. We discard unreachable states. Factories $A,B$ are
+\emph{equivalent} if their probabilities of output one agree for
+every $p$ in this interval.
+
+A \emph{prefix coupling} pairs words on two copies of the input space.
+The words on either side are distinct and prefix-free. Each pair
+$(u,v)$ has the same length and number of ones, and both programs have
+decided with the same output by its end. The map sends $uw$ to $vw$
+for every infinite continuation $w$. Thus every pair preserves mass
+simultaneously for all $p$. The rule may read past a decision.
+Its depth $L$ is the paired length, or infinity on an unpaired input.
+A coupling is complete if $L$ is finite almost surely on both sides.
+Write
+\[
+ T_n=\tfrac12\big(\PP_p(\tau_A>n)+\PP_p(\tau_B>n)\big),\qquad
+ D_n=\inf\PP_p(L>n).
+\]
+Both sides have the same coupling tail. We take the infimum over
+partial couplings and prove attainment by a complete one. The cost is
+the number of bits read from the start. The ratio $D_n/T_n$ compares
+two tail probabilities. It does not measure mean running time.
+
+\subsection{The trichotomy}
+Give each transient edge labeled one weight $p$ and each edge labeled
+zero weight $q$. Let $\rho$ be the largest spectral radius of a
+strongly connected transient component in either machine, or zero
+if both transient graphs are empty. Call a
+component \emph{critical} if it attains $\rho$. Let $h$ be the largest
+number of critical components on a single directed path in either
+condensation graph. Write $m$ for the total number of transient states.
+All asymptotics below fix the two machines and the interior bias.
+
+\begin{theorem}\label{th:main}
+Equivalent factories admit a single bias-independent prefix coupling
+optimal at all depths. If $\rho=0$, the coupling has bounded depth.
+Otherwise $0<\rho<1$ and
+\begin{equation}\label{eq:main}
+ T_n\asymp n^{h-1}\rho^n,\qquad
+ D_n/T_n\asymp n^\beta,\qquad \beta\in\{0,\tfrac12,1\}.
+\end{equation}
+If $\beta>0$, there is a strictly positive periodic sequence $c_n$ with
+\begin{equation}\label{eq:lead}
+ D_n=\rho^n n^{h-1+\beta}\big(c_n+O(n^{-1/2})\big).
+\end{equation}
+At most $\lfloor m/2\rfloor$ biases have $\beta>0$. All are algebraic.
+Each of the three orders occurs, even with $h=1$. The two positive
+exponents occur at every height $h\ge1$.
+\end{theorem}
+
+Here $\asymp$ allows positive constants depending on the machines and
+$p$. A periodic leading coefficient is necessary even for the fair coin.
+Theorem~\ref{th:test} gives a finite test using the transition tables.
+Theorem~\ref{th:profile} gives the underlying signed approximation.
+At fairness, Theorem~\ref{th:spectrum} identifies the possible
+exceptional bases as a discrete family of cosines. At other rational
+biases Theorem~\ref{th:odds} leaves at most one candidate base.
+The main issue is that an identity of output laws cancels a denominator
+on a real line. On a larger complex torus the same division can amplify
+signed discrepancies. The two possible amplifications come from a range
+of order $n$ in the number of ones and from fluctuations of order
+$\sqrt n$ about individual means.
+
+\subsection{Related work}
+Mossel and Peres \cite{MP} characterized the functions simulable by
+finite automata. Nacu and Peres \cite{NP} studied fast simulation
+of analytic functions. A recent preprint of Long \cite{Long} treats
+the best uniform exponential rate for a prescribed target on a compact
+interval. Here both implementations are fixed. A third implementation
+of the same function need not couple their executions.
+
+In program verification, Barthe et al.\ \cite{BGHS} represent couplings
+by probabilistic product programs. Our rearrangement may be delayed,
+but must preserve mass for every bias and copy the entire suffix.
+Cover's enumerative coding \cite{Cover} ranks words of a given type.
+Seroussi and Weinberger \cite{SW} use greedy selection within type
+classes to generate uniform randomness. We use the prefix matching
+principle of the companion draft \cite{Comp}, applied separately to
+the two decisions. That draft gives exponential decay under local
+equality. We prove the counting step below and derive the exact
+exponential base, polynomial factors and decision algorithm independently.
+For symbol counts in rational models see Goldwurm, Lin and Vignati
+\cite{GLV}. For degenerate variance and cycles in transducers see
+Heuberger, Kropf and Wagner \cite{HKW}. Our estimate must accommodate
+signed differences, arbitrarily many components and periodicities,
+since taking absolute values before cancellation changes the answer.
+
+\section{Counting and computing the optimal coupling}\label{sec:count}
+
+For $i\in\{A,B\}$ and $b\in\{0,1\}$ let $F_{ib}(x,y)$ be the sum
+of $x^k y^{n-k}$ over words of length $n$ with $k$ ones that first
+decide $b$ at the last bit, summed over all $n$. Put $S=x+y$ and
+\[
+ H_b=\frac{F_{Ab}-F_{Bb}}{1-S},\qquad H=H_1,\qquad
+ \norm{G}_{n,p}=\sum_{k=0}^n p^k q^{n-k}
+       \abs{[x^ky^{n-k}]G}.
+\]
+The denominator extends a terminal word by an arbitrary suffix.
+
+\begin{prop}\label{prop:greedy}
+A single greedy rule attains
+\begin{equation}\label{eq:greedy}
+ D_n=T_n+\tfrac12\big(\norm{H_0}_{n,p}+\norm H_{n,p}\big),\qquad
+ \max(T_n,\norm H_{n,p})\le D_n\le 2T_n+\norm H_{n,p}.
+\end{equation}
+If the two decision times agree pathwise then $D_n=T_n+\norm H_{n,p}$.
+\end{prop}
+\begin{proof}
+At depth $n$, group decided words by their output and number of ones.
+Within each group pair as many remaining words as possible. Each
+earlier pair removes equal numbers from every later group by appending
+identical suffixes. The remaining excess in a group is exactly the
+absolute coefficient of $H_b$. Every coupling leaves at least that
+excess and all undecided words. Average the two sides to get the
+identity. The coefficients of $H_0+H$ are differences of undecided
+counts with reversed sign, so $\norm{H_0+H}_{n,p}\le2T_n$.
+Both inequalities follow by the triangle inequality.
+\end{proof}
+
+\subsection{A reversible algorithm}
+Keep buckets $(s,k)$ on each side, including decided states. A bucket
+contains only prefixes that have survived all earlier pairings.
+At depth zero the initial bucket has size one. Pair the empty words
+immediately if both initial states give the same decision. To form the next
+layer, append each bit to every nonempty source bucket. Each such
+extension contributes a contiguous block of its old size to its new
+bucket. Use a fixed order of blocks on each side. Record each block's
+source, bit and starting offset. Within a decided bucket on both sides
+cut off the first $c$ entries, where $c$ is the lesser size, pairing
+equal ranks. Set $c=0$ for all other buckets.
+
+For a given input start with rank zero. Add the offset of its block
+at each step. If the resulting rank is at least $c$, subtract $c$
+and continue. Otherwise use this same pre-cut rank on the other side.
+Locate the containing block, subtract its offset, record the bit and
+restore the cut of the predecessor bucket. Iterate backwards to recover
+the paired prefix. Copy subsequent bits. For example, the supplied
+block order sends $\word{1110}$ to $\word{1101}$ at depth four in
+the introductory example. Both outputs are zero.
+
+At each layer there are $O((m+1)(n+1))$ blocks. Through depth $n$
+the algorithm uses $O((m+1)(n+1)^2)$ additions, subtractions and
+comparisons of integers with at most $n+1$ bits, and the same order
+of stored counts and indices. Tail counts alone use two layers.
+A constant number of buckets per state and type suffices even when
+exponentially many words remain. The inverse exchanges the two sides.
+
+\subsection{Rational series and the stopping tail}
+Let $Q_i(x,y)=xM_{i1}+yM_{i0}$ be the transient transition matrix,
+where $M_{ij}$ records edges labeled $j$. Let $r_i(x,y)$ be the
+column of weights of edges to output one, and $\alpha_i$ the initial
+row. Then
+\begin{align}
+ F_{i1}&=\alpha_i(I-Q_i)^{-1}r_i,\qquad
+ \Delta=\prod_{i=A,B}\det(I-Q_i), \notag\\
+ N&=\Delta(F_{A1}-F_{B1}),\qquad R=N/(1-S),\qquad H=R/\Delta .
+ \label{eq:det}
+\end{align}
+The formulas extend to an initial decision by a constant term.
+The degrees of $N,\Delta$ are at most $m$. Equivalence is precisely
+$N(x,1-x)\equiv0$, since $\Delta$ is nonzero on the open probability
+segment. Thus $R$ is a polynomial. No cancellation of common factors
+of $R,\Delta$ is required. If $\rho=0$ the graphs are acyclic and
+$H$ is polynomial. Equation~\eqref{eq:greedy} gives bounded depth.
+
+Assume henceforth that $\rho>0$. In a critical component the total
+weight of internal paths of length $j$ from a fixed entrance is
+$\asymp\rho^j$, by a positive Perron vector. In a subcritical one it is
+$O((\rho-\eta)^j)$ for some common $\eta>0$. Summing over residence
+times on component paths gives $T_n=O(n^{h-1}\rho^n)$. For a matching
+lower bound fix a path with $h$ critical components and fix connecting
+paths. In each of the first $h-1$ components the weight to a specified
+exit vertex is bounded below by $c\rho^j$ for all large $j$ in a
+permitted residue class, by periodic Perron--Frobenius theory. Choose
+these times below $n/(2h)$ and let the last critical component absorb
+the remaining time with unrestricted endpoint. This gives
+$\gg n^{h-1}$ disjoint contributions, including when $h=1$.
+
+\section{A test on the transition polynomials}\label{sec:test}
+
+Consider the at most two points
+\begin{equation}\label{eq:circle}
+ P=(X,Y),\qquad X+Y=1,\qquad |X|=p/\rho,\quad |Y|=q/\rho .
+\end{equation}
+Keep only points with $\Delta(P)=0$ and call their set $\Res$.
+The two circles may be tangent. In every case $X\notin[0,1]$
+since $|X|+|Y|>1$. For a diagonal component $C$ write
+$\Delta_C=\det(I-Q_C)$. At $P$ put
+\[
+ \mathcal C_P=\{C:\Delta_C(P)=0\},\qquad r=\#\mathcal C_P,\qquad
+ \mu_C=\left.\frac{x\,\partial_x\Delta_C}
+      {x\,\partial_x\Delta_C+y\,\partial_y\Delta_C}
+               \right|_{(p/\rho,q/\rho)}\quad(C\in\mathcal C_P).
+\]
+Each such component is critical and $0\le\mu_C\le1$, as shown below.
+Let $r_\mu$ count its members of slope $\mu$. Write $b$ for the
+ordinary order of vanishing of $R$ at $P$. Let $b_\mu$ be the least
+$i+2j$ with a nonzero coefficient of $u^iv^j$ in
+\begin{equation}\label{eq:weight}
+ R\big(X(1+(1-\mu)u+v),\,Y(1-\mu u+v)\big).
+\end{equation}
+The zero polynomial has infinite order.
+
+\begin{theorem}\label{th:test}
+Use the first applicable row of the following table.
+\[
+\begin{array}{cl}
+\toprule
+\beta & \text{Test}\\
+\midrule
+1 & b=r-h-1\text{ at some }P\in\Res\\
+1/2 & b_\mu=r+r_\mu-2h-1\text{ at some }P\in\Res
+                     \text{ and some slope there}\\
+0 & \text{otherwise}\\
+\bottomrule
+\end{array}
+\]
+The orders on the left of either test are never smaller than the
+displayed thresholds. In the second case the triggering slope has
+$r_\mu\ge h+1$.
+\end{theorem}
+
+For a given algebraic bias, all operations use finite graphs and
+algebraic numbers. One can also find every exception without scanning
+biases. Isolate the roots $X$ of $\Delta(x,1-x)$ and form
+$p=|X|/(|X|+|1-X|)$. Retain only interior values passing
+\eqref{eq:circle} and the tests. The polynomial is nonzero, of degree
+at most $m$. At a triggering point $r\ge h+1\ge2$, so the root has
+multiplicity at least two. This proves the bound on the number of
+exceptions once the tests are established. The test uses only
+determinants, graph paths and coefficients of polynomials of degree
+at most $m$. In particular, it does not enumerate the possibly
+exponential set of paths in a condensation graph. The height is a
+longest weighted path in a directed acyclic graph.
+
+\begin{prop}\label{prop:bits}
+Given explicit transition tables and a rational $p$ in binary, equivalence,
+boundedness of the stopping times and, in the unbounded equivalent
+case, $(h,\beta)$ can be decided in deterministic polynomial bit time.
+\end{prop}
+\begin{proof}
+Write $p=l/(l+r_0)$ with positive integers of bit length at most $B$.
+The polynomials in \eqref{eq:det} can be computed by interpolation on
+an integer grid of side $m+1$, using determinants and bordered
+determinants for the one-output numerators. Their coefficients and
+grid values have $O(m\log(m+2))$ bits by the determinant expansion.
+Integer polynomial division by $1-S$ uses only polynomially many bits
+as well, by the Pascal recurrence for the quotient. This checks
+equivalence. Acyclicity checks boundedness.
+
+In the cyclic case, Perron--Frobenius theory identifies the smallest
+positive root of $\Delta(lz,r_0z)$ as $z=1/((l+r_0)\rho)$.
+The critical components are exactly those with $\Delta_C(lz,r_0z)=0$.
+Set $a=1+(l^2-r_0^2)z^2$, $b'=4l^2z^2-a^2$. For $b'<0$ there is
+no candidate. Otherwise one can use $X=(a+\ii\sqrt{b'})/2$, $Y=1-X$,
+since conjugation preserves all the tests. A slope is a quotient of
+integer polynomials in $z$ of degree at most $m$, with nonzero
+denominator at $z$. After clearing powers of two and of that
+denominator, every coefficient tested has the form
+$U(z)+\ii\sqrt{b'}V(z)$ with integer polynomials $U,V$. Its vanishing
+is equivalent to $U^2+b'V^2=0$, also at tangency.
+
+All these polynomials have degree $O((m+1)^2)$ and bit lengths
+polynomial in $m+B$. Indeed each expansion uses products of $O(m+1)$
+polynomials of degree $O(m+1)$ and polynomial bit length in a fixed
+number of variables. There are only polynomially many coefficients
+and slopes. Signs at $z$ can be tested by gcds and real root isolation
+on square-free parts of products of the defining and query polynomials
+\cite{SM}. For a nonzero query, evaluate it at a rational sample in
+the isolating interval containing no query root. This proves the
+claim, conditional only on the test proved below.
+\end{proof}
+
+\subsection{Why two orders appear}
+Near $P$ write
+\[
+ \cH(t,u)=H(tXe^{\ii u},tY),\qquad
+ \Lambda(u)=Xe^{\ii u}+Y .
+\]
+For fixed $u$, $t$ marks length. At $u=0$ the divisor $1-t\Lambda(u)$
+passes through the pole cluster at $t=1$. We need the two rational
+functions of $s$
+\begin{align}
+ \LL_P(s)&=\lim_{\epsilon\to0}\epsilon^{h+1}
+             \cH(1-\epsilon s,\epsilon),\label{eq:L}\\
+ \GG_{P,\mu}(s)&=\lim_{\epsilon\to0}\epsilon^{2h+1}
+       \cH\big(e^{-\ii\mu\epsilon}(1-\epsilon^2s),\epsilon\big).
+       \label{eq:G}
+\end{align}
+Limits are taken for generic $s$, equivalently in Laurent series over
+$\CC(s)$. The first follows all poles to first order. The second
+follows a group of poles with the same first derivative to second
+order.
+
+\begin{lemma}\label{lem:poles}
+For $C\in\mathcal C_P$ the local factor of $\Delta_C$ is
+$1-t\lambda_C(u)$ times an analytic unit, where
+\begin{equation}\label{eq:lambda}
+ \log\lambda_C(u)=\ii\mu_C u-v_Cu^2/2+O(u^3),\qquad v_C\ge0.
+\end{equation}
+If $v_C=0$ then $\lambda_C(u)=e^{\ii\mu_Cu}$ identically near zero.
+Every directed cycle in $C$ with $k$ ones in $l$ steps satisfies
+$\alpha^k\delta^{l-k}=1$, where $\alpha=X/|X|,\ \delta=Y/|Y|$.
+If $v_C=0$, every such cycle also satisfies $k=\mu_C l$.
+\end{lemma}
+\begin{proof}
+Domination by $Q_C(|X|,|Y|)$ forces its Perron root to be one.
+Applying the triangle inequality to an eigenvector of $Q_C(X,Y)$
+for eigenvalue one and then a positive left Perron vector forces
+equality on every edge. The absolute values of its entries form a
+positive Perron vector. Edge phases are ratios of endpoint phases,
+which proves the cycle identity. Diagonal conjugation removes the
+phases even after marking the ones by $e^{\ii u}$. A further diagonal
+similarity by the positive Perron vector gives a stochastic transition
+matrix $K$ at zero. Its eigenvalue one is simple, including in the
+periodic case. Analytic perturbation and implicit differentiation
+give the factor and the formula for $\mu_C$.
+
+For detail, write $b_e$ for the bit on an edge, and take expectations
+under the stationary edge law of $K$. Differentiating the eigenvalue
+for the real tilt $e^{z b_e}$ gives $\mu=\E b_e$. Normalize the right
+eigenvector to stationary mean one. Its derivative $g$ solves
+$(I-K)g=\E[b_e-\mu\mid\text{initial vertex}]$. A second
+differentiation of the log eigenvalue gives
+\[
+ v=\E(b_e-\mu)^2+2\E[(b_e-\mu)g(\mathrm{end})]
+   =\E(b_e-\mu+g(\mathrm{end})-g(\mathrm{start}))^2 .
+\]
+The second equality uses stationarity and the equation for $g$.
+For $v=0$ the quantity squared vanishes on every edge. Summing around
+cycles gives the count identity and another diagonal conjugation
+gives the exact exponential. Conversely, if all cycles have the same
+fraction of ones, subtracting that fraction gives a potential
+difference on edges by path independence, so $v=0$.
+\end{proof}
+
+A block expansion of $(I-Q_i)^{-1}$ has one term per component path,
+with one resolvent for each visited component and transition blocks
+between them. Locally each term of $F_{A1}-F_{B1}$ therefore has at
+most $h$ simple factors from Lemma~\ref{lem:poles}, counted with
+multiplicity. In \eqref{eq:L} each costs at most one power of
+$\epsilon^{-1}$. In \eqref{eq:G} factors of slope $\mu$ cost two and
+others cost one. The extra divisor $1-t\Lambda(u)$ always costs one,
+because $X\notin[0,1]$. Both limits thus exist. On the other hand
+$\Delta$ has orders $r$ and $r+r_\mu$ under the two substitutions.
+The numerator has orders $b$ and $b_\mu$. Indeed the leading ordinary
+direction varies with $s$. In the weighted coordinates of
+\eqref{eq:weight} the second substitution gives
+$u_{\rm lin}=\ii\epsilon+O(\epsilon^2)$ and
+$v_{\rm lin}=(-s-\mu(1-\mu)/2)\epsilon^2+O(\epsilon^3)$.
+A nonzero leading weighted polynomial cannot vanish identically in
+$s$. This proves the order inequalities and identifies the equalities
+with nonvanishing of \eqref{eq:L} and \eqref{eq:G}. If all first tests
+fail then $b_\mu\ge b\ge r-h$, proving the last assertion of
+Theorem~\ref{th:test}. It remains to relate these rational functions
+to a norm of signed counts.
+
+\section{Two scales in the signed counts}\label{sec:profile}
+
+Put $a_{n,k}=\rho^{-n}p^k q^{n-k}[x^ky^{n-k}]H$, extended by zero for
+$k\notin[0,n]$. We use the Fourier convention
+$\widehat f(w)=\int_{\RR}f(x)e^{\ii wx}\dif x$.
+In the following theorem phases and slopes are attached to $P$.
+
+\begin{theorem}\label{th:profile}
+For each $P\in\Res$ there is a piecewise polynomial $f_P$ supported
+on $[0,1]$ and for each slope a function $g_{P,\mu}$ of bounded
+variation with Gaussian tails. Uniformly in the sense of the last
+bound,
+\begin{align}
+ a_{n,k}={}&n^{h-1}\sum_{P\in\Res}\alpha^{-k}\delta^{k-n}
+ \left[f_P(k/n)+\sum_\mu
+   g_{P,\mu}\!\left(\frac{k-n\mu}{\sqrt n}\right)\right]+e_{n,k},
+ \label{eq:profile}\\
+ &\hspace{24mm}\sum_{k\in\ZZ}|e_{n,k}|=O(n^{h-1}).\notag
+\end{align}
+We have $f_P=0$ almost everywhere exactly when $\LL_P=0$.
+In that case $g_{P,\mu}=0$ almost everywhere exactly when
+$\GG_{P,\mu}=0$.
+\end{theorem}
+
+\subsection{Separating poles with different slopes}
+We give details because a pointwise Fourier error does not control
+the sum of absolute coefficients. Write $\norm{\cdot}_{\wk}$ for
+the sum of the absolute Fourier coefficients on the circle. It is
+submultiplicative. A smooth function supported on an interval of
+width $O(b)$, $0<b\le1$, with derivatives of orders $j=0,1,2$ bounded
+by $Cb^{-j}$ has norm $O(C)$ even after multiplication by
+$e^{\ii a u}$ for any real $a$. Indeed its $k$th coefficient is
+$O(Cb/(1+b^2(k-a)^2))$ by two integrations by parts.
+All local functions below use smooth cutoffs inside an angular chart.
+
+The polynomial $\sum_k a_{n,k}e^{\ii k\theta}$ is the $t^n$
+coefficient of $H(tp e^{\ii\theta}/\rho,tq/\rho)$. At a fixed angle
+all poles have $|t|\ge1$, by \eqref{eq:det} and spectral domination.
+Separate the finitely many unit poles by disjoint small circles and
+take the remaining contour at radius $1+\eta$ for a sufficiently
+small $\eta>0$. These contours work on a neighborhood of that angle.
+The outer contribution is exponentially small in $\wk$ by the same
+estimate for two angular derivatives. At each unit pole rotate the
+$t$ coordinate to put the pole at one. Lemma~\ref{lem:poles} applies
+with the corresponding phases, since its proof uses only the moduli
+and the component eigenvalue. Unless the rotated point satisfies
+$X+Y=1$, the extra divisor is a unit. Such clusters will contribute
+only $O_{\wk}(n^{h-1})$. There are at most two exceptional angles.
+Use a finite smooth partition with a cutoff equal to one near each
+exceptional angle. Distinct points of $\Res$ have distinct relative
+phases $\alpha/\delta$, since the moduli and the sum determine the
+common rotation.
+
+At an exceptional cluster a path term has an analytic numerator over
+a product of at most $h$ component factors and $1-t\Lambda(u)$.
+Reduce the numerator to polar terms with coefficients depending only
+on $u$ by repeatedly using
+\[
+ A(t,u)=A(1/\lambda(u),u)+(1-t\lambda(u))B(t,u)
+\]
+with $B$ analytic. Terms holomorphic in $t$ inside the small circle
+give no residue. For unequal slopes use
+\[
+ \frac1{(1-ta)(1-tb)}
+   =\frac{a/(1-ta)-b/(1-tb)}{a-b}.
+\]
+Here $a-b$ has a simple zero at $u=0$. Repeat until all factors
+in a product have the same slope. The sole factor of slope $X$ is
+$1-t\Lambda(u)$. Its separate pole cancels for $u\ne0$ by
+\eqref{eq:det}, hence its coefficient is identically zero as a
+meromorphic germ. What remains is a sum of terms
+\begin{equation}\label{eq:pieces}
+ u^{-d} A(u)\prod_{j=1}^{k}(1-t\lambda_j(u))^{-1},\quad
+ 1\le k\le h,\quad d\ge0,\quad k+d\le h+1 ,
+\end{equation}
+where $A$ is analytic and all $\lambda_j$ have common slope $\mu$.
+No division between branches of equal slope is needed. The
+contribution to the original coefficient is the sum of the $t^n$
+coefficients of these proper fractions. This follows by expanding
+the residue contour to infinity for each fraction. Though individual
+summands can have poles at $u=0$, their sum is analytic there by
+the original contour integral.
+
+For the coefficient of the product alone write
+\begin{equation}\label{eq:simplex}
+ P_{k,n}(u)=\binom{n+k-1}{k-1}\E\,\lambda_W(u)^n,\qquad
+ \lambda_W=\sum_{j=1}^k W_j\lambda_j .
+\end{equation}
+Here $W$ is uniform on the probability simplex of dimension $k-1$,
+a point for $k=1$. Expanding the power and integrating monomials gives
+the identity, since $\E\prod W_j^{l_j}=(k-1)!\prod l_j!/(n+k-1)!$
+for $\sum l_j=n$. Each branch power localized by a fixed smooth cutoff
+is uniformly bounded in $\wk$. This follows from \eqref{eq:lambda}
+by removing the linear phase and using the preceding derivative bound
+on scale $1/\sqrt{n+1}$ with a Gaussian tail. Equivalently, integrate
+the function and its second derivative after removing the phase,
+obtaining bounds $O((n+1)^{-1/2})$ and $O((n+1)^{1/2})$. The exact
+linear case needs only a fixed cutoff. Expanding the product into
+compositions of $n$ thus gives $O_\wk(n^{k-1})$ even for different
+slopes. This proves the claim for the nonexceptional clusters, where
+no splitting was needed.
+
+\subsection{A local coefficient estimate}
+Fix an exceptional cluster and suppress $P$. In sums indexed by
+$\star$ retain only terms of \eqref{eq:pieces} with $k+d=h+1$.
+Use $a=A(0)$ for each such term and $V=\sum W_jv_j$. Define
+\begin{align}
+ L(w)&=\sum_\star\frac{a\,e^{\ii\mu w}}{(k-1)!\,w^d},
+ \label{eq:localL}\\
+ G_\mu(w)&=\sum_{\star:\, k=h,\ {\rm slope}\ \mu}
+       \frac{a}{(h-1)!}\,\frac{\E e^{-Vw^2/2}-1}{w}.
+ \label{eq:localG}
+\end{align}
+The letter $L$ with an argument here denotes a Fourier function.
+Let $K_n$ be the coefficient contribution of this cluster in rotated
+coordinates. For any fixed cutoff $\chi$ supported sufficiently near
+zero, equal to one there, we claim
+\begin{equation}\label{eq:W}
+ \chi K_n=\chi\left[n^h L(nu)+n^{h-1/2}\sum_\mu
+         e^{\ii n\mu u}G_\mu(\sqrt n u)\right]+O_{\wk}(n^{h-1}).
+\end{equation}
+
+By \eqref{eq:simplex}, uniformly on the complex circle $|w|=4$,
+\[
+ P_{k,n}(w/n)=n^{k-1}e^{\ii\mu w}/(k-1)!+O(n^{k-2}).
+\]
+Thus $n^{-h}K_n(w/n)=L(w)+O(1/n)$ there. Since $K_n$ is analytic
+on the enclosed disk for large $n$, all negative Laurent coefficients
+of $L$ vanish by integration and passage to the limit. Cauchy's
+estimates give the same error with two derivatives on $|w|\le2$.
+The functions $G_\mu$ vanish at zero. Hence \eqref{eq:W} holds
+after multiplication by $\psi(nu)$ for a smooth $\psi$ equal to one
+on $[-1,1]$ and zero outside $[-2,2]$.
+
+On the remaining part use
+\begin{equation}\label{eq:cut}
+ \norm{\chi(u)(1-\psi(nu))u^{-j}}_{\wk}=O(n^j),\qquad j\ge0 .
+\end{equation}
+For $j>0$ sum the derivative estimate over dyadic intervals from
+$1/n$ to a fixed size. For $j=0$ use the difference of the two cutoffs
+directly. Thus terms with $k+d\le h$ are within the error, and $A(u)$
+can be replaced by $a$ in all others. The binomial factor in
+\eqref{eq:simplex} can likewise be replaced by $n^{k-1}/(k-1)!$.
+
+For terms with $d\ge2$ the average power in \eqref{eq:simplex}
+can be replaced by $e^{\ii n\mu u}$. Indeed
+$(\lambda_W-e^{\ii\mu u})/u^2$ is uniformly smooth. Localized powers
+of $\lambda_W$ are uniformly bounded in $\wk$ by multinomial expansion
+and the bounds for each of the finitely many branches. Factoring a
+difference of $n$th powers now gives
+\[
+ \left\|\chi\,\frac{\lambda_W^n-e^{\ii n\mu u}}{u^2}\right\|_{\wk}
+       =O(n).
+\]
+Use \eqref{eq:cut} with $j=d-2$ and a slightly larger auxiliary cutoff.
+The cost is $O(n^{k-1}n\,n^{d-2})=O(n^{h-1})$.
+
+For $d=1$ we have $k=h$ and need the sharper estimate
+\begin{equation}\label{eq:normal}
+ \left\|\chi\,\frac{\lambda_W(u)^n-
+             e^{\ii n\mu u-nVu^2/2}}{u}\right\|_{\wk}=O(1)
+\end{equation}
+uniformly even as $V\downarrow0$. In a fixed complex disk,
+\[
+ \log(e^{-\ii\mu u}\lambda_W(u))=-Vu^2/2+Vu^3 B_W(u),
+\]
+with uniformly bounded analytic $B_W$ on a smaller disk. Indeed
+a zero-variance branch has exactly the linear phase. For the remaining
+finite set the Taylor remainders after removal of that phase are
+bounded by a constant times $v_j|u|^3$. Averaging and taking the log
+preserve this bound. If $V=0$ there is no error. Otherwise set $b=nV$.
+After removing the phase the quotient in \eqref{eq:normal} equals
+\[
+ \chi(u)b u^2 B_W(u)\int_0^1
+     \exp\{-bu^2/2+t b u^3 B_W(u)\}\,\dif t .
+\]
+For $b\le1$ two derivatives are uniformly bounded. For $b>1$,
+in the coordinate $\sqrt b\,u$ the function and its first two
+derivatives are bounded by a fixed polynomial times a Gaussian,
+by shrinking the support of $\chi$. The integrated derivative bounds
+used after \eqref{eq:simplex} give \eqref{eq:normal}. Splitting the
+Gaussian into one and its difference from one gives exactly
+\eqref{eq:W}.
+
+\subsection{Returning to the counts}
+Define $x_+^0=\one_{\{x\ge0\}}$ and let $\Phi_v$ be the distribution
+function of a centered normal of variance $v$, with
+$\Phi_0(x)=\one_{\{x\ge0\}}$. Inverting \eqref{eq:localL} and
+\eqref{eq:localG} gives
+\begin{align}
+ f(x)&=\sum_\star \frac{a(-\ii)^d}{(k-1)!(d-1)!}
+                         (x-\mu)_+^{d-1},\label{eq:f}\\
+ g_\mu(x)&=-\ii\sum_{\star:\,k=h,\ {\rm slope}\ \mu}
+       \frac{a}{(h-1)!}\big(\E\Phi_V(x)-\Phi_0(x)\big).
+       \label{eq:g}
+\end{align}
+For $x>1$ the polynomial in \eqref{eq:f} equals $-\ii$ times the
+residue at zero of $e^{-\ii wx}L(w)$ and is therefore zero.
+Its transform is $L$, by integrating the truncated powers first with
+$\Im w>0$ and then taking the boundary value. The second transform
+follows by integration by parts. Both functions have bounded
+variation, and the second has Gaussian tails since $V$ is bounded.
+
+For such an integrable function $f$, the $j$th coefficient of
+$\chi(u)e^{\ii a u}\widehat f(Mu)$ differs from
+$M^{-1}f((j-a)/M)$ by errors of sum $O(1/M)$, uniformly in real $a$
+and $M\ge1$. Indeed, with
+$\kappa(t)=(2\pi)^{-1}\int\chi(u)e^{-\ii tu}\dif u$, the coefficient is
+$M^{-1}\int\kappa(t) f((j-a-t)/M)\dif t$. The kernel has integral one
+and rapid decay. Summing the translated differences over $j$ costs
+at most $(2+|t|)$ times the total variation, by counting overlaps of
+the intervals. Apply this estimate with $M=n$ and $M=\sqrt n$ to
+\eqref{eq:W}. Undoing the rotation multiplies coefficient $k$ by
+$\alpha^{-k}\delta^{k-n}$. The other clusters have already been
+bounded. This proves the error estimate in \eqref{eq:profile}.
+
+Finally \eqref{eq:pieces} gives directly
+\begin{equation}\label{eq:symbols}
+ \LL_P(s)=\sum_\star\frac{a}{(s-\ii\mu)^k},\qquad
+ \GG_{P,\mu}(s)=\sum_{\star:\,k=h,\ {\rm slope}\ \mu}
+           \frac{a}{\prod_{j=1}^h(s+v_j/2)} .
+\end{equation}
+For the second limit only terms with $k=h,d=1$ of the indicated
+slope survive. Independence of exponential polynomials, or taking a
+Laplace transform of $w^h L(w)$ for $w>0$, proves the equivalence for
+$f$. In fact that Laplace transform is $\LL_P(s)$. If it vanishes,
+the sum of the $a$'s at each fixed $(\mu,k)$ is zero by partial
+fractions. Hence the subtracted ones in \eqref{eq:localG} cancel.
+The Laplace transform in $t>0$ of
+$t^{h-1}\sqrt t\,G_\mu(\sqrt t)$ is then $\GG_{P,\mu}(s)$.
+To see this, integrate $e^{-\sum_j(s+v_j/2)t_j}$ over $t_j\ge0$
+using $t=\sum t_j$ and simplex coordinates. Uniqueness of the
+Laplace and Fourier transforms proves the last claim of
+Theorem~\ref{th:profile}.
+
+\section{Periodic constants and a memory obstruction}\label{sec:consequences}
+
+We now prove Theorems~\ref{th:main} and \ref{th:test}, apart from
+the constructions below. A point contributing a nonzero $f$ needs
+at least two slopes. With only one, \eqref{eq:localL} is an
+exponential times a polynomial in $1/w$ with zero constant term,
+and analyticity at zero forces it to vanish. Distinct slopes imply
+the presence of two cycles with distinct fractions of ones. Indeed
+the stationary edge flow in each component decomposes into cycle
+flows, by successively subtracting a positive flow on a cycle.
+A nonzero $g$ needs at least one positive variance, which also
+requires two such cycles by Lemma~\ref{lem:poles}. The two independent
+integer phase equations in that lemma imply that both $\alpha$ and
+$\delta$ are roots of unity. Choose a common period $M$ for all
+contributing phases.
+
+Suppose first that some $f_P$ is nonzero. In \eqref{eq:profile}
+the $g$ terms have total norm $O(n^{h-1/2})$. Summing the absolute
+value of the first term separately on residue classes of $k$ gives
+\eqref{eq:lead} with $\beta=1$ and
+\begin{equation}\label{eq:c}
+ c_n=\frac1M\sum_{j=0}^{M-1}\int_{\RR}
+   \left|\sum_P\alpha^{-j}\delta^{j-n}f_P(x)\right|\,\dif x .
+\end{equation}
+The Riemann sum error is at most the mesh times the total variation.
+For each $n$ the characters in $j$ are distinct. If the sum of the
+integrals were zero, orthogonality would force every $f_P$ to vanish
+almost everywhere.
+
+When all $f_P$ vanish and some $g_{P,\mu}$ survives, use
+\eqref{eq:c} with $f_P$ replaced by $g_{P,\mu}$ and sum the resulting
+constants over distinct $\mu$, using zero for a missing term. The
+centers $n\mu$ for distinct slopes are linearly separated, so the
+error from splitting the absolute value by centers is exponentially
+small by the Gaussian tails. The mesh is now $M/\sqrt n$ and the
+same orthogonality gives positivity. This proves \eqref{eq:lead}
+with $\beta=1/2$. If neither profile survives, \eqref{eq:greedy}
+and the estimate for $T_n$ give $\beta=0$. In every case $D_n\to0$,
+so the greedy coupling is complete.
+
+\subsection{Perturbing the bias}
+The same proof gives a local form of \eqref{eq:lead}. Fix an exceptional
+$p$ and put $p_n=p+a/n$ with $a$ in a compact set. Keeping
+$\rho,h,\beta$ at their values for $p$, one has
+\[
+ D_n(p_n)=\rho^n n^{h-1+\beta}\big(c_n(a)+O(n^{-1/2})\big).
+\]
+For $\beta=1$ multiply the integrand in \eqref{eq:c} by
+$w_a(x)=\exp(a(x-p)/(pq))$. For $\beta=1/2$ multiply each
+center's contribution by $w_a(\mu)$. Indeed, for $0\le k\le n$
+the ratio of the two type weights is $w_a(k/n)(1+O(1/n))$
+uniformly. This bounded change also controls $T_n$ and the total
+error. On the second scale the replacement of $k/n$ by $\mu$ costs
+a relative order $O(n^{-1/2})$ by the Gaussian tails. A contributing
+center lies strictly inside $(0,1)$, since a mean bit of zero or one
+has zero variance. The bounded-variation estimates are uniform in $a$.
+
+\subsection{Stopping languages}
+\begin{cor}\label{cor:memory}
+When $\beta=1/2$, no complete prefix coupling whose stopping words
+on one side form a regular language can have tail $O(D_n)$ at that
+bias. If such a coupling has the optimal exponential base $\rho$,
+its tail divided by $D_n$ is $\Omega(\sqrt n)$.
+\end{cor}
+\begin{proof}
+A finite automaton recognizing the stopping words can be made to halt
+on first acceptance since the words are prefix-free. Completeness
+excludes a reachable closed nonhalting class. Its survival tail is
+therefore either eventually zero or of order $n^j r^n$ for an integer
+$j\ge0$, by the component argument in Section~\ref{sec:count}.
+It dominates $D_n\asymp n^{h-1/2}\rho^n$, which forces $r>\rho$
+or $r=\rho$ and $j\ge h$.
+\end{proof}
+
+\section{Sharp examples and independent calculations}\label{sec:examples}
+
+\subsection{A bounded ratio}
+Let $A$ return the first bit and $B$ return that bit after waiting for
+the next zero. Copying the input couples them as soon as $B$ stops,
+which is optimal. For $n\ge1$, $D_n=p^{n-1}=2T_n$.
+
+\subsection{A linear ratio and its bias window}
+For the first-change pair in the introduction let $d(z)=1-z+z^2$.
+The periodic list has generating series $1/d(z)$. The difference
+of the output-one series and the resulting quotient are
+\[
+ F_{A1}-F_{B1}=xy\left(\frac1{d(x)}-\frac1{d(y)}\right),\qquad
+ H=\frac{xy(x-y)}{d(x)d(y)} .
+\]
+Since $d(1-x)=d(x)$ the programs are equivalent. Comparing the six
+residues of the coefficients of $1/d(z)$ gives for $n\ge1$
+\begin{equation}\label{eq:linear}
+ D_n=T_n+\sum_{\substack{1\le k<n\\3\nmid(2k-n)}}p^k q^{n-k},
+ \qquad T_n=p^n+q^n .
+\end{equation}
+Indeed the signed coefficient for $1\le k<n$ is
+$\sin((2k-n)\pi/3)/\sin(\pi/3)$. At fairness,
+$D_n/T_n=n/3+O(1)$. For any other fixed bias the sum is bounded by
+a geometric series times $T_n$. More precisely, for $p=1/2+a/n$
+and bounded real $a$,
+\begin{equation}\label{eq:window}
+ \frac{D_n}{nT_n}\ \longrightarrow\
+ \frac{\tanh(2a)}{6a},\qquad\text{with value }1/3\text{ at }a=0 .
+\end{equation}
+Indeed $2^np^kq^{n-k}=e^{2a(2k/n-1)}(1+O(1/n))$ uniformly, and
+two of three residue classes enter the Riemann sum.
+
+The same calculation also separates the tail ratio from the mean.
+Write $z=pq$. Summing \eqref{eq:linear} over depths for the optimal
+rule, and removing the three equal residue classes from the double
+geometric sum of mass one, gives
+\[
+ \E_p L-\E_p\tau_A
+ =\sum_{\substack{k,l\ge1\\3\nmid(k-l)}} p^kq^l
+ =1-\frac{z+z^2+z^3}{(1-p^3)(1-q^3)}
+ =\frac{2-z}{3+z^2}.
+\]
+At fairness $\E\tau_A=3$ and $\E L=25/7$, even though at depth
+$256$ the two tails are $2/2^{256}$ and $172/2^{256}$.
+
+\subsection{A square-root ratio}
+Write $Z=xy$, $E=x^2+y^2$ and set
+\begin{equation}\label{eq:select}
+ B_1=16Z^4,\qquad B_2=14Z^4+x^8+y^8,\qquad
+ U_i=(S^8-B_i)/E.
+\end{equation}
+These quotients are homogeneous polynomials with nonnegative integer
+coefficients. In order of increasing powers of $x$ the rows are
+\[
+ \begin{array}{c|rrrrrrr}
+ j &0&1&2&3&4&5&6\\ \hline
+ [x^jy^{6-j}]U_1 &1&8&27&48&27&8&1\\
+ {[x^jy^{6-j}]U_2} &0&8&28&48&28&8&0
+ \end{array}
+\]
+Assign disjoint sets of ten-bit selectors to branches $i=1,2$
+with counting polynomials $Z^2 U_i$. There are enough selectors
+since each column sum is at most $\binom{10}{j+2}$. Each branch gets
+$120$ selectors. An unassigned selector returns zero on both sides.
+
+After the selector read eight-bit blocks. Of the $70$ balanced blocks
+with four ones, branch one repeats on the first $16$ in lexicographic
+order. Branch two repeats on the first $14$ and on the two constant
+blocks. Thus $B_i$ counts the repeat set. On the first nonrepeating
+block declare success if it is among the last $54$ balanced blocks.
+On success only $A$ returns one in branch one, and only $B$ returns
+one in branch two. Otherwise both return zero. The stopping times are
+identical on common input. We have
+\begin{equation}\label{eq:block}
+ F_{A1}-F_{B1}=54Z^6\left(\frac{U_1}{1-B_1}
+                       -\frac{U_2}{1-B_2}\right).
+\end{equation}
+On $S=1$ both fractions equal $1/E$, proving equivalence. The two
+different repeat sets have the same size and mean head count but
+different variances. This difference survives prefix matching.
+
+At fairness the repeat probability is $1/16$, so $h=1$ and
+$\rho=2^{-1/2}$. At $X=(1+\ii)/2$, $Y=\overline X$, both $B_i=1$
+and $U_i=4$. The two local branches have slope $1/2$ and variances
+$0,1/4$, respectively. In fact the second branch to the eighth
+power is $e^{4\ii u}(14+2\cos(4u))/16$. The first-order terms cancel.
+Writing $\cst=54/64=27/32$, we get
+\[
+ \LL_P=0,\qquad
+ \GG_{P,1/2}(s)=\cst\left(\frac1s-\frac1{s+1/8}\right).
+\]
+Here $1-t\Lambda(u)\sim u/2$ in \eqref{eq:G}, and each $1-B_i$
+contributes a factor eight in the scaled denominator. Equation
+\eqref{eq:g} gives
+$g_{P,1/2}(z)=\ii\cst(\Phi_{1/4}(z)-\Phi_0(z))$. The conjugate point
+supplies the conjugate spatial profile. Averaging
+$2|\sin((2k-n)\pi/4)|$ over $k$ modulo four gives one for even $n$
+and $\sqrt2$ for odd $n$. Since
+$\int|\Phi_{1/4}-\Phi_0|=1/\sqrt{2\pi}$, we obtain
+\begin{equation}\label{eq:sqrt}
+ 2^{n/2}D_n=\frac{\cst\sqrt n}{\sqrt{2\pi}}
+      \begin{cases}1&\text{if }n\text{ is even},\\
+      \sqrt{2}&\text{if }n\text{ is odd}\end{cases}
+      +O(1).
+\end{equation}
+
+\begin{figure}[tb]
+ \centering
+ \includegraphics[width=.98\linewidth]{profiles.pdf}
+ \caption{Two effects at the fair coin. (a) $D_n/(nT_n)$ at
+ $p=1/2+a/n$ from \eqref{eq:linear}. The black curve is
+ \eqref{eq:window}. (b) $|a_{n,k}|/\cst$ at even $k$ for the block
+ pair, with $z=(k-n/2)/\sqrt n$. The black curve is
+ $2(1-\Phi_{1/4}(|z|))$. The plotted depths have zero discrepancy
+ at odd $k$.}
+ \label{fig:profiles}
+\end{figure}
+
+\subsection{An exact random-walk check}
+Let $S'_j$ start at zero with independent increments $-1,0,1$ of
+probabilities $1/16,14/16,1/16$. Put $G_J=\sum_{j=0}^J\PP(S'_j=0)$.
+For $n=18+8J$ or $19+8J$, we claim
+\begin{equation}\label{eq:walk}
+             D_n/T_n=1+\frac{9}{160}G_J.
+\end{equation}
+Indeed, $T_n=(240/1024)16^{-J-1}$ since all surviving selectors have
+completed $J+1$ blocks. By \eqref{eq:select} and
+$B_2-B_1=(x^4-y^4)^2$,
+\[
+ H=\frac{54Z^6(x^2-y^2)(x^4-y^4)(1+S+\cdots+S^7)}
+              {(1-B_1)(1-B_2)} .
+\]
+For $n=18+8J+r$, $0\le r<8$, put $U(z)=(z+14+z^{-1})/16$.
+Collecting terms of degree $n$ gives
+\[
+ [t^n]H(tz,t)=54\cdot16^J z^{6+4J}(1-z^2)(1-z^4)(1+z)^r
+              \sum_{j=0}^J U(z^4)^j .
+\]
+The coefficients of $\sum_{j=0}^J U(z)^j$ are symmetric unimodal.
+Convolution with the lazy step preserves this property, as is seen
+by writing symmetric unimodal sequences as nonnegative mixtures of
+indicators of centered integer intervals. Multiplication by $1-z$
+takes first differences, with absolute sum $2G_J$. For $r=0,1$
+the shifts from $(1-z^2)(1+z)^r$ occupy disjoint residues modulo
+four. Thus the absolute sum after all the differences and shifts,
+but before the common factor $54\cdot16^J$, is $4G_J$ or $8G_J$.
+Dividing the full sum by $2^nT_n$ proves \eqref{eq:walk}. Taking
+the constant term of $1/(1-tU(z))$ in $z$ gives the generating
+series of return probabilities, $((1-t)(1-3t/4))^{-1/2}$.
+The binomial expansion gives $G_J\sim4\sqrt{J/\pi}$, agreeing
+with \eqref{eq:sqrt}.
+
+\subsection{The sharp cost of a finite-state stopping decision}
+The same example admits a regular stopping rule. We require only
+the decision to stop to be finite-state. The prefix can be stored
+and reread to produce the output.
+
+\begin{theorem}\label{th:regular}
+For the block pair at fairness, every complete coupling with regular
+stopping words on one side has tail $\Omega(nT_n)$. One such coupling
+is an involution, complete for all biases, with fair tail $D_n^{\rm reg}$
+given, for $n=18+8J+r$ and $0\le r<8$, by
+\begin{equation}\label{eq:reg}
+              D_n^{\rm reg}/T_n=1+\tfrac{27}{8}(J+1).
+\end{equation}
+Thus restricting the stopping decision to a finite automaton costs
+a factor of order $\sqrt n$ relative to the unrestricted optimum.
+\end{theorem}
+\begin{proof}
+The lower bound follows from Corollary~\ref{cor:memory} and
+\eqref{eq:sqrt}. Pair failures identically as soon as they occur.
+After a success in branch $i$, continue with the repeat set of the
+other branch $j$ until any nonrepeat block appears. This is a
+finite-state stopping decision. A successful extended prefix is
+uniquely parsed as $a\,u\,c\,v\,d$, where $a$ selects $i$, $u,v$
+are lists of repeat blocks of branches $i,j$, $c$ is the successful
+exit, and $d$ exits $j$. Pair the selector and last exit by a fixed
+type-preserving bijection $(a,d)\leftrightarrow(a',d')$ with branches
+interchanged. It exists by the polynomial identity
+\[
+       Z^2 U_1(S^8-B_2)= Z^2 U_2(S^8-B_1).
+\]
+In each type one can simply use equal ranks. Map the whole prefix to
+$a'\,v\,c\,u\,d'$. The common successful block works in either branch.
+This involution preserves type and pairs equal outputs. Every repeat
+set has probability strictly below one at every interior bias.
+
+Given a selector, the probability of still repeating after $J+1$
+blocks is $b^{J+1}$ with $b=1/16$ at fairness. The extra probability
+of a success followed by a still unfinished second run is
+$\sum_{l=0}^J b^l(54/256)b^{J-l}$. The selector probability cancels
+in the ratio, giving \eqref{eq:reg}.
+\end{proof}
+
+\subsection{Tangency and higher components}
+A real point in \eqref{eq:circle} can matter. Use repeat sets
+$\{\word{00},\word{010},\word{100}\}$ and
+$\{\word{1100},\word{010},\word{0000}\}$ with polynomials
+$B_1=y^2+2xy^2$ and $B_2=x^2y^2+xy^2+y^4$.
+Use four balanced four-bit selectors for the terms of $x^2$ and
+$-(x^3-x^2+x)$, requiring the indicated extra ones. In each branch
+restart as soon as a repeat word is read. Otherwise complete four bits
+and use $\word{1111}$ as the sole successful exit, with the previous
+sign rule. Thus the common factor is $x^6y^2$. On $S=1$,
+$1-B_i$ equals $3-2x$ times its respective branch numerator
+$x^2$ or $x^3-x^2+x$. At $p=3/4$, $\rho=1/2$ and $(X,Y)=(3/2,-1/2)$.
+Indeed both repeat polynomials equal one at $(3/2,1/2)$ and at
+$(3/2,-1/2)$. The slopes are $3/11$ and $12/29$.
+The simple poles in the first scaling have distinct slopes and
+nonzero coefficients, so $\LL_P\ne0$ and $\beta=1$.
+
+To raise the height in the linear fair example, prepend a stage
+repeating on $\word{111111}$ and advancing on $\word{000000}$,
+returning zero on all other blocks. For the square-root example use
+the $16$ balanced repeat blocks of branch one to repeat
+and its $54$ successful exits to advance. Each stage multiplies the signed series by
+$y^6/(1-x^6)$ or $54Z^4/(1-16Z^4)$, respectively. It adds one
+critical component. Its leading multiplier is nonzero at the first
+scaling in the linear example and at the second scaling of slope
+$1/2$ in the square-root example. In the latter case the first limit
+remains zero. Iteration proves the remaining claims of
+Theorem~\ref{th:main}.
+
+\section{The fair coin spectrum and a sharp state bound}\label{sec:spectrum}
+
+At fairness the exceptional decay rates themselves have a discrete
+description. Write $m$ for the total number of transient states,
+counting the two implementations separately.
+
+\begin{theorem}\label{th:spectrum}
+At $p=1/2$, the possible values of $\rho$ with $\beta=1$ are exactly
+\[
+             \cos(2\pi/d),\qquad d\ge6\ \text{even}.
+\]
+For $\beta=1/2$ the list is the same with $d\ge8$ even. Every listed
+case is realizable at height one. Among all pairs with $\beta>0$ at
+fairness, the minimum $m$ is ten.
+\end{theorem}
+
+\subsection{Necessity}
+At a contributing point write $\alpha=e^{\ii\theta}$,
+$\delta=\overline\alpha$ with $0<\theta<\pi/2$, taking the upper
+point. Equation~\eqref{eq:circle} gives $\rho=\cos\theta$.
+By Section~\ref{sec:consequences}, $\alpha$ has finite order $d$.
+The number $2\rho=\alpha+\alpha^{-1}$ is the spectral radius of an
+integer adjacency matrix. All its algebraic conjugates have modulus
+at most $2\rho$, since they are roots of the same characteristic
+polynomial. By cyclotomic conjugacy these include $2\cos(2\pi/d)$,
+forcing $\theta=2\pi/d$. For odd $d$, the primitive exponent
+$(d-1)/2$ gives $-2\cos(\pi/d)$ of larger modulus. Hence $d$ is
+even, at least six. The cycle identity now reads
+$d\mid(2k-l)$, so every cycle in the contributing components has
+even length, and an unbalanced simple cycle has length at least $d$.
+Two distinct cycle proportions ensure that such a simple cycle exists.
+
+If $d=6$, the adjacency spectral radius is one. An irreducible
+nonnegative integer adjacency matrix of radius one is a simple
+directed cycle. Indeed a branching vertex would yield two distinct
+closed walks with different first edges. Repeating each to a common
+length and concatenating freely gives exponential growth. Thus all
+critical variances are zero at this base, excluding $\beta=1/2$.
+
+\subsection{Realizing the entire list}
+Set $b=d/2$. Start with the bidirected path on vertices
+$1,\ldots,b-1$, labeling right steps one and left steps zero.
+Its unweighted Perron vector has entries $\sin(\pi j/b)$ and
+eigenvalue $2\cos(\pi/b)$. At vertices of degree one the missing
+bit exits. Use the following three labelings, keeping all internal
+edges of the path.
+\begin{enumerate}
+\item Keep the original labeling. The number of ones on an internal
+path differs from half the length by a bounded endpoint term.
+\item Change the right endpoint's outgoing label from zero to one.
+The mean increases by its stationary mass $(2/b)\sin^2(\pi/b)$,
+since the symmetric adjacency matrix gives stationary weights
+proportional to the squared Perron entries.
+\item For $b\ge4$, interchange the two labels at every interior
+vertex and leave both endpoints unchanged. Reflection interchanges
+zero and one, so the mean is still $1/2$. Backtracking across the
+first edge uses two ones. The variance is positive.
+\end{enumerate}
+
+For each labeling start at vertex one and residue zero. Track also
+the number of ones minus zeros modulo $d$. Keep the reachable states
+$(j,r)$ in this enlarged graph. They form a single strongly connected
+component. A walk to a state can be followed by a return in the base
+graph, and the resulting closed base walk repeated until its residue
+is zero. The positive path eigenvector lifts unchanged. The projected
+Perron transition law is the original one, hence so are the means.
+In the third case repeating the first backtrack $d/2$ times closes
+the lifted walk, proving positive variance by Lemma~\ref{lem:poles}.
+Writing $\zeta=e^{2\pi\ii/d}$, at
+\[
+ X=\zeta/(2\rho),\qquad Y=\overline\zeta/(2\rho)
+\]
+the phases are removed by conjugating with the residue characters.
+Thus all three constructions have a simple eigenvalue one there.
+
+We explain how to impose equivalence without losing these poles.
+Use the first graph and one of the other two, indexed here by $i=0,1$.
+Declare success only on taking the missing zero from the initial
+lifted state. Other exits fail. If $D_i=\det(I-Q_i)$ and $V_i$
+is the principal cofactor at that state, the success series is
+$y V_i/D_i$. At $(X,Y)$ the cofactor is nonzero by the positive
+Perron projection and diagonal conjugacy. Write $d_i(x)=D_i(x,1-x)$
+and $v_i(x)=V_i(x,1-x)$. Each $d_i$ has a simple zero at $X$
+by transversality, since the slope $\mu_i$ differs from $X$.
+Take $g=\gcd(d_0,d_1)$ over the rationals and define
+\[
+ C_0=(d_0/g)v_1,\qquad C_1=(d_1/g)v_0 .
+\]
+Clear denominators by a common positive integer. Neither $C_i$
+vanishes at $X$. With a common balanced selector length $2K$ we can
+realize the difference
+\[
+ (xy)^K y\left(C_0(x)\frac{V_0}{D_0}-C_1(x)\frac{V_1}{D_1}\right).
+\]
+For each signed coefficient of $x^j$ assign as many distinct balanced
+selectors as its magnitude, then require $j$ ones and run the indicated
+graph. On success only the program specified by the sign returns one.
+Unallocated selectors, failed requirements and unsuccessful exits
+return zero on both sides. There are enough selectors for sufficiently
+large $K$. The displayed series vanishes on $S=1$ by construction.
+
+In the first scaling the two terms of the difference before division
+by $1-S$ have principal parts $a_i/(s-\ii\mu_i)$, $a_i\ne0$.
+Distinct means give $\LL_P\ne0$. For the third labeling paired with
+the first, both means are $1/2$. The residues must cancel at first
+order. Substitute $t=1/\Lambda(u)$ into the difference and use
+$\ii X\ne\ii\mu_i$. More explicitly, $a_0/(\ii X-\ii\mu_0)$
+equals $a_1/(\ii X-\ii\mu_1)$ when the sign is written as a difference.
+The second scaling therefore compares two equal nonzero numerators
+over $s$ and $s+v/2$ for $v>0$, giving a nonzero $\GG_{P,1/2}$.
+The conjugate point gives the same classification. All selector
+stages are acyclic and each execution visits only one cyclic component.
+
+\subsection{Why ten states are necessary}
+Suppose $m\le9$ and $\beta>0$. At one point at least $h+1$ components
+contribute to the determinant, including one with a simple cycle of
+length at least $d$. Each other contributing component needs at
+least two states. Thus $d=6$, there are exactly two such components,
+and $h=1$. The components are a monochromatic six-cycle and a
+balanced two-cycle. Every cyclic component is critical at this base.
+The two cycles cannot lie in the same machine. Reaching both without
+visiting them in succession would need a separate branching state,
+and the other machine needs at least one transient state. A constant
+output law equal to zero or one allows the identity coupling as soon
+as both halt, so cannot give a positive exponent.
+
+Exchange bit names if necessary to let the six-cycle repeat on ones.
+Write $x=p$, $y=1-x$. Its machine has success probability $P(x)/S_6(x)$
+where $S_6=1+x+\cdots+x^5$. If it has only six states, $P$ has
+binary coefficients of degree at most five. The other machine has
+denominator dividing $1-xy$ on this line, even with a single extra
+acyclic state. Hence
+\[
+              L_6=S_6/(1-xy)=(1+x)(1+x+x^2)
+\]
+divides $P$. Evaluating at $-1$ shows that $P(1)$ is even, and
+evaluating at a primitive cube root shows that $P(1)$ is divisible
+by three. This forces all coefficients to agree, a constant decision.
+
+If the six-cycle machine has seven states, the two-cycle machine is
+bare. Complementing both outputs if necessary, its numerator over
+$1-xy$ is $x$ or $y$, the probability of immediate success.
+The extra state at the six-cycle must be acyclic since $h=1$.
+In either placement, before the cycle or after an exit, one has
+\[
+             P(x)=\sum_{j=0}^5 x^j f_j(x),\qquad
+             f_j\in\{0,1,x,1-x\}.
+\]
+After an exit this follows by conditioning on the residue of the run.
+Before the cycle the initial toss mixes two rotated binary rows,
+allowing a constant row for an immediate decision. No such $P$
+has consecutive coefficients both $-1$ or both $2$. At degree $j$
+a coefficient $-1$ requires $f_{j-1}=1-x$ and $f_j(0)=0$.
+A coefficient $2$ requires $f_{j-1}=x$ and $f_j(0)=1$.
+Yet $yL_6=1+x-x^3-x^4$ and $xL_6=x+2x^2+2x^3+x^4$ each violate
+one restriction. This proves the lower bound.
+
+\subsection{An eight-state and a two-state program}
+The first program counts initial ones modulo six until a zero occurs.
+At residue $0,1$ or $2$ it accepts unless the next two tosses are both
+ones, accepting at the first zero in that test. Other residues reject immediately. It uses six cycle
+states and two test states. The second program accepts on an initial
+zero, restarts on $\word{10}$ and rejects on $\word{11}$. Their
+success series are
+\[
+     \frac{y^2(1+x)(1+x+x^2)}{1-x^6},\qquad \frac{y}{1-xy}.
+\]
+They agree on $S=1$. At the upper point with $d=6$, both numerators
+are nonzero and the slopes are one and $1/2$. Hence $\beta=1$.
+This finishes the proof of Theorem~\ref{th:spectrum}.
+
+
+\section{Which rational biases can be exceptional?}\label{sec:odds}
+
+Theorem~\ref{th:main} fixes the machines and varies the coin. We can
+also fix the coin and vary the machines. For example, at $p=3/5$ every
+equivalent pair satisfies $D_n=O(T_n)$, whereas at $p=2/3$ both kinds of
+growth occur.
+
+\begin{theorem}\label{th:odds}
+Write $p=l/(l+r)$ with $l,r$ coprime positive integers, interchanging
+the bits to make $l\ge r$. Some equivalent pair has $\beta>0$ at $p$
+if and only if $r=1$. The case $l=r=1$ is Theorem~\ref{th:spectrum}.
+For $l=a>1$ and $r=1$ the only possible base for a positive exponent is
+\begin{equation}\label{eq:odds}
+ \rho=\begin{cases}
+   1/\sqrt3 & a=2,\\
+   (a-1)/(a+1)& a\ge3 .
+ \end{cases}
+\end{equation}
+At this base both $\beta=1$ and $\beta=1/2$ are attainable with $h=1$.
+\end{theorem}
+
+\subsection{The arithmetic restriction}
+Assume $l>r$ and take a contributing point. Its phases are roots of
+unity by Section~\ref{sec:consequences}. Thus
+\[
+ \lambda=(l+r)\rho=l\alpha+r\delta>0,\qquad
+ \eta=\frac{\delta-\delta^{-1}}{l}
+      =-\frac{\alpha-\alpha^{-1}}r .
+\]
+Both $l\eta$ and $r\eta$ are algebraic integers, so B\'ezout's identity
+makes $\eta$ an algebraic integer. Every conjugate has modulus at most
+$2/l$. If $\eta\ne0$, the product of the conjugates is a nonzero integer
+up to sign, by the constant term of the monic minimal polynomial.
+Thus $l=2$, $r=1$ and $|\eta|=1$. At the upper point $\delta=-\ii$
+and $\alpha=e^{\ii\pi/6}$, since the imaginary parts must cancel and
+$\lambda>0$. Hence $\lambda=\sqrt3$.
+
+If $\eta=0$ both phases are real. Since $0<\lambda<l+r$, they are
+$1,-1$ and $\lambda=l-r$. In a critical component of size $s$ this
+is the Perron root of $lM_1+rM_0$. The one-edges have no cycle, as
+such a cycle would give radius at least $l$. Thus $M_1$ is nilpotent.
+Reducing the characteristic equation modulo $r$ gives
+$0\equiv(l-r)^s\pmod r$, forcing $r=1$. If $l=2$ the radius would be
+one. Every critical component would then be a single cycle using only
+zeros, by the argument for $d=6$ above. A single slope and zero
+variances preclude a contribution. This proves necessity.
+
+\subsection{A construction from three lists of integers}
+Set $a=l>1$, $r=1$, $\lambda=(a+1)\rho$ as in \eqref{eq:odds}. We
+use length-$N$ blocks and a step $e$. A row of integers $c_i$ specifies
+$c_i$ repeat words with $ei$ ones. Its polynomial is
+$B(x,y)=\sum_i c_i x^{ei}y^{N-ei}$. Put $b=a^e$. We first produce
+a row satisfying
+\begin{equation}\label{eq:digits}
+ 0\le c_i\le\binom N{ei},\qquad
+ \sum_i c_i b^i=\lambda^N .
+\end{equation}
+Two further rows are obtained separately by adding, at positions
+$s,s+1,s+2$, the triples
+\[
+                  (b,-1,0),\qquad (b^2,-2b,1).
+\]
+Both preserve the weighted sum. Under probabilities $c_i b^i/\lambda^N$
+the first change alters the mean of $ei$. The second preserves that mean
+and alters the variance, since its weighted changes are proportional to
+$(1,-2,1)$.
+
+For $a=2$ take $N=32$, $e=3$, $b=8$, $s=1$ and $c_i=\binom8i$
+for $0\le i\le8$. The sum is $9^8=3^{16}$ and $c_2=28$ suffices for
+both changes. The modified entries fit the binomial bounds, as do the
+original ones (select triples among eight disjoint triples). Each
+word used has phase one, since $3i-3(32-3i)$ is divisible by twelve.
+
+For $a\ge3$ take $N=2a^2$, $e=2$, $b=a^2$. Write $(a-1)^N$ in base
+$b$, with highest digit at $j$. We have $4\le j\le N/2-1$ since
+$(a-1)^2\ge a$ and $(a-1)^N<a^N$. The units digit is one by the
+binomial expansion modulo $a^2$. Subtract one at $j$, add $b-2$ at
+$j-1$ and $2b$ at $j-2$, leaving the value unchanged. Use this as
+the first row and take $s=j-3$. All three rows are nonnegative. Each
+entry at $1\le i\le N/2-1$ is at most $b^2+3b\le\binom N2\le
+\binom N{2i}$. The units digit is untouched. Every repeat word has
+an even number of zeros, hence phase one.
+
+\subsection{From lists to equivalent programs}
+For a row, repeat until a nonrepeat block. Its repeat probability is
+$\rho^N$ and $B(X,Y)=B(|X|,|Y|)=1$. The prefix tree with a return
+on each repeat has one cyclic component. The pole branch at this point
+is $\lambda_B(u)=B(Xe^{\ii u},Y)^{1/N}$ with value one at zero.
+Its slope and variance are the mean and variance of $ei$ above divided
+by $N$, by differentiating the log. In particular its radial base is
+$\rho$, also immediate from the geometric tail in blocks.
+
+Take the first row and either modified row, with polynomials $B_0,B_1$.
+Define
+\[
+ W(x)=\begin{cases}1+3(x-1)^2 & a=2,\\
+                    a-(a-1)x & a\ge3,\end{cases}
+ \qquad C_i(x)=\frac{1-B_i(x,1-x)}{W(x)} .
+\]
+Here $X=1+\ii/\sqrt3$ or $a/(a-1)$ respectively. Thus $W$ is a
+primitive minimal polynomial up to sign, so the $C_i$ are integer
+polynomials by Gauss's lemma. Each $C_i(X)$ is nonzero, since the
+numerator has derivative $-N(\mu_i-X)/(XY)$ at $X$. In particular
+these two values coincide when the means agree.
+
+Choose a common successful exit with a single bit set, which is outside
+all repeat sets. Using the balanced selectors of Section~\ref{sec:spectrum}
+for the signed coefficients, realize the difference
+\[
+ (xy)^K x y^{N-1}\left(
+       \frac{C_0(x)}{1-B_0}-\frac{C_1(x)}{1-B_1}\right).
+\]
+It vanishes on $S=1$. In \eqref{eq:L} the two block denominators have
+leading factors $N(s-\ii\mu_i)$. Distinct means give a nonzero limit.
+For equal means these terms cancel. In \eqref{eq:G} the leading factors
+become $N(s+v_i/2)$, with distinct variances and equal nonzero
+numerators. This gives the square-root case. There is at most the
+conjugate point left to check, with the same outcome. This proves
+Theorem~\ref{th:odds}.
+
+\subsection{A shortcut for nonfair rational inputs}
+To test only for a positive exponent, first reject $r>1$. Otherwise
+the only candidate $\lambda$ is known. For each diagonal block
+$A=lM_1+rM_0$, its radius is at most $\lambda$ precisely when all
+coefficients of $\det((z+\lambda)I-A)$ are nonnegative. In one
+direction factor into real roots and conjugate pairs, whose real
+parts are at most $\lambda$. In the other, a larger Perron root would
+give a positive zero. Equality additionally requires a zero constant
+coefficient. If the largest radius is $\lambda$, all remaining tests
+of Theorem~\ref{th:test} now use rationals for $a\ge3$, or at most
+$\mathbb Q(\sqrt3,\ii)$ for $a=2$. No general real root isolation is
+needed for this question.
+
+
+\section{Reproducibility and scope}
+\label{sec:verify}
+
+\subsection{Exact computations and checks}
+The reference implementation uses integer counts. \texttt{matcher.py}
+implements ranking and inversion. \texttt{classify.py} accepts rational
+biases and uses no numerical eigenvalue tolerances. For $p=l/(l+r)$
+it isolates the smallest positive zero $z$ of $\Delta(lz,rz)$ by
+Sturm sequences. A binomial equation $z^{dk}=c^k$, $c>0$ rational,
+can first be reduced to $z^d=c$ for its positive root.
+Then $(|X|,|Y|)=(lz,rz)$ and
+$2\Re X=1+(l^2-r^2)z^2$. Polynomial gcds and the isolating interval
+test equalities at $z$. A quadratic extension handles the imaginary
+part, with a separate test for tangency. Component determinants use
+traces of closed walks and Newton identities. The program obtains $N$
+by multiplying terminal counts through degree $m$ by $\Delta$,
+discarding higher degrees. It verifies exact divisibility by $1-S$.
+The code is a reference implementation, with no claim of an optimal
+bit complexity for algebraic operations.
+
+\begin{table}[htbp]
+\centering
+\caption{Block pair at $n=18+8J$. The third column is
+$2^{n/2}D_n/\sqrt n$ and the fourth uses $n+1$ throughout.
+The ratio is identical at the two depths.}
+\label{tab:check}
+\begin{tabular}{rrrr}
+\toprule
+$J$ & $D_n/T_n$ & Even & Odd\\
+\midrule
+16 &1.493473&0.92700527&1.30651669\\
+256 &3.028082&0.49964751&0.70643733\\
+4096 &9.123586&0.37790497&0.53443019\\
+65536 &33.497134&0.34695768&0.49067178\\
+\midrule
+$\infty$&$\infty$&0.33660755&0.47603496\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The script \texttt{verify.py} enumerates $286{,}720$ inputs across
+four fixed layers. It checks inverses on every matched input and
+compares the unmatched counts by type with full enumeration. It also
+compares the pruned and unpruned recursions at all depths through
+$80$, \eqref{eq:linear} through $256$, the terminal expansion
+\eqref{eq:block} through $144$, and \eqref{eq:walk} for $0\le J\le15$.
+Table~\ref{tab:check} uses the independent recurrence for
+$a_j=16^j\PP(S'_j=0)$, $a_0=1$, $a_1=14$,
+\[
+ (j+1)a_{j+1}=14(2j+1)a_j-192j a_{j-1}\qquad(j\ge1).
+\]
+Large depths in the table use this recurrence alone. Figure~\ref{fig:profiles}
+uses finite counts and floating-point evaluation of the comparison
+curves. The transition-table test includes both positive exponents
+through height three and the tangent example. For Theorem~\ref{th:regular}
+we check all $28{,}800$ selector--exit pairs, $3{,}000$ seeded
+exchanges of repeat lists, and the survival counts of a $172$-state
+transient graph through depth $146$. These computations
+test the constructions and implementations. They do not certify
+the analytic estimates.
+
+\subsection{Small-state census}
+The independent script \texttt{census.py} enumerates reachable
+almost surely halting tables with both outputs reachable and at most
+three transient states. We merge states with identical future
+decision behavior, including time, and label in breadth-first order.
+The numbers at sizes one, two and three are $2$, $34$ and $738$. For these
+$774$ tables, exact linear solves at $p=j/8$, $1\le j\le7$, suffice
+to group all laws. A difference numerator has degree at most six.
+Of $299{,}151$ unordered pairs of distinct tables, $47{,}759$ agree
+at fairness but only $18{,}467$ agree throughout $(0,1)$. Of the latter,
+$550$ have bounded stopping times and the rest have $\beta=0$ at
+fairness, consistent with Theorem~\ref{th:spectrum}. Pruned and full
+counts agree through depth $24$ for each equivalent pair.
+
+For the ten-state example and lifts at even $6\le d\le18$,
+\texttt{spectrum.py} checks determinants, phases, slopes and equivalence
+exactly. Only the displayed slopes use decimals. For $2\le a\le12$,
+\texttt{odds.py} checks capacities, phases, moments, divisibility and
+$C_i(X)\ne0$. Both use multiplicities for large selector sets.
+
+Given the same component graphs and polynomials, \texttt{nonfair.py}
+uses shifted characteristic coefficients and direct binomial expansion.
+\texttt{check\_nonfair.py} finds agreement with the general test in all
+$312$ comparisons on six pairs, both bit orientations and the $26$
+nonfair biases of reduced denominator at most nine. Both tests also
+agree on the block polynomials of Section~\ref{sec:odds} at $2/3$ and
+$3/4$ for each positive exponent.
+
+\subsection{Open questions}
+Two questions remain. Does every equivalent pair admit a coupling
+with regular stopping words at the optimal exponential base?
+Theorem~\ref{th:regular} achieves this with a sharp polynomial loss
+for one square-root example. For larger input alphabets the intersection
+in \eqref{eq:circle} can have positive dimension. Which powers, or
+logarithmic corrections, then replace the three orders?
+
+\section*{Provenance}
+OpenAI Codex developed this research draft, including its claims,
+proofs, examples and code. The counting principle draws on \cite{Comp}.
+There has been no independent peer review or formal verification.
+We make no priority claim.
+
+\begin{thebibliography}{10}
+\raggedright
+\bibitem{Comp}
+\emph{Optimal prefix matching for Markov sources}.
+Unpublished companion manuscript, 2026, Proposition~1 and Theorem~2.
+\bibitem{BGHS}
+G. Barthe, B. Gr\'egoire, J. Hsu and P.-Y. Strub, Coupling proofs are
+probabilistic product programs, \emph{Proc. 44th ACM SIGPLAN Symp.
+Principles of Programming Languages} (2017), 161--174.
+\doo{10.1145/3009837.3009896}.
+\bibitem{Cover}
+T. M. Cover, Enumerative source encoding,
+\emph{IEEE Trans. Inform. Theory} \textbf{19} (1973), 73--77.
+\doo{10.1109/TIT.1973.1054929}.
+\bibitem{GLV}
+M. Goldwurm, J. Lin and M. Vignati, Local limit laws for symbol
+statistics in bicomponent rational models,
+\emph{Theoret. Comput. Sci.} \textbf{970} (2023), 114051.
+\doo{10.1016/j.tcs.2023.114051}.
+\bibitem{HKW}
+C. Heuberger, S. Kropf and S. Wagner, Variances and covariances in
+the central limit theorem for the output of a transducer,
+\emph{European J. Combin.} \textbf{49} (2015), 167--187.
+\doo{10.1016/j.ejc.2015.03.004}.
+\bibitem{Long}
+C. D. Long, The optimal exponential tail of a deterministic
+Bernoulli factory, draft (2026).
+\href{https://hexagonmath.org/2612.01353v1}{Hexagon 2612.01353v1}.
+\bibitem{MP}
+E. Mossel and Y. Peres, New coins from old: Computing with unknown
+bias, \emph{Combinatorica} \textbf{25} (2005), 707--724.
+\doo{10.1007/s00493-005-0043-1}.
+\bibitem{NP}
+\c{S}. Nacu and Y. Peres, Fast simulation of new coins from old,
+\emph{Ann. Appl. Probab.} \textbf{15} (2005), 93--115.
+\doo{10.1214/105051604000000549}.
+\bibitem{SM}
+M. Sagraloff and K. Mehlhorn, Computing real roots of real
+polynomials, \emph{J. Symbolic Comput.} \textbf{73} (2016), 46--86.
+\doo{10.1016/j.jsc.2015.03.004}.
+\bibitem{SW}
+G. Seroussi and M. J. Weinberger, Optimal algorithms for universal
+random number generation from finite memory sources,
+\emph{IEEE Trans. Inform. Theory} \textbf{61} (2015), 1277--1297.
+\doo{10.1109/TIT.2014.2386860}.
+\end{thebibliography}
+\end{document}
+

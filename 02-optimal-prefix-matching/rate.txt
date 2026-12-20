@@ -1,0 +1,7 @@
+Nine-state determinant verified from the directed edges.
+Accepted intervals by dyadic depth: [(7, 119), (8, 9), (9, 10), (10, 8), (11, 7), (12, 9), (13, 9), (14, 12), (15, 12)]
+Total number of accepted intervals: 195
+Lower bound for V/(p(1-p)) at least 0.720757131350
+An upper bound for the maximum is 1.124133487489
+At p = 7403/10000: [1.124133428462, 1.124133428463]
+The asymptotic ratio lies strictly between 1.1241334 and 1.1241335.

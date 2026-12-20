@@ -1,0 +1,2 @@
+Ordered pairs 21590. Odd 4182. Odd and balanced 1266.
+Verified 2530 parts and 37172 record occurrences. Maximum closing length 11.

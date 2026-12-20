@@ -1,0 +1,725 @@
+% Compile in this directory with Tectonic, or run XeLaTeX twice.
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb,booktabs,microtype,graphicx}
+\PassOptionsToPackage{no-math}{fontspec}
+\usepackage{xeCJK}
+\xeCJKsetup{CJKmath=false}
+\setCJKmainfont[BoldFont=FandolHei-Regular.otf,ItalicFont=FandolKai-Regular.otf,SmallCapsFont=FandolSong-Regular.otf]{FandolSong-Regular.otf}
+\setCJKsansfont{FandolHei-Regular.otf}
+\setCJKmonofont{FandolFang-Regular.otf}
+\usepackage[hidelinks]{hyperref}
+\linespread{1.14}
+\setlength{\parindent}{2em}
+\emergencystretch=1.5em
+\setlength{\textwidth}{6.05in}
+\setlength{\textheight}{8.81in}
+\calclayout
+\allowdisplaybreaks[1]
+\raggedbottom
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\CC}{\mathbb C}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\wk}{\mathcal W}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\GG}{\mathcal G}
+\newcommand{\Res}{\mathcal R}
+\newcommand{\sig}{\sigma}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\word}[1]{\mathtt{#1}}
+\newcommand{\doo}[1]{\href{https://doi.org/#1}{\texttt{doi:#1}}}
+\newcommand{\cst}{C_*}
+\date{}
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{prop}[theorem]{命题}
+\newtheorem{cor}[theorem]{推论}
+\renewcommand{\abstractname}{摘要}
+\renewcommand{\proofname}{证明}
+\renewcommand{\refname}{参考文献}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\hypersetup{pdftitle={有限状态伯努利工厂最优前缀耦合的三分律},
+ pdfsubject={算法、概率论与形式语言研究稿}}
+\title[有限状态伯努利工厂的最优前缀耦合]{\large 有限状态伯努利工厂最优前缀耦合的三分律}
+\begin{document}
+\begin{abstract}
+给定两个有限状态程序。它们读取同一类未知偏置硬币的独立投掷记录，对每个偏置都产生相同的输出分布。本文研究怎样重排输入的有限前缀，使两个程序的输出逐次相同，同时原样保留后续输入。若至少一个停机时间无界，以两个程序停机尾概率的算术平均为基准，最优耦合的尾概率与基准之比只有三种量级，分别为 $1$、$\sqrt n$ 和 $n$。后两种情形只在有限个代数偏置处出现，且首项系数为正的周期序列。有理偏置下，存在出现额外增长的等价对，当且仅当较大的概率是较小概率的整数倍。我们给出这些情形的全部指数底数，并证明公平硬币下出现增长至少需要两台程序合计十个暂态，且下界可达。检验一个二元多项式的两种消失阶即可判定所属情形。有理偏置下，该判定可在多项式位时间内完成。证明将带符号的计数分解为分段多项式和高斯分布函数之差，并控制所有计数误差的绝对值之和。我们给出实现最优耦合的双向排名算法，证明在平方根情形下，有限自动机甚至无法识别最优耦合的全部停止前缀。对一组显式构造，我们证明有限状态停止规则会额外付出 $\sqrt n$ 量级的因子，并给出达到该下界的算法。
+\end{abstract}
+\maketitle
+\section{重排输入需要等多久}
+
+连续掷一枚硬币，用 $0$ 和 $1$ 记录结果。第一次出现与首位不同的结果时就停。设最开始连续相同的位数为 $j+1$，从下列循环表中读取下标为 $j$ 的数，下标从零开始。
+\[
+             1,\ 1,\ 0,\ -1,\ -1,\ 0.
+\]
+若首位是 $0$，将读出的数取相反数。程序 $A$ 在最终的数为正时输出 $1$，程序 $B$ 在它为负时输出 $1$，其余情况各自输出 $0$。无论硬币有多偏，两个程序输出 $1$ 的概率都相同。在同一条输入记录上，它们连停机时刻也完全一致。
+
+现在，希望将 $A$ 的每条输入记录一一换成 $B$ 的记录，要求输出相同，并且只允许重排已经读过的位。以 $\word{110}$ 为例，$A$ 输出 $1$。用两个 $1$ 和一个 $0$ 使 $B$ 在三步内输出 $1$，唯一的选择是 $\word{011}$。但要在第二步尽量多地完成配对，$B$ 的 $\word{01}$ 已经要配给 $A$ 的 $\word{10}$，连带着两边的所有延长串都已配走。这个例子说明，不同深度的配对相互制约。
+
+若硬币公平，到第 $256$ 步仍未配对的概率至少是尚未出现第一次翻面的概率的 $86$ 倍。下面构造的同一套规则在所有深度和所有偏置下同时达到最优。对公平硬币，它平均只多读 $4/7$ 位。
+
+\subsection{模型}
+本文的\emph{伯努利工厂}是一个确定性有限自动机，它有指定的初态、若干暂态和两个吸收输出 $0,1$。输入是独立同分布的比特流，$\PP_p(1)=p$，$q=1-p$，$0<p<1$。删去不可达状态，并要求每个暂态都有到达输出的路径。因此固定 $p$ 后，首次输出时间 $\tau$ 的尾概率按指数衰减。如果两个工厂 $A,B$ 对每个 $p$ 输出 $1$ 的概率均相同，称它们\emph{等价}。
+
+\emph{前缀耦合}在输入空间的两个副本上配对有限串。各侧选中的串互不重复，且没有一个是另一个的前缀。每对 $(u,v)$ 的长度和 $1$ 的个数相同，两边读到此处时均已停机，输出也相同。对任意无限后续串 $w$，令 $uw$ 对应 $vw$。每对前缀在任意偏置下概率都相等。程序停机后仍允许继续读入。令 $L$ 为配对时的前缀长度，永不配对时记为无穷。若两侧几乎处处都有 $L<\infty$，称耦合完备。定义
+\[
+ T_n=\tfrac12\big(\PP_p(\tau_A>n)+\PP_p(\tau_B>n)\big),\qquad
+ D_n=\inf\PP_p(L>n).
+\]
+两侧的耦合尾概率相同。下确界允许对部分耦合取，稍后将证明存在达到它的完备耦合。$L$ 从第一位开始计数。$D_n/T_n$ 衡量的是两个尾概率之比，不能将其解释为平均运行时间之比。
+
+\subsection{三分律}
+给暂态图中标为 $1$ 的边赋权 $p$，标为 $0$ 的边赋权 $q$。在两台机器的所有暂态强连通分量中，取最大谱半径 $\rho$。若两个暂态图都为空，取 $\rho=0$。称达到它的分量为\emph{临界分量}。分别将两张图的强连通分量缩成点，令 $h$ 为任意一张缩点图的一条有向路径上能遇到的最多临界分量数，$m$ 为两台机器的暂态总数。下文的渐近估计均固定机器和区间内部的偏置。
+\begin{theorem}\label{th:main}
+对等价的工厂，存在一套与偏置无关、在每个深度同时最优的前缀耦合。若 $\rho=0$，耦合深度有界。否则 $0<\rho<1$，且
+\begin{equation}\label{eq:main}
+ T_n\asymp n^{h-1}\rho^n,\qquad
+ D_n/T_n\asymp n^\beta,\qquad \beta\in\{0,\tfrac12,1\}.
+\end{equation}
+若 $\beta>0$，存在严格为正的周期序列 $c_n$，使得
+\begin{equation}\label{eq:lead}
+ D_n=\rho^n n^{h-1+\beta}\big(c_n+O(n^{-1/2})\big).
+\end{equation}
+至多有 $\lfloor m/2\rfloor$ 个偏置满足 $\beta>0$，它们全是代数数。三种量级在 $h=1$ 时均可出现。两个正指数在每个高度 $h\ge1$ 下均可实现。
+\end{theorem}
+
+符号 $\asymp$ 表示比值有正的常数上下界，常数可依赖机器和偏置。即使对公平硬币，首项系数也可能随奇偶性变化。定理~\ref{th:test} 给出直接使用转移表的判别方法，定理~\ref{th:profile} 描述背后的带符号计数。定理~\ref{th:spectrum} 进一步证明，公平硬币下的例外情形只能出现在特定余弦值上。对其余有理偏置，定理~\ref{th:odds} 表明例外的指数底数至多有一个。困难在于，输出分布相同只直接给出一条实直线上的恒等式。在更大的复环面上，约去同一个因子时，计数差可能被放大。两种放大分别对应跨度为 $n$ 量级的正面次数区间，以及围绕不同均值、宽度为 $\sqrt n$ 量级的波动。
+
+\subsection{已有工作}
+Mossel 和 Peres \cite{MP} 刻画了有限自动机可模拟的函数。Nacu 和 Peres \cite{NP} 研究解析函数的快速模拟。Long 的近期预印本 \cite{Long} 讨论给定目标函数在紧区间上的最优一致指数速率。本文固定两个具体实现。另写一个模拟相同函数的程序，并不能直接给出这两个实现之间的逐次对应。
+
+在程序验证中，Barthe 等 \cite{BGHS} 研究用联合程序表示概率耦合。这里允许延迟决定重排方式，但要求重排对所有偏置保测度，且逐条保留后续输入。Cover 的枚举编码 \cite{Cover} 给同一类型的串编号。Seroussi 和 Weinberger \cite{SW} 在类型类内贪心选取输入以生成均匀随机数。本文将相关未刊稿 \cite{Comp} 的前缀匹配原则分别用于两个输出。该稿证明了局部恒等时的指数衰减。本文重新证明所需的计数结论，独立推导精确指数底数、多项式因子和判定算法。关于有理模型的符号计数，参见 Goldwurm、Lin 和 Vignati \cite{GLV}。关于有限状态转换器中的退化方差和有向圈，参见 Heuberger、Kropf 和 Wagner \cite{HKW}。本问题需要同时处理带符号的差、任意多个分量以及周期性。在抵消发生前取绝对值，可能改变最终的量级。
+
+\section{最优耦合的计数与算法}\label{sec:count}
+对 $i\in\{A,B\}$ 和 $b\in\{0,1\}$，将所有恰在末位首次输出 $b$ 的有限串按下述方式相加，得到 $F_{ib}(x,y)$。长度为 $n$、含 $k$ 个 $1$ 的串贡献 $x^k y^{n-k}$。令 $S=x+y$，并记
+\[
+ H_b=\frac{F_{Ab}-F_{Bb}}{1-S},\qquad H=H_1,\qquad
+ \norm{G}_{n,p}=\sum_{k=0}^n p^k q^{n-k}
+       \abs{[x^ky^{n-k}]G}.
+\]
+分母 $1-S$ 的倒数表示在停止串后追加任意后缀。
+\begin{prop}\label{prop:greedy}
+一套贪心规则同时给出
+\begin{equation}\label{eq:greedy}
+ D_n=T_n+\tfrac12\big(\norm{H_0}_{n,p}+\norm H_{n,p}\big),\qquad
+ \max(T_n,\norm H_{n,p})\le D_n\le 2T_n+\norm H_{n,p}.
+\end{equation}
+若两程序在每条共同输入上停机时间相同，则 $D_n=T_n+\norm H_{n,p}$。
+\end{prop}
+\begin{proof}
+在深度 $n$，按输出值和 $1$ 的个数对已停机的串分组。在每组中尽量配对剩下的串。较早的每一对串都能接上完全相同的后缀，因而在后续每个组中从两侧消去的串数相等。组内最终剩余数就是 $H_b$ 相应系数的绝对值。任何耦合都必须留下至少这么多串以及全部未停机的串。将两侧尾概率取平均，得到等式。$H_0+H$ 的系数是两侧未停机串数之差的相反数，故 $\norm{H_0+H}_{n,p}\le2T_n$。两边的估计由三角不等式得出。
+\end{proof}
+
+\subsection{双向排名算法}
+两侧分别按状态 $s$ 和正面数 $k$ 建立分组 $(s,k)$，输出状态也保留。组中只包含在此前各层尚未配对的前缀。第零层初态组大小为一。若两个初态已有相同的输出，立即配对两个空串。建立下一层时，对每个非空来源组分别追加 $0$ 和 $1$。每次追加都在目标组中形成一个与来源组等大的连续区间。在每侧按固定次序排列这些区间，记录来源、追加的位和起始偏移。对于两侧相同的输出组，令 $c$ 为较小的组大小，将两边各自前 $c$ 项按相同排名配对并移去。其他组令 $c=0$。
+
+给定一条输入，从排名零出发，每一步加上所在区间的偏移。若新排名不小于 $c$，则减去 $c$ 继续。否则转到另一侧，使用同一个尚未扣减的排名。找到包含该排名的区间，减去区间偏移，记录末位，再加回来源组上一层移去的数目。逐层逆推即可还原配对前缀，其后照抄。例如按随附程序采用的区间次序，引言中的 $\word{1110}$ 在第四步被换成 $\word{1101}$，两边都输出 $0$。
+
+第 $n$ 层至多有 $O((m+1)(n+1))$ 个区间。到达深度 $n$ 共用 $O((m+1)(n+1)^2)$ 次整数加减和比较，存储同量级的计数和索引。每个计数至多占 $n+1$ 位。若只求尾概率计数，保留相邻两层即可。即使未配对的串有指数多个，每个状态和类型仍只需常数个组。交换两侧即可反向执行。
+
+\subsection{有理生成函数与停机尾概率}
+设暂态转移矩阵 $Q_i(x,y)=xM_{i1}+yM_{i0}$，其中 $M_{ij}$ 记录标为 $j$ 的边。令 $r_i(x,y)$ 为转入输出 $1$ 的边权列向量，$\alpha_i$ 为初态行向量。则
+\begin{align}
+ F_{i1}&=\alpha_i(I-Q_i)^{-1}r_i,\qquad
+ \Delta=\prod_{i=A,B}\det(I-Q_i), \notag\\
+ N&=\Delta(F_{A1}-F_{B1}),\qquad R=N/(1-S),\qquad H=R/\Delta .
+ \label{eq:det}
+\end{align}
+若初态已输出，只需加相应常数。$N$ 与 $\Delta$ 的次数至多为 $m$。因 $\Delta$ 在开概率线段上非零，等价性恰为 $N(x,1-x)\equiv0$，故 $R$ 是多项式。无需约去 $R,\Delta$ 的公因子。若 $\rho=0$，暂态图无圈，$H$ 是多项式。由式~\eqref{eq:greedy}，耦合深度有界。
+
+以下设 $\rho>0$。在临界分量内，从固定入口出发走 $j$ 步的路径总权重为 $\asymp\rho^j$，这可由正 Perron 向量看出。在次临界分量内，总权重为 $O((\rho-\eta)^j)$，其中 $\eta>0$ 可统一选取。沿分量路径对各段驻留时间求和，给出 $T_n=O(n^{h-1}\rho^n)$。为证下界，固定一条经过 $h$ 个临界分量的路径和它们之间的连接段。由周期情形的 Perron--Frobenius 定理，在前 $h-1$ 个临界分量的每一个中，到指定出口的权重在某个容许剩余类的所有充分大 $j$ 上至少为 $c\rho^j$。将每段时间选在 $n/(2h)$ 以下，最后一个临界分量走完余下步数，终点任意。这样有至少常数乘 $n^{h-1}$ 个互不相交的贡献，$h=1$ 时同样成立。
+
+\section{转移多项式的判定方法}\label{sec:test}
+考虑复平面上满足下式的点，至多有两个。
+\begin{equation}\label{eq:circle}
+ P=(X,Y),\qquad X+Y=1,\qquad |X|=p/\rho,\quad |Y|=q/\rho .
+\end{equation}
+只保留 $\Delta(P)=0$ 的点，将所得集合记为 $\Res$。两圆可以相切。由于 $|X|+|Y|>1$，总有 $X\notin[0,1]$。对每个对角分量 $C$ 记 $\Delta_C=\det(I-Q_C)$。在点 $P$ 处定义
+\[
+ \mathcal C_P=\{C:\Delta_C(P)=0\},\qquad r=\#\mathcal C_P,\qquad
+ \mu_C=\left.\frac{x\,\partial_x\Delta_C}
+      {x\,\partial_x\Delta_C+y\,\partial_y\Delta_C}
+               \right|_{(p/\rho,q/\rho)}\quad(C\in\mathcal C_P).
+\]
+下文将证明，这些分量都是临界分量，且 $0\le\mu_C\le1$。令 $r_\mu$ 为其中斜率等于 $\mu$ 的分量数。记 $R$ 在 $P$ 的普通消失阶为 $b$，即其泰勒展开中非零项的最低总次数。对下式中系数非零的单项式 $u^iv^j$，取 $i+2j$ 的最小值，记为 $b_\mu$。
+\begin{equation}\label{eq:weight}
+ R\big(X(1+(1-\mu)u+v),\,Y(1-\mu u+v)\big).
+\end{equation}
+零多项式的消失阶约定为无穷大。
+
+\begin{theorem}\label{th:test}
+从上到下选择首个成立的条件。
+\[
+\begin{array}{cl}
+\toprule
+\beta & \text{判定条件}\\
+\midrule
+1 & \text{存在 }P\in\Res\text{ 使 } b=r-h-1\\
+1/2 & \text{存在 }P\in\Res\text{ 和该点的斜率 }\mu\text{ 使 } b_\mu=r+r_\mu-2h-1\\
+0 & \text{其余情形}\\
+\bottomrule
+\end{array}
+\]
+两种检验中左侧的消失阶均不小于右侧阈值。若选中第二行，对应的斜率必满足 $r_\mu\ge h+1$。
+\end{theorem}
+
+给定代数偏置后，只需有限图和代数数运算。也可以一次找出所有例外。隔离多项式 $\Delta(x,1-x)$ 的根 $X$，计算 $p=|X|/(|X|+|1-X|)$，保留落在区间内部并通过式~\eqref{eq:circle} 和上述检验的值。该多项式非零，次数不超过 $m$。触发前两行的点均有 $r\ge h+1\ge2$，故对应的根至少是二重根。这就给出了定理~\ref{th:main} 中的例外个数上界。整个判定只需行列式、图上的路径和次数至多为 $m$ 的多项式系数。高度是有向无环图的最长带权路径长度，无需列举可能呈指数增长的全部路径。
+
+\begin{prop}\label{prop:bits}
+给定显式转移表和二进制编码的有理偏置 $p$，可以在确定性多项式位时间内判定两程序是否等价、停机时间是否有界，并在等价且无界的情形下求出 $(h,\beta)$。
+\end{prop}
+\begin{proof}
+设 $p=l/(l+r_0)$，两个正整数的位长至多为 $B$。可在每边 $m+1$ 个点的整数网格上插值计算式~\eqref{eq:det} 的多项式。输出一的分子可用加边行列式求值。按行列式展开，系数和网格值的位长为 $O(m\log(m+2))$。除以 $1-S$ 的商可按帕斯卡递推计算，所需位数也为多项式量级。由此可检验等价性。检查暂态图是否有圈即可判定有界性。
+
+设 $z$ 为 $\Delta(lz,r_0z)$ 的最小正根。由 Perron--Frobenius 定理，存在圈时该根存在且等于 $1/((l+r_0)\rho)$。检验 $\Delta_C(lz,r_0z)=0$ 即可找出全部临界分量。令 $a=1+(l^2-r_0^2)z^2$、$b'=4l^2z^2-a^2$。若 $b'<0$ 则无候选点。否则，共轭不改变判定结果，只需取 $X=(a+\ii\sqrt{b'})/2$ 和 $Y=1-X$。斜率可写成关于 $z$ 的两个次数至多为 $m$ 的整系数多项式之商，且分母在该根处非零。清除二的幂和斜率分母的幂之后，每个待测系数均为 $U(z)+\ii\sqrt{b'}V(z)$，其中 $U,V$ 是整系数多项式。判零等价于检验 $U^2+b'V^2=0$，相切时仍然成立。
+
+这些多项式的次数均为 $O((m+1)^2)$，位长为 $m+B$ 的多项式量级。事实上，每次展开只在固定个数的变量上相乘 $O(m+1)$ 个次数为 $O(m+1)$、位长为多项式量级的因子。待检验的系数和斜率也仅有多项式多个。通过最大公因式以及对定义多项式和待测多项式乘积的无平方因子部分作实根隔离，可在多项式位时间内判定符号 \cite{SM}。若待测值不为零，只需在不含待测多项式根的隔离区间内取一个有理点求值。结合下文对判定规则的证明，命题成立。
+\end{proof}
+
+\subsection{为什么有两种消失阶}
+在 $P$ 附近记
+\[
+ \cH(t,u)=H(tXe^{\ii u},tY),\qquad
+ \Lambda(u)=Xe^{\ii u}+Y .
+\]
+固定 $u$ 后，变量 $t$ 记录长度。$u=0$ 时，因子 $1-t\Lambda(u)$ 的零点与 $t=1$ 处的一组极点重合。考虑关于 $s$ 的两个有理函数
+\begin{align}
+ \LL_P(s)&=\lim_{\epsilon\to0}\epsilon^{h+1}
+             \cH(1-\epsilon s,\epsilon),\label{eq:L}\\
+ \GG_{P,\mu}(s)&=\lim_{\epsilon\to0}\epsilon^{2h+1}
+       \cH\big(e^{-\ii\mu\epsilon}(1-\epsilon^2s),\epsilon\big).
+       \label{eq:G}
+\end{align}
+极限在一般的 $s$ 处取，等价于在 $\CC(s)$ 上展开洛朗级数。第一种缩放跟踪所有极点的一阶运动。第二种跟踪一阶导数相同的一组极点的二阶运动。
+
+\begin{lemma}\label{lem:poles}
+若 $C\in\mathcal C_P$，则 $\Delta_C$ 在上述坐标下局部等于一个非零解析因子乘 $1-t\lambda_C(u)$，且
+\begin{equation}\label{eq:lambda}
+ \log\lambda_C(u)=\ii\mu_C u-v_Cu^2/2+O(u^3),\qquad v_C\ge0.
+\end{equation}
+若 $v_C=0$，则在零点附近恒有 $\lambda_C(u)=e^{\ii\mu_Cu}$。令 $\alpha=X/|X|,\ \delta=Y/|Y|$。分量 $C$ 内任意一个长度为 $l$、含 $k$ 个 $1$ 的有向圈都满足 $\alpha^k\delta^{l-k}=1$。若 $v_C=0$，还有 $k=\mu_C l$。
+\end{lemma}
+\begin{proof}
+$Q_C(|X|,|Y|)$ 逐项控制 $Q_C(X,Y)$ 的绝对值，故其 Perron 根只能为一。对 $Q_C(X,Y)$ 的特征值一所对应的特征向量应用三角不等式，再左乘正的左 Perron 向量，可知每条边上都取等号。特征向量各分量的模构成正 Perron 向量，边的相位等于两端点相位之比，沿圈相乘即得结论。因此可用对角相似变换消去原有相位，这在给标为 $1$ 的边再乘 $e^{\ii u}$ 后仍成立。再用正 Perron 向量作对角相似变换，得到零点处的随机矩阵 $K$。即使分量有周期，特征值一也为单根。解析扰动和隐函数求导给出所述因子及 $\mu_C$ 的表达式。
+
+具体地，令 $b_e$ 为边上的比特，在 $K$ 的平稳边分布下取期望。给边权乘 $e^{z b_e}$ 后对特征值求导，得 $\mu=\E b_e$。将右特征向量的平稳均值归一为一。其导数 $g$ 满足 $(I-K)g=\E[b_e-\mu\mid\text{起点}]$。对特征值的对数再求一次导数得
+\[
+ v=\E(b_e-\mu)^2+2\E[(b_e-\mu)g(\mathrm{end})]
+   =\E(b_e-\mu+g(\mathrm{end})-g(\mathrm{start}))^2 .
+\]
+第二个等号使用了平稳性和 $g$ 所满足的方程，$\mathrm{start}$ 和 $\mathrm{end}$ 分别表示边的起点和终点。若 $v=0$，每条边上平方号内都为零。沿圈求和即得计数恒等式，再作一次对角相似变换可得精确的指数表达式。反过来，若所有圈中 $1$ 的比例相同，从每条边的比特减去该比例后，沿任意圈求和为零，故它是顶点势函数之差，从而 $v=0$。
+\end{proof}
+
+将 $(I-Q_i)^{-1}$ 按分量分块展开，每条分量路径贡献一项。每个访问过的分量各对应一个预解矩阵，相邻分量之间乘相应转移块。因此 $F_{A1}-F_{B1}$ 的每项分母至多有 $h$ 个引理~\ref{lem:poles} 中的简单因子，按重数计。在式~\eqref{eq:L} 中，每个倒数至多贡献一阶极点。在式~\eqref{eq:G} 中，斜率为 $\mu$ 的因子贡献二阶极点，其他因子贡献一阶。由于 $X\notin[0,1]$，额外因子 $1-t\Lambda(u)$ 的倒数在两次缩放中均只贡献一阶。故两个极限均存在。
+
+另一方面，两次代换后 $\Delta$ 的消失阶分别为 $r$ 和 $r+r_\mu$，分子分别为 $b$ 和 $b_\mu$。第一次代换的一阶方向随 $s$ 变化。第二次代换在式~\eqref{eq:weight} 的线性坐标中给出
+$u_{\rm lin}=\ii\epsilon+O(\epsilon^2)$ 和
+$v_{\rm lin}=(-s-\mu(1-\mu)/2)\epsilon^2+O(\epsilon^3)$。
+非零的最低加权齐次项不可能对所有 $s$ 消失。这就证明了消失阶不等式，并将取等条件分别等价为式~\eqref{eq:L} 和~\eqref{eq:G} 的极限非零。若第一种检验处处不成立，则 $b_\mu\ge b\ge r-h$，给出定理~\ref{th:test} 的最后一句。还需证明这两个极限如何决定计数差的绝对值之和。
+
+\section{带符号计数的两种尺度}\label{sec:profile}
+定义 $a_{n,k}=\rho^{-n}p^k q^{n-k}[x^ky^{n-k}]H$，在 $k\notin[0,n]$ 时延拓为零。采用傅里叶变换约定
+$\widehat f(w)=\int_{\RR}f(x)e^{\ii wx}\dif x$。下列公式中的相位和斜率均随 $P$ 而定。
+
+\begin{theorem}\label{th:profile}
+对每个 $P\in\Res$，存在支撑在 $[0,1]$ 上的分段多项式 $f_P$。对该点的每个斜率，存在具有高斯尾的有界变差函数 $g_{P,\mu}$。它们满足
+\begin{align}
+ a_{n,k}={}&n^{h-1}\sum_{P\in\Res}\alpha^{-k}\delta^{k-n}
+ \left[f_P(k/n)+\sum_\mu
+   g_{P,\mu}\!\left(\frac{k-n\mu}{\sqrt n}\right)\right]+e_{n,k},
+ \label{eq:profile}\\
+ &\hspace{24mm}\sum_{k\in\ZZ}|e_{n,k}|=O(n^{h-1}).\notag
+\end{align}
+$f_P$ 几乎处处为零当且仅当 $\LL_P=0$。在此条件下，$g_{P,\mu}$ 几乎处处为零当且仅当 $\GG_{P,\mu}=0$。
+\end{theorem}
+
+\subsection{分离斜率不同的极点}
+傅里叶变换的逐点误差不足以控制全部系数误差的绝对值之和。记圆周上傅里叶系数绝对值之和为 $\norm{\cdot}_{\wk}$。该范数满足乘积不等式。设光滑函数支撑于宽度为 $O(b)$ 的区间，$0<b\le1$，其第 $j$ 阶导数在 $j=0,1,2$ 时均以 $Cb^{-j}$ 为界。则即使乘以任意实数频率的 $e^{\ii a u}$，范数仍为 $O(C)$。事实上，两次分部积分可得第 $k$ 个系数为 $O(Cb/(1+b^2(k-a)^2))$。以下用光滑截断函数把局部函数限制在角变量的一个坐标区间内。
+
+多项式 $\sum_k a_{n,k}e^{\ii k\theta}$ 是 $H(tp e^{\ii\theta}/\rho,tq/\rho)$ 的 $t^n$ 系数。固定角度后，由式~\eqref{eq:det} 和谱半径的控制，所有极点满足 $|t|\ge1$。用互不相交的小圆分别包围单位圆上的有限个极点，并将外积分圈取在半径 $1+\eta$ 处，$\eta>0$ 充分小。这些积分路径在该角度的一个邻域中仍可使用。对角变量求两次导数仍有指数小的界，所以外圈贡献的 $\wk$ 范数也指数小。
+
+在每个单位圆极点处旋转 $t$ 坐标，使极点移到一。引理~\ref{lem:poles} 的证明只用到坐标的模和分量特征值，因此适用于旋转后对应的相位。除非旋转后的点满足 $X+Y=1$，额外的分母因子在此非零，这类极点组仅贡献 $O_{\wk}(n^{h-1})$。例外角度至多有两个。选取有限的光滑单位分解，在各例外角附近让对应截断函数等于一。$\Res$ 中不同点的相对相位 $\alpha/\delta$ 不同，因为在给定模和相对相位后，和为一的条件唯一决定共同转角。
+
+在例外极点组处，一条路径所对应的项具有解析分子，分母为至多 $h$ 个分量因子和 $1-t\Lambda(u)$ 的乘积。反复使用
+\[
+ A(t,u)=A(1/\lambda(u),u)+(1-t\lambda(u))B(t,u)
+\]
+其中 $B$ 解析，可以将分子化为仅依赖 $u$ 的系数。小圆内关于 $t$ 全纯的项不贡献留数。对斜率不同的两个因子使用
+\[
+ \frac1{(1-ta)(1-tb)}
+   =\frac{a/(1-ta)-b/(1-tb)}{a-b}.
+\]
+此时 $a-b$ 在 $u=0$ 有简单零点。不断拆分，直到每个乘积中的因子具有相同斜率。唯一斜率为 $X$ 的因子是 $1-t\Lambda(u)$。由式~\eqref{eq:det}，当 $u\ne0$ 且充分小时，对应的独立极点消失，所以其系数作为局部亚纯函数恒为零。最终剩下的项具有形式
+\begin{equation}\label{eq:pieces}
+ u^{-d} A(u)\prod_{j=1}^{k}(1-t\lambda_j(u))^{-1},\quad
+ 1\le k\le h,\quad d\ge0,\quad k+d\le h+1 ,
+\end{equation}
+其中 $A$ 解析，所有 $\lambda_j$ 的斜率相同，记为 $\mu$。这里不需要除以同斜率的两个分支之差。每个关于 $t$ 的真分式都可将留数积分圈扩到无穷远，故该极点组的系数贡献正是这些分式的 $t^n$ 系数之和。虽然单项可能在 $u=0$ 有极点，原始围道积分保证总和在此解析。
+
+单独对乘积部分取系数，得到
+\begin{equation}\label{eq:simplex}
+ P_{k,n}(u)=\binom{n+k-1}{k-1}\E\,\lambda_W(u)^n,\qquad
+ \lambda_W=\sum_{j=1}^k W_j\lambda_j .
+\end{equation}
+这里 $W$ 在 $k-1$ 维概率单纯形上均匀分布，$k=1$ 时退化为一点。展开幂次后逐项积分即可验证此式，因为在 $\sum l_j=n$ 时有 $\E\prod W_j^{l_j}=(k-1)!\prod l_j!/(n+k-1)!$。固定光滑截断后，每个分支的任意非负整数次幂的 $\wk$ 范数一致有界。由式~\eqref{eq:lambda}，去掉线性相位后，正方差情形可在 $1/\sqrt{n+1}$ 尺度上使用前述导数估计。具体地，函数与二阶导数的绝对值积分分别为 $O((n+1)^{-1/2})$ 和 $O((n+1)^{1/2})$。精确线性相位只需固定截断。将乘积按 $n$ 的弱有序分拆展开，即使斜率不同，也有 $O_{\wk}(n^{k-1})$ 的界。这就证明了此前对非例外极点组的估计，因为它们无需拆分。
+
+\subsection{局部系数估计}
+固定一个例外极点组，暂时略去下标 $P$。下标 $\star$ 表示只对式~\eqref{eq:pieces} 中满足 $k+d=h+1$ 的项求和。每项记 $a=A(0)$、$V=\sum W_jv_j$。定义
+\begin{align}
+ L(w)&=\sum_\star\frac{a\,e^{\ii\mu w}}{(k-1)!\,w^d},
+ \label{eq:localL}\\
+ G_\mu(w)&=\sum_{\star:\, k=h,\ {\rm slope}\ \mu}
+       \frac{a}{(h-1)!}\,\frac{\E e^{-Vw^2/2}-1}{w}.
+ \label{eq:localG}
+\end{align}
+带自变量的 $L(w)$ 在本节表示傅里叶变换。令 $K_n$ 为旋转坐标下该组极点的系数贡献。取支撑充分靠近零点、且在零点附近等于一的固定光滑截断 $\chi$。我们要证明
+\begin{equation}\label{eq:W}
+ \chi K_n=\chi\left[n^h L(nu)+n^{h-1/2}\sum_\mu
+         e^{\ii n\mu u}G_\mu(\sqrt n u)\right]+O_{\wk}(n^{h-1}).
+\end{equation}
+
+先取 $u=w/n$。在复圆周 $|w|=4$ 上，由式~\eqref{eq:simplex} 一致地有
+\[
+ P_{k,n}(w/n)=n^{k-1}e^{\ii\mu w}/(k-1)!+O(n^{k-2}).
+\]
+因此在该圆周上有 $n^{-h}K_n(w/n)=L(w)+O(1/n)$。当 $n$ 充分大时，左侧在圆内解析，逐个用围道积分提取负次洛朗系数并取极限，知 $L$ 的所有负次系数均为零。由柯西估计，在 $|w|\le2$ 上，误差及前两阶导数均为 $O(1/n)$。每个 $G_\mu$ 在零点消失。取光滑函数 $\psi$，使之在 $[-1,1]$ 上为一，在 $[-2,2]$ 外为零。由前述导数估计，式~\eqref{eq:W} 两侧乘 $\psi(nu)$ 后成立。
+
+在剩余部分使用
+\begin{equation}\label{eq:cut}
+ \norm{\chi(u)(1-\psi(nu))u^{-j}}_{\wk}=O(n^j),\qquad j\ge0 .
+\end{equation}
+当 $j>0$ 时，从 $1/n$ 到固定宽度，按二倍尺度分段累加导数估计。$j=0$ 时直接用两个截断函数之差。这样 $k+d\le h$ 的项均可归入误差，其余项可将 $A(u)$ 替换成 $a$。同理可将式~\eqref{eq:simplex} 的二项式因子替换成 $n^{k-1}/(k-1)!$。
+
+若 $d\ge2$，可将式~\eqref{eq:simplex} 中的平均幂次替换成 $e^{\ii n\mu u}$。事实上 $(\lambda_W-e^{\ii\mu u})/u^2$ 一致光滑。由多项式展开及有限个分支各自的一致界，截断后的 $\lambda_W$ 的幂在 $\wk$ 范数下一致有界。对两个 $n$ 次幂的差作因式分解得
+\[
+ \left\|\chi\,\frac{\lambda_W^n-e^{\ii n\mu u}}{u^2}\right\|_{\wk}
+       =O(n).
+\]
+再取略大的辅助截断函数，使用式~\eqref{eq:cut} 中 $j=d-2$ 的估计，误差为 $O(n^{k-1}n\,n^{d-2})=O(n^{h-1})$。
+
+若 $d=1$，则 $k=h$，需要更强的估计
+\begin{equation}\label{eq:normal}
+ \left\|\chi\,\frac{\lambda_W(u)^n-
+             e^{\ii n\mu u-nVu^2/2}}{u}\right\|_{\wk}=O(1)
+\end{equation}
+即使 $V\downarrow0$，此界也必须一致。在固定的复圆盘内，
+\[
+ \log(e^{-\ii\mu u}\lambda_W(u))=-Vu^2/2+Vu^3 B_W(u),
+\]
+其中解析函数 $B_W$ 在稍小的圆盘内一致有界。零方差分支只有精确的线性相位。对剩下的有限个分支，去掉该相位后，二阶展开余项以常数乘 $v_j|u|^3$ 为界。取平均再取对数仍保持相应的界。若 $V=0$，误差恰为零。否则记 $b=nV$。去掉线性相位后，式~\eqref{eq:normal} 中的函数等于
+\[
+ \chi(u)b u^2 B_W(u)\int_0^1
+     \exp\{-bu^2/2+t b u^3 B_W(u)\}\,\dif t .
+\]
+当 $b\le1$，函数及其前两阶导数一致有界。当 $b>1$，缩小 $\chi$ 的支撑后，在坐标 $\sqrt b\,u$ 下，函数及其前两阶导数均可用固定多项式乘高斯函数控制。由式~\eqref{eq:simplex} 后所用的积分估计即得式~\eqref{eq:normal}。将高斯因子分成常数项一和余下的差值，恰好得到式~\eqref{eq:W}。
+
+\subsection{还原计数}
+规定 $x_+^0=\one_{\{x\ge0\}}$。记 $\Phi_v$ 为均值零、方差 $v$ 的正态分布函数，$\Phi_0(x)=\one_{\{x\ge0\}}$。对式~\eqref{eq:localL} 和~\eqref{eq:localG} 作逆变换得到
+\begin{align}
+ f(x)&=\sum_\star \frac{a(-\ii)^d}{(k-1)!(d-1)!}
+                         (x-\mu)_+^{d-1},\label{eq:f}\\
+ g_\mu(x)&=-\ii\sum_{\star:\,k=h,\ {\rm slope}\ \mu}
+       \frac{a}{(h-1)!}\big(\E\Phi_V(x)-\Phi_0(x)\big).
+       \label{eq:g}
+\end{align}
+当 $x>1$ 时，式~\eqref{eq:f} 中的多项式等于 $e^{-\ii wx}L(w)$ 在零点的留数乘 $-\ii$，故为零。先在 $\Im w>0$ 时对各个截断幂积分，再取边界值，得 $f$ 的傅里叶变换为 $L$。第二个变换由分部积分得到。两个函数均有界变差。由于 $V$ 有界，第二个函数还有高斯尾。
+
+对这样的可积函数 $f$，$\chi(u)e^{\ii a u}\widehat f(Mu)$ 的第 $j$ 个傅里叶系数与 $M^{-1}f((j-a)/M)$ 之差，对所有 $j$ 求绝对值之和为 $O(1/M)$。此界对实数 $a$ 和 $M\ge1$ 一致。事实上，记
+$\kappa(t)=(2\pi)^{-1}\int\chi(u)e^{-\ii tu}\dif u$，则该系数为
+$M^{-1}\int\kappa(t)f((j-a-t)/M)\dif t$。核函数积分为一并且快速衰减。按 $j$ 累加平移之差的绝对值时，每一点被相关区间覆盖至多 $2+|t|$ 次，因而总和至多为 $(2+|t|)$ 乘函数的总变差。对式~\eqref{eq:W} 分别取 $M=n$ 和 $M=\sqrt n$。还原旋转使第 $k$ 个系数乘上 $\alpha^{-k}\delta^{k-n}$。其余极点组已有所需的界，所以式~\eqref{eq:profile} 中的误差估计得证。
+
+最后，由式~\eqref{eq:pieces} 直接得到
+\begin{equation}\label{eq:symbols}
+ \LL_P(s)=\sum_\star\frac{a}{(s-\ii\mu)^k},\qquad
+ \GG_{P,\mu}(s)=\sum_{\star:\,k=h,\ {\rm slope}\ \mu}
+           \frac{a}{\prod_{j=1}^h(s+v_j/2)} .
+\end{equation}
+第二个极限中只有指定斜率且 $k=h,d=1$ 的项保留。对 $w>0$ 的函数 $w^hL(w)$ 作拉普拉斯变换，得到 $\LL_P(s)$，故可判定 $f$ 是否几乎处处为零。若 $\LL_P=0$，由部分分式的唯一性，每个固定 $(\mu,k)$ 下各项的 $a$ 之和为零。于是式~\eqref{eq:localG} 中减去的一相互抵消。此时 $t>0$ 上函数 $t^{h-1}\sqrt t\,G_\mu(\sqrt t)$ 的拉普拉斯变换正是 $\GG_{P,\mu}(s)$。这可通过在 $t_j\ge0$ 上积分 $e^{-\sum_j(s+v_j/2)t_j}$，再改用 $t=\sum t_j$ 与单纯形坐标看出。由拉普拉斯变换和傅里叶变换的唯一性，定理~\ref{th:profile} 的最后一个断言得证。
+
+\section{周期首项与有限状态的局限}\label{sec:consequences}
+
+除下一节的构造外，现在证明定理~\ref{th:main} 和~\ref{th:test}。若某点有非零的 $f$，它至少需要两种斜率。若只有一种，式~\eqref{eq:localL} 是一个指数函数乘一个关于 $1/w$ 的无常数项多项式，在零点解析迫使它恒为零。斜率不同，必有两个圈的正面比例不同。这是因为每个分量的平稳边流都可不断减去某个有向圈上的正流量，最终分解成圈流。非零的 $g$ 则至少需要一个正方差，由引理~\ref{lem:poles} 同样可得两个正面比例不同的圈。两个线性无关的整数相位方程说明 $\alpha$ 和 $\delta$ 都是单位根。取所有有贡献的相位的一个公共周期 $M$。
+
+先设存在非零 $f_P$。式~\eqref{eq:profile} 中 $g$ 项的总范数为 $O(n^{h-1/2})$。对第一项按 $k$ 的剩余类分别求绝对值之和，就得到 $\beta=1$ 时的式~\eqref{eq:lead}，且
+\begin{equation}\label{eq:c}
+ c_n=\frac1M\sum_{j=0}^{M-1}\int_{\RR}
+   \left|\sum_P\alpha^{-j}\delta^{j-n}f_P(x)\right|\,\dif x .
+\end{equation}
+黎曼和误差不超过网格宽度乘以总变差。对每个 $n$，关于 $j$ 的这些特征标两两不同。若积分之和为零，由正交性每个 $f_P$ 必几乎处处为零，矛盾。
+
+若所有 $f_P$ 消失而有某个 $g_{P,\mu}$ 保留，则在式~\eqref{eq:c} 中以 $g_{P,\mu}$ 代替 $f_P$，将所得常数对不同的 $\mu$ 相加。不存在的项按零处理。不同斜率的中心 $n\mu$ 相距为 $n$ 量级，高斯尾保证按中心分开取绝对值所产生的误差指数小。这时网格宽度为 $M/\sqrt n$，同样的正交性保证首项系数严格为正。因此得到 $\beta=1/2$ 时的式~\eqref{eq:lead}。若两种函数均消失，由式~\eqref{eq:greedy} 和 $T_n$ 的估计得到 $\beta=0$。所有情形都有 $D_n\to0$，所以贪心耦合完备。
+
+\subsection{偏置的局部扰动}
+同一证明还给出式~\eqref{eq:lead} 的局部形式。固定例外偏置 $p$，令 $p_n=p+a/n$，其中 $a$ 属于固定紧集。保持 $\rho,h,\beta$ 在 $p$ 处的取值，则
+\[
+ D_n(p_n)=\rho^n n^{h-1+\beta}\big(c_n(a)+O(n^{-1/2})\big).
+\]
+当 $\beta=1$ 时，将式~\eqref{eq:c} 的被积函数乘以 $w_a(x)=\exp(a(x-p)/(pq))$。当 $\beta=1/2$ 时，将各个中心的贡献分别乘以 $w_a(\mu)$。事实上，在 $0\le k\le n$ 上，两种偏置给出的类型权重之比一致等于 $w_a(k/n)(1+O(1/n))$。这一有界变化也控制了 $T_n$ 和总误差。在第二种尺度下，由高斯尾估计，将 $k/n$ 替换为 $\mu$ 的相对误差为 $O(n^{-1/2})$。有贡献的中心都在 $(0,1)$ 内，因为均值为零或一的比特不可能有正方差。有界变差估计对 $a$ 一致成立。
+
+\subsection{停止串的语言}
+\begin{cor}\label{cor:memory}
+当 $\beta=1/2$ 时，若完备前缀耦合在任意一侧的停止串构成正则语言，其尾概率不可能为 $O(D_n)$。若该耦合达到最优指数底数 $\rho$，则其尾概率除以 $D_n$ 至少为 $\Omega(\sqrt n)$。
+\end{cor}
+\begin{proof}
+停止串集中没有一个串是另一个串的前缀，所以识别它的自动机可以在首次接受时停机。完备性排除了可达且永不停机的闭类。由第~\ref{sec:count} 节的分量论证，其尾概率要么最终为零，要么具有量级 $n^j r^n$，其中 $j\ge0$ 是整数。该尾概率必须不小于 $D_n\asymp n^{h-1/2}\rho^n$，只能有 $r>\rho$，或 $r=\rho$ 且 $j\ge h$。
+\end{proof}
+
+\section{达到各量级的构造与独立计算}\label{sec:examples}
+
+\subsection{有界的比值}
+令 $A$ 直接输出第一位，$B$ 记住第一位，等到此后首次出现 $0$ 再输出所记的值。照抄输入，在 $B$ 停机时完成配对即为最优。对 $n\ge1$，有 $D_n=p^{n-1}=2T_n$。
+
+\subsection{线性增长和偏置变化的尺度}
+对引言中等待第一次翻面的两个程序，记 $d(z)=1-z+z^2$。循环表的生成函数为 $1/d(z)$。输出 $1$ 的生成函数之差及其相应的商为
+\[
+ F_{A1}-F_{B1}=xy\left(\frac1{d(x)}-\frac1{d(y)}\right),\qquad
+ H=\frac{xy(x-y)}{d(x)d(y)} .
+\]
+由于 $d(1-x)=d(x)$，两程序等价。比较 $1/d(z)$ 的系数在模六的六个剩余类上的值，对 $n\ge1$ 有
+\begin{equation}\label{eq:linear}
+ D_n=T_n+\sum_{\substack{1\le k<n\\3\nmid(2k-n)}}p^k q^{n-k},
+ \qquad T_n=p^n+q^n .
+\end{equation}
+事实上，当 $1\le k<n$ 时，$H$ 相应的带符号系数为 $\sin((2k-n)\pi/3)/\sin(\pi/3)$。公平硬币下，$D_n/T_n=n/3+O(1)$。固定任意其他偏置时，和式可由 $T_n$ 乘一个收敛的几何级数控制。更精确地，令 $p=1/2+a/n$，对有界实数 $a$ 有
+\begin{equation}\label{eq:window}
+ \frac{D_n}{nT_n}\ \longrightarrow\
+ \frac{\tanh(2a)}{6a},\qquad\text{当 }a=0\text{ 时按连续性取 }1/3 .
+\end{equation}
+因为 $2^np^kq^{n-k}=e^{2a(2k/n-1)}(1+O(1/n))$ 一致成立，且每三个剩余类中有两个进入黎曼和。
+
+尾概率的比值很大，平均等候时间却可以相差很少。记 $z=pq$。对最优规则，将式~\eqref{eq:linear} 按深度求和。二重几何级数的总和为一，扣除两下标模三同余的三组项，得到
+\[
+ \E_p L-\E_p\tau_A
+ =\sum_{\substack{k,l\ge1\\3\nmid(k-l)}} p^kq^l
+ =1-\frac{z+z^2+z^3}{(1-p^3)(1-q^3)}
+ =\frac{2-z}{3+z^2}.
+\]
+公平硬币下，$\E\tau_A=3$，$\E L=25/7$。相比之下，第 $256$ 步的两个尾概率分别为 $2/2^{256}$ 和 $172/2^{256}$。
+
+\subsection{平方根增长}
+记 $Z=xy$、$E=x^2+y^2$，定义
+\begin{equation}\label{eq:select}
+ B_1=16Z^4,\qquad B_2=14Z^4+x^8+y^8,\qquad
+ U_i=(S^8-B_i)/E.
+\end{equation}
+两个商都是非负整系数齐次多项式。按 $x$ 的次数从小到大排列，其系数为
+\[
+ \begin{array}{c|rrrrrrr}
+ j &0&1&2&3&4&5&6\\ \hline
+ [x^jy^{6-j}]U_1 &1&8&27&48&27&8&1\\
+ {[x^jy^{6-j}]U_2} &0&8&28&48&28&8&0
+ \end{array}
+\]
+给第一、第二分支分别分配互不重叠的十位选择码，计数多项式为 $Z^2 U_i$。这意味着在含 $j+2$ 个 $1$ 的十位串中，给第 $i$ 个分支分配表中第 $i$ 行、第 $j$ 列所示数目的串。每列之和不超过 $\binom{10}{j+2}$，因此可以实现。每个分支得到 $120$ 个选择码。读到未分配的选择码时两侧均输出零。
+
+选中分支后，每次读取八位。八位串中恰有四个 $1$ 的称为平衡块，共有 $70$ 个。第一分支遇到按字典序排列的前 $16$ 个平衡块之一就重复读取。第二分支遇到前 $14$ 个平衡块之一或任一常值块便重复读取。于是 $B_i$ 正是重复块的计数多项式。当首次读到无需重复的块时，若它属于最后 $54$ 个平衡块则视为成功。第一分支成功时仅 $A$ 输出一，第二分支成功时仅 $B$ 输出一。失败时均输出零。两侧停机时间逐条相同，并且
+\begin{equation}\label{eq:block}
+ F_{A1}-F_{B1}=54Z^6\left(\frac{U_1}{1-B_1}
+                       -\frac{U_2}{1-B_2}\right).
+\end{equation}
+在 $S=1$ 上，两个分式都等于 $1/E$，所以两程序等价。两个重复块集合的大小相同，平均正面数相同，正面数的方差却不同。这个差异在前缀配对后仍能观察到。
+
+在公平硬币下，每块重复的概率为 $1/16$，故 $h=1$，$\rho=2^{-1/2}$。取 $X=(1+\ii)/2$、$Y=\overline X$ 时，两个 $B_i$ 均等于一，两个 $U_i$ 均等于四。两个局部分支的斜率都是 $1/2$，方差分别为 $0,1/4$。第二个分支的八次幂为 $e^{4\ii u}(14+2\cos(4u))/16$。两者的一阶主项相消。记 $\cst=54/64=27/32$，得到
+\[
+ \LL_P=0,\qquad
+ \GG_{P,1/2}(s)=\cst\left(\frac1s-\frac1{s+1/8}\right).
+\]
+这里式~\eqref{eq:G} 中 $1-t\Lambda(u)\sim u/2$，每个 $1-B_i$ 在缩放后的分母中给出因子八。由式~\eqref{eq:g} 有 $g_{P,1/2}(z)=\ii\cst(\Phi_{1/4}(z)-\Phi_0(z))$。共轭点给出共轭的空间函数。将 $2|\sin((2k-n)\pi/4)|$ 对 $k$ 模四的剩余类取平均，偶数 $n$ 时为一，奇数 $n$ 时为 $\sqrt2$。又 $\int|\Phi_{1/4}-\Phi_0|=1/\sqrt{2\pi}$，故
+\begin{equation}\label{eq:sqrt}
+ 2^{n/2}D_n=\frac{\cst\sqrt n}{\sqrt{2\pi}}
+      \begin{cases}1 & n\text{ 为偶数},\\ \sqrt{2} & n\text{ 为奇数}\end{cases}
+      +O(1).
+\end{equation}
+
+\begin{figure}[tb]
+ \centering
+ \includegraphics[width=.98\linewidth]{profiles.pdf}
+ \caption{公平硬币附近的两种现象。（a）在 $p=1/2+a/n$ 处，由式~\eqref{eq:linear} 计算 $D_n/(nT_n)$。黑线为式~\eqref{eq:window} 的极限。（b）八位分块例子中，偶数 $k$ 对应的 $|a_{n,k}|/\cst$，横坐标为 $z=(k-n/2)/\sqrt n$。黑线为 $2(1-\Phi_{1/4}(|z|))$。图示两个深度在奇数 $k$ 处的计数差均为零。}
+ \label{fig:profiles}
+\end{figure}
+
+\subsection{用随机游走独立核对}
+令 $S_j'$ 是从零出发的随机游走，每步独立地以 $1/16,14/16,1/16$ 的概率走 $-1,0,1$。记 $G_J=\sum_{j=0}^J\PP(S_j'=0)$。当 $n=18+8J$ 或 $19+8J$ 时，我们证明
+\begin{equation}\label{eq:walk}
+             D_n/T_n=1+\frac{9}{160}G_J.
+\end{equation}
+此时任一仍在运行的分支都恰好读完了 $J+1$ 个完整的循环块，故 $T_n=(240/1024)16^{-J-1}$。由式~\eqref{eq:select} 和 $B_2-B_1=(x^4-y^4)^2$ 得
+\[
+ H=\frac{54Z^6(x^2-y^2)(x^4-y^4)(1+S+\cdots+S^7)}
+              {(1-B_1)(1-B_2)} .
+\]
+设 $n=18+8J+r$，$0\le r<8$，$U(z)=(z+14+z^{-1})/16$。按总次数收集项得
+\[
+ [t^n]H(tz,t)=54\cdot16^J z^{6+4J}(1-z^2)(1-z^4)(1+z)^r
+              \sum_{j=0}^J U(z^4)^j .
+\]
+$\sum_{j=0}^J U(z)^j$ 的系数关于零对称且单峰。将对称单峰序列写成以零为中心的整数区间指示函数的非负线性组合，就可看出与上述单步分布卷积保持这种性质。乘以 $1-z$ 相当于取一阶差分，所得系数的绝对值之和为 $2G_J$。当 $r=0,1$ 时，$(1-z^2)(1+z)^r$ 产生的平移落在模四的不同剩余类中。因此，在计入公共因子 $54\cdot16^J$ 之前，系数绝对值之和分别为 $4G_J$ 和 $8G_J$。将完整的和除以 $2^nT_n$ 即得式~\eqref{eq:walk}。对 $1/(1-tU(z))$ 取关于 $z$ 的常数项得到返回概率的生成函数 $((1-t)(1-3t/4))^{-1/2}$。由二项式展开得 $G_J\sim4\sqrt{J/\pi}$，与式~\eqref{eq:sqrt} 一致。
+
+\subsection{有限状态停止规则的最优量级}
+同一个例子还允许构造正则停止规则。这里仅要求有限自动机能判断何时停止。实际变换前缀时允许存储和重读已经观察到的串。
+
+\begin{theorem}\label{th:regular}
+对公平硬币下的八位分块例子，任何一侧的停止串构成正则语言的完备耦合，其尾概率均为 $\Omega(nT_n)$。存在一个在所有偏置下均完备的对合映射，它具有正则停止规则，且公平硬币下的尾概率 $D_n^{\rm reg}$ 满足下式，其中 $n=18+8J+r$、$0\le r<8$。
+\begin{equation}\label{eq:reg}
+              D_n^{\rm reg}/T_n=1+\tfrac{27}{8}(J+1).
+\end{equation}
+因此，要求用有限自动机判断停止时刻，会使尾概率相对于不加此限制的最优值多出 $\sqrt n$ 量级的因子。
+\end{theorem}
+\begin{proof}
+下界由推论~\ref{cor:memory} 和式~\eqref{eq:sqrt} 得到。失败时立即将输入与其自身配对。若分支 $i$ 成功，则用另一分支 $j$ 的重复集合继续读入，直到首次出现不属于该集合的块。有限自动机能够识别这一停止条件。
+
+延长后的成功前缀可以唯一解析为 $a\,u\,c\,v\,d$。其中 $a$ 选中分支 $i$，$u,v$ 分别是分支 $i,j$ 的重复块序列，$c$ 是成功退出块，$d$ 使分支 $j$ 退出。把选择码和最后的退出块 $(a,d)$ 与交换分支后的 $(a',d')$ 按类型建立固定双射。这种双射存在，因为
+\[
+       Z^2 U_1(S^8-B_2)= Z^2 U_2(S^8-B_1).
+\]
+每个类型内直接按相同排名配对即可。把整个前缀换成 $a'\,v\,c\,u\,d'$。公共成功块 $c$ 在两分支中都能成功。这个变换做两次即还原，保留类型且配对的输出相同。对任何区间内部的偏置，每个重复集合的概率都严格小于一，故耦合完备。
+
+在公平硬币下，给定已分配的选择码，经历 $J+1$ 个块仍在第一段循环的概率为 $b^{J+1}$，其中 $b=1/16$。第一段成功而第二段尚未结束的额外概率为
+$\sum_{l=0}^J b^l(54/256)b^{J-l}$。选择码概率在比值中约去，得到式~\eqref{eq:reg}。
+\end{proof}
+
+\subsection{两圆相切和更高的分量路径}
+式~\eqref{eq:circle} 的实解也会触发例外。取两组重复串
+$\{\word{00},\word{010},\word{100}\}$ 和
+$\{\word{1100},\word{010},\word{0000}\}$，对应的多项式为
+$B_1=y^2+2xy^2$ 和 $B_2=x^2y^2+xy^2+y^4$。
+用四个各含两个 $1$ 的四位选择码分配给 $x^2$ 和 $-(x^3-x^2+x)$ 的各项，按幂次要求后续相应多个 $1$。读到重复串就立即重新开始本轮。否则读满四位，以 $\word{1111}$ 作为唯一成功退出的串，沿用前面的符号规则。两个分支有公共因子 $x^6y^2$。当 $S=1$ 时，$1-B_i$ 分别为 $3-2x$ 乘 $x^2$ 和 $x^3-x^2+x$。在 $p=3/4$ 时，$\rho=1/2$，$(X,Y)=(3/2,-1/2)$。两个重复多项式在 $(3/2,1/2)$ 和 $(3/2,-1/2)$ 均等于一。斜率分别为 $3/11$、$12/29$。第一次缩放中的简单极点斜率不同，系数非零，故 $\LL_P\ne0$，$\beta=1$。
+
+为增加公平硬币下线性例子的高度，在开头增加一段循环。读到 $\word{111111}$ 就重复，读到 $\word{000000}$ 则进入原程序，其他情况两边都输出零。平方根例子则用第一分支的 $16$ 个重复块和 $54$ 个成功块作为重复及进入原程序的条件。每增加一段，带符号生成函数就分别乘上 $y^6/(1-x^6)$ 或 $54Z^4/(1-16Z^4)$，同时多出一个临界分量。线性例子在第一次缩放下多出非零首项因子，平方根例子在斜率 $1/2$ 的第二次缩放下多出非零首项因子，且第一次极限仍为零。重复构造即证定理~\ref{th:main} 的其余断言。
+
+\section{公平硬币下的衰减谱与最小状态数}\label{sec:spectrum}
+
+固定公平硬币后，出现额外增长的指数底数本身也有离散的分类。仍以 $m$ 表示两台机器的暂态总数，分别计入两个实现。
+
+\begin{theorem}\label{th:spectrum}
+当 $p=1/2$ 时，满足 $\beta=1$ 的所有可能的 $\rho$ 恰为
+\[
+             \cos(2\pi/d),\qquad d\ge6\text{ 且 }d\text{ 为偶数}.
+\]
+当 $\beta=1/2$ 时，所有可能值由同一公式给出，但要求偶数 $d\ge8$。上述每个值都能在高度一实现。在全部满足 $\beta>0$ 的工厂对中，暂态总数 $m$ 的最小值为十。
+\end{theorem}
+
+\subsection{必要性}
+取上半平面内有贡献的点，写成 $\alpha=e^{\ii\theta}$、$\delta=\overline\alpha$，其中 $0<\theta<\pi/2$。式~\eqref{eq:circle} 给出 $\rho=\cos\theta$。由第~\ref{sec:consequences} 节，$\alpha$ 是单位根，记其阶为 $d$。数 $2\rho=\alpha+\alpha^{-1}$ 是某个整系数邻接矩阵的谱半径。它的所有代数共轭都是同一特征多项式的根，故模均不超过 $2\rho$。由分圆域的共轭关系，这些数包括 $2\cos(2\pi/d)$，因此只能有 $\theta=2\pi/d$。若 $d$ 为奇数，与 $d$ 互素的指数 $(d-1)/2$ 给出模更大的共轭 $-2\cos(\pi/d)$，矛盾。故 $d$ 是不小于六的偶数。
+
+此时圈的相位恒等式即 $d\mid(2k-l)$。所以所有相关分量中的圈长均为偶数，正反面次数不等的简单圈至少长 $d$。由于存在正面比例不同的圈，将它们分解成简单圈就知必有这样的不平衡简单圈。
+
+若 $d=6$，邻接矩阵的谱半径为一。谱半径为一的不可约非负整数邻接矩阵只能对应单个有向圈。否则，从分岔顶点可选出首条边不同的两条闭游走，将各自重复到相同长度，再任意拼接就会得到指数增长的路径数。因此这个指数底数下所有临界方差都为零，排除了 $\beta=1/2$。
+
+\subsection{实现全部可能值}
+令 $b=d/2$。取顶点为 $1,\ldots,b-1$ 的双向路径，向右的边标一，向左的边标零。无权邻接矩阵的 Perron 向量各分量为 $\sin(\pi j/b)$，特征值为 $2\cos(\pi/b)$。在只有一条出边的顶点，读到缺少的比特就退出。保留路径内部的所有边，考虑下列三种标法。
+\begin{enumerate}
+\item 保持原标法。任一内部路径上的正面数与长度一半之差仅由起点和终点决定，因而有界。
+\item 将右端点唯一的出边由零改成一。由于邻接矩阵对称，平稳权重正比于 Perron 向量各分量的平方。均值增加了右端点的平稳概率 $(2/b)\sin^2(\pi/b)$。
+\item 当 $b\ge4$ 时，交换每个内部顶点两条出边的标号，两个端点保持不变。反射对称交换零与一，因而均值仍为 $1/2$。在最左侧的边上往返一次读到两个一，所以方差为正。
+\end{enumerate}
+
+对每种标法，从顶点一、余数零出发，额外记录正面数减反面数模 $d$ 的余数。只保留扩大后的图中可达的状态 $(j,r)$。它们构成一个强连通分量。事实上，走到任意状态后，在原图上可沿某条路径回到起点。重复这样形成的整段闭游走，总能使余数也回到零。原图的正特征向量直接提升到新图上，各顶点的转移概率投影回原图后仍然是原来的 Perron 转移概率，所以均值不变。第三种标法中，最左侧的往返重复 $d/2$ 次就在新图中闭合，由引理~\ref{lem:poles} 知方差为正。记 $\zeta=e^{2\pi\ii/d}$，取
+\[
+ X=\zeta/(2\rho),\qquad Y=\overline\zeta/(2\rho).
+\]
+以余数的特征标作对角相似变换可以消去相位，故三种构造在此都有简单特征值一。
+
+接下来使两个程序等价，同时保留所需的极点。取第一张图和另外两张图中的一张，记为图 $0,1$。只在读到初始扩展状态所缺少的零而退出时判为成功，其他退出均失败。令 $D_i=\det(I-Q_i)$，$V_i$ 为初态所对应的主余子式，则成功生成函数为 $yV_i/D_i$。由正 Perron 投影和对角相似性，余子式在 $(X,Y)$ 处非零。记 $d_i(x)=D_i(x,1-x)$ 和 $v_i(x)=V_i(x,1-x)$。由于斜率 $\mu_i$ 与 $X$ 不同，零点横截直线 $x+y=1$，故每个 $d_i$ 在 $X$ 处只有简单零点。取有理数域上的 $g=\gcd(d_0,d_1)$，定义
+\[
+ C_0=(d_0/g)v_1,\qquad C_1=(d_1/g)v_0 .
+\]
+将二者乘上同一个正整数以清除分母。两个 $C_i$ 在 $X$ 处均不为零。用共同长度为 $2K$ 的平衡选择码，我们可以实现差值
+\[
+ (xy)^K y\left(C_0(x)\frac{V_0}{D_0}-C_1(x)\frac{V_1}{D_1}\right).
+\]
+对每个带符号的 $x^j$ 系数，按其绝对值分配互不相同的平衡选择码。接着要求读到连续 $j$ 个一，再进入相应的图。成功时只有系数符号指定的一侧输出一。未分配的选择码、未满足连续条件或图内失败均使两侧返回零。$K$ 足够大时选择码总是够用。所构造的差值在 $S=1$ 上恒为零。
+
+在第一次缩放中，除以 $1-S$ 之前，两个被相减项的主部为 $a_i/(s-\ii\mu_i)$，其中 $a_i\ne0$。均值不同时 $\LL_P\ne0$。若以第三种标法与第一种配对，两者均值同为 $1/2$。将 $t=1/\Lambda(u)$ 代入恒为零的差值，由 $\ii X\ne\ii\mu_i$ 可得
+$a_0/(\ii X-\ii\mu_0)=a_1/(\ii X-\ii\mu_1)$，
+因此一阶留数相消。第二次缩放中，两个相同的非零分子分别除以 $s$ 和 $s+v/2$，其中 $v>0$。所以 $\GG_{P,1/2}$ 非零。共轭点给出相同分类。选择码阶段无圈，每次执行至多访问一个含圈分量，故高度为一。
+
+\subsection{为什么至少需要十个暂态}
+反设 $m\le9$ 且 $\beta>0$。在某个点有至少 $h+1$ 个分量使行列式为零，其中一个包含长度至少为 $d$ 的简单圈，其他每个这样的分量至少需要两个状态。于是只能有 $d=6$，这样的分量恰有两个，且 $h=1$。它们分别是同一比特组成的六圈和零一各一次的二圈。此时所有含圈的分量都是临界分量。
+
+两圈不能在同一台机器内。若要使两个圈都可达而又没有一条路径会先后访问它们，则需要另一个初始分岔状态，另一台机器也至少需要一个暂态。输出恒为零或恒为一的情况不可能产生正指数，因为可以在两边都停机后立即按原输入配对。
+
+必要时交换比特名称，令六圈在读到一时继续。写 $x=p$、$y=1-x$。六圈所在机器的成功概率为 $P(x)/S_6(x)$，其中 $S_6=1+x+\cdots+x^5$。若它只有六个暂态，则 $P$ 次数至多为五，每个系数为零或一。另一台机器即使多一个无圈状态，其分母仍整除 $1-xy$。因此
+\[
+              L_6=S_6/(1-xy)=(1+x)(1+x+x^2)
+\]
+整除 $P$。代入 $-1$ 可知 $P(1)$ 为偶数。代入本原三次单位根，可知三个剩余类的系数和相等，故 $P(1)$ 又被三整除。这迫使六个系数全零或全一，只能得到常值决定。
+
+若六圈所在机器有七个暂态，另一台就只有二圈。必要时将两边输出同时取反，可让二圈以立即退出为成功条件，此时其分母 $1-xy$ 上的分子为 $x$ 或 $y$。由 $h=1$，六圈机器中多出的状态不能成圈。无论这个状态在进入六圈之前还是在离开之后，都有
+\[
+             P(x)=\sum_{j=0}^5 x^j f_j(x),\qquad
+             f_j\in\{0,1,x,1-x\}.
+\]
+若在圈后，按初始连续正面的长度模六分类即可。若在圈前，首位在两个循环平移后的零一系数行之间作选择，立即输出的情形对应常数行。这种 $P$ 不能有相邻两项系数同时为 $-1$ 或同时为 $2$。次数 $j$ 的系数为 $-1$ 要求 $f_{j-1}=1-x$ 且 $f_j(0)=0$。该系数为 $2$ 则要求 $f_{j-1}=x$ 且 $f_j(0)=1$。但 $yL_6=1+x-x^3-x^4$ 和 $xL_6=x+2x^2+2x^3+x^4$ 分别违反这两条限制。下界得证。
+
+\subsection{八个暂态和两个暂态的实现}
+第一台机器在首次读到零之前，记录连续一的个数模六。余数为 $0,1,2$ 时，仅当接下来两位全为一才拒绝，检查时若读到零就立即接受。其余三个余数立即拒绝。它用六个循环状态和两个检查状态。第二台机器读到首位为零即接受，读到 $\word{10}$ 就重来，读到 $\word{11}$ 则拒绝。两台机器的成功生成函数分别为
+\[
+     \frac{y^2(1+x)(1+x+x^2)}{1-x^6},\qquad \frac{y}{1-xy}.
+\]
+它们在 $S=1$ 上相等。对 $d=6$ 所对应的上半平面内的点，两个分子均非零，斜率分别为一和 $1/2$，故 $\beta=1$。定理~\ref{th:spectrum} 得证。
+
+
+\section{哪些有理偏置可能出现例外}\label{sec:odds}
+
+定理~\ref{th:main} 固定机器，让硬币偏置变化。反过来，固定硬币，允许改变两台机器，结论也有很强的限制。例如 $p=3/5$ 时所有等价对均满足 $D_n=O(T_n)$，而 $p=2/3$ 时两种增长都可以出现。
+
+\begin{theorem}\label{th:odds}
+将 $p$ 写成 $l/(l+r)$，其中 $l,r$ 是互素正整数。必要时交换两个比特的名称，使 $l\ge r$。存在等价对在此偏置处满足 $\beta>0$ 的充要条件是 $r=1$。$l=r=1$ 的情形见定理~\ref{th:spectrum}。当 $l=a>1$、$r=1$ 时，正指数对应的唯一可能底数为
+\begin{equation}\label{eq:odds}
+ \rho=\begin{cases}
+   1/\sqrt3 & a=2,\\
+   (a-1)/(a+1)& a\ge3 .
+ \end{cases}
+\end{equation}
+在这个底数上，$\beta=1$ 和 $\beta=1/2$ 都可以在高度一实现。
+\end{theorem}
+
+\subsection{算术限制}
+设 $l>r$，取有贡献的点。由第~\ref{sec:consequences} 节，它的两个相位都是单位根。故
+\[
+ \lambda=(l+r)\rho=l\alpha+r\delta>0,\qquad
+ \eta=\frac{\delta-\delta^{-1}}{l}
+      =-\frac{\alpha-\alpha^{-1}}r .
+\]
+由于 $l\eta$ 和 $r\eta$ 都是代数整数，由裴蜀等式知 $\eta$ 也是代数整数。它的每个共轭的模至多为 $2/l$。当 $\eta\ne0$ 时，所有共轭的乘积按符号等于首一最小多项式的常数项，是非零整数。因此只能有 $l=2$、$r=1$ 且 $|\eta|=1$。取上半平面内的点，虚部相消且 $\lambda>0$ 给出 $\delta=-\ii$、$\alpha=e^{\ii\pi/6}$，故 $\lambda=\sqrt3$。
+
+若 $\eta=0$，两个相位均为实数。因 $0<\lambda<l+r$，只能依次为 $1,-1$，即 $\lambda=l-r$。取一个有 $s$ 个状态的临界分量，该值是 $lM_1+rM_0$ 的 Perron 根。标一的边不能形成圈，否则谱半径至少为 $l$。故 $M_1$ 幂零，特征方程对 $r$ 取模得到 $0\equiv(l-r)^s\pmod r$，由此 $r=1$。若 $l=2$，则这里的谱半径为一。由上节对 $d=6$ 的论证，每个临界分量只能是全由零构成的单圈。斜率单一且方差全为零，不能产生贡献。必要性得证。
+
+\subsection{用三行整数构造重复块}
+令 $a=l>1$、$r=1$，取式~\eqref{eq:odds} 中的 $\rho$，置 $\lambda=(a+1)\rho$。固定块长 $N$ 和步长 $e$。用一行整数 $c_i$ 表示从恰含 $ei$ 个一的块中选出 $c_i$ 个作为重复块。它们的计数多项式为 $B(x,y)=\sum_i c_i x^{ei}y^{N-ei}$。记 $b=a^e$，先构造满足下式的一行。
+\begin{equation}\label{eq:digits}
+ 0\le c_i\le\binom N{ei},\qquad
+ \sum_i c_i b^i=\lambda^N .
+\end{equation}
+对这一行做两次彼此独立的修改。在位置 $s,s+1,s+2$ 分别加上
+\[
+                  (b,-1,0),\qquad (b^2,-2b,1).
+\]
+两种修改都保持加权和不变。以 $c_i b^i/\lambda^N$ 为概率，第一种修改会改变 $ei$ 的均值。第二种修改后的权重增量正比于 $(1,-2,1)$，故保持均值而改变方差。
+
+当 $a=2$ 时，取 $N=32$、$e=3$、$b=8$、$s=1$，令 $c_i=\binom8i$，$0\le i\le8$。此时加权和为 $9^8=3^{16}$，且 $c_2=28$ 足够供两次独立的修改使用。在八个互不相交的三元组中选 $i$ 组可知原来的数不超过容量，修改过的三项直接检验即可。每个重复块的相位都是一，因为 $3i-3(32-3i)$ 是十二的倍数。
+
+当 $a\ge3$ 时，取 $N=2a^2$、$e=2$、$b=a^2$。将 $(a-1)^N$ 写成 $b$ 进制，最高非零位记为 $j$。由 $(a-1)^2\ge a$ 和 $(a-1)^N<a^N$ 知 $4\le j\le N/2-1$。对 $a^2$ 取模作二项展开可知个位数字为一。将第 $j$ 位减一、第 $j-1$ 位加 $b-2$、第 $j-2$ 位加 $2b$，保持数值不变。以此作为第一行，取 $s=j-3$。三行元素均非负。当 $1\le i\le N/2-1$ 时，每项至多为 $b^2+3b\le\binom N2\le\binom N{2i}$。个位未动。每个重复块都含偶数个零，相位仍为一。
+
+\subsection{将三行整数变成等价程序}
+对任意一行，逐块读取，直到首个非重复块。重复概率是 $\rho^N$，且 $B(X,Y)=B(|X|,|Y|)=1$。读到重复块就返回根的前缀树只有一个含圈分量。该点的极点分支为 $\lambda_B(u)=B(Xe^{\ii u},Y)^{1/N}$，取在零处等于一的分支。对其对数求导可知，斜率和方差分别为上述 $ei$ 的均值和方差除以 $N$。由以块为单位的几何尾概率也可直接读出指数底数 $\rho$。
+
+取第一行和任一修改行，记它们的多项式为 $B_0,B_1$。令
+\[
+ W(x)=\begin{cases}1+3(x-1)^2 & a=2,\\
+                    a-(a-1)x & a\ge3,\end{cases}
+ \qquad C_i(x)=\frac{1-B_i(x,1-x)}{W(x)} .
+\]
+此时 $X$ 分别为 $1+\ii/\sqrt3$ 或 $a/(a-1)$，故 $W$ 是 $X$ 的本原整系数最小多项式，差一个符号无关紧要。由高斯引理，$C_i$ 为整系数多项式。分子在 $X$ 处的导数为 $-N(\mu_i-X)/(XY)$，故 $C_i(X)$ 非零，且两个均值相等时这两个值相同。
+
+取一个只有一位为 $1$ 的块作为公共成功出口，它不属于任何重复集。按第~\ref{sec:spectrum} 节的方法，以平衡选择码实现带符号系数，所得差为
+\[
+ (xy)^K x y^{N-1}\left(
+       \frac{C_0(x)}{1-B_0}-\frac{C_1(x)}{1-B_1}\right).
+\]
+此式在 $S=1$ 上恒为零。在式~\eqref{eq:L} 中两个块分母的首项因子为 $N(s-\ii\mu_i)$。均值不同时极限非零，均值相同时首项相消。在后一情形，式~\eqref{eq:G} 中的首项因子变为 $N(s+v_i/2)$，方差不同且分子相等非零，给出平方根量级。其余候选点至多是共轭点，结论相同。定理~\ref{th:odds} 得证。
+
+\subsection{非公平有理输入的简化判定}
+若只关心指数是否为正，可以先排除 $r>1$。其余情形唯一候选值 $\lambda$ 已知。对每个对角块 $A=lM_1+rM_0$，谱半径不超过 $\lambda$ 当且仅当 $\det((z+\lambda)I-A)$ 的所有系数非负。必要性可按实根和共轭根对分解，每个根的实部至多为 $\lambda$。充分性来自更大的 Perron 根将给出正零点。取等还要求常数项为零。若最大谱半径等于 $\lambda$，定理~\ref{th:test} 余下的检验在 $a\ge3$ 时仅需有理数，在 $a=2$ 时至多用到 $\mathbb Q(\sqrt3,\ii)$，均无需一般的实根隔离。
+
+
+\section{复现方法与结论边界}\label{sec:verify}
+\subsection{精确计算与复核范围}
+参考程序采用整数计数。\texttt{matcher.py} 实现排名和逆向还原。\texttt{classify.py} 接收有理偏置，判定过程不使用浮点特征值容差。对 $p=l/(l+r)$，用 Sturm 序列隔离 $\Delta(lz,rz)$ 最小的正零点 $z$。若得到 $z^{dk}=c^k$ 且 $c$ 是正有理数，可先将求正根的问题化简为 $z^d=c$。于是 $(|X|,|Y|)=(lz,rz)$，且 $2\Re X=1+(l^2-r^2)z^2$。用多项式最大公因式和隔离区间判断各式在 $z$ 处是否为零，用二次扩张处理虚部，另行判断相切。用闭游走计数的迹和牛顿恒等式计算分量行列式。程序将直到 $m$ 次的停止串计数乘以 $\Delta$，截去更高次项，得到 $N$，再精确检验 $1-S$ 的整除性。这里没有主张代数运算的位复杂度最优。
+
+\begin{table}[htbp]
+\centering
+\caption{八位分块例子在 $n=18+8J$ 时的结果。第三列为 $2^{n/2}D_n/\sqrt n$，第四列将其中的 $n$ 换为 $n+1$。两种深度的尾概率比相同。}
+\label{tab:check}
+\begin{tabular}{rrrr}
+\toprule
+$J$ & $D_n/T_n$ & 偶数深度 & 奇数深度\\
+\midrule
+16 &1.493473&0.92700527&1.30651669\\
+256 &3.028082&0.49964751&0.70643733\\
+4096 &9.123586&0.37790497&0.53443019\\
+65536 &33.497134&0.34695768&0.49067178\\
+\midrule
+$\infty$&$\infty$&0.33660755&0.47603496\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\texttt{verify.py} 对四个指定深度合计穷举 $286{,}720$ 条输入，逐条检验已经配对的记录是否可逆，并将每一类未配对数与穷举结果比较。保留全部状态计数的递推与逐层配对删减的递推在第 $80$ 步以内逐层核对。式~\eqref{eq:linear} 检查到第 $256$ 步，式~\eqref{eq:block} 的停止串展开检查到第 $144$ 步，式~\eqref{eq:walk} 检查 $0\le J\le15$。表~\ref{tab:check} 采用独立递推。记 $a_j=16^j\PP(S'_j=0)$，则 $a_0=1$、$a_1=14$，且
+\[
+ (j+1)a_{j+1}=14(2j+1)a_j-192j a_{j-1}\qquad(j\ge1).
+\]
+大深度的表格数值仅用该递推得到。图~\ref{fig:profiles} 使用有限计数和浮点数计算的比较曲线。转移表检验覆盖两个正指数在高度一到三的情形，以及两圆相切的例子。对定理~\ref{th:regular}，程序还核对了全部 $28{,}800$ 对选择码与退出块的配对、固定随机种子下的 $3{,}000$ 次重复块序列交换，以及一个含 $172$ 个暂态的自动机在深度 $146$ 以内的存活计数。有限计算能检验构造和实现，不能替代解析估计的证明。
+
+\subsection{小型自动机普查}
+独立程序 \texttt{census.py} 枚举暂态数至多为三、所有状态可达、几乎必然停机且两种输出均可达的转移表。合并在任意后续输入上输出值与输出时刻均相同的状态，按广度优先次序编号。暂态数依次为一、二、三的机器分别有 $2$ 台、$34$ 台和 $738$ 台。对这 $774$ 台机器，只需在 $p=j/8$、$1\le j\le7$ 这七个点精确求解线性方程组，即可将输出规律完全分类，因为任意两个输出概率之差的分子次数至多为六。在 $299{,}151$ 个由不同机器组成的无序对中，$47{,}759$ 对在公平硬币下相等，其中仅 $18{,}467$ 对在整个开区间上等价。后者中 $550$ 对停机时间有界，其余在公平硬币下均为 $\beta=0$，与定理~\ref{th:spectrum} 一致。对所有等价对，删减递推与完整计数在深度 $24$ 以内逐层吻合。
+
+程序 \texttt{spectrum.py} 检查十个暂态的例子及偶数 $6\le d\le18$ 的扩展分量。行列式整除、相位同余、斜率恒等式以及在概率直线上的相等关系均用整数和有理数运算检验。较大的选择码集以重数表示。输出中的小数斜率仅由闭式计算，判定无需数值求根。程序 \texttt{odds.py} 对 $2\le a\le12$ 检查三行计数的容量、相位和矩，并验证选择码多项式的整除性及其在 $X$ 处非零。这些检验直接使用类型计数，不展开自动机。
+
+简化判定程序 \texttt{nonfair.py} 与通用程序共用分量图和多项式。它比较平移后的特征多项式系数，并用二项展开重新计算两种消失阶。\texttt{check\_nonfair.py} 在六对机器上分别以原标号和互换零一后的标号运行两套程序，偏置遍历最简分母不超过九的全部 $26$ 个非公平内点有理数，$312$ 次比较均一致。两套程序还用第~\ref{sec:odds} 节的块多项式在 $2/3$ 和 $3/4$ 处核对了两种增长量级，结果也一致。
+
+\subsection{待研究的问题}
+每一对等价工厂能否在最优指数底数下实现停止串构成正则语言的耦合？定理~\ref{th:regular} 已在一个平方根例子中实现了这一点并给出最优多项式损失。若改用更多输入符号，式~\eqref{eq:circle} 对应的交集可能具有正维数。这时会出现哪些幂次或对数修正？
+
+\section*{研究说明}
+本稿由 OpenAI Codex 参与提出命题、推导证明、构造例子、编写程序和撰写正文。基础计数原则改编自未刊稿 \cite{Comp}。本稿尚未经过独立同行评议或形式化证明核验，不主张已确定文献优先权。
+
+\begin{thebibliography}{10}
+\raggedright
+\bibitem{Comp}
+\emph{Optimal prefix matching for Markov sources}.
+Unpublished companion manuscript, 2026, Proposition~1 and Theorem~2.
+\bibitem{BGHS}
+G. Barthe, B. Gr\'egoire, J. Hsu and P.-Y. Strub, Coupling proofs are
+probabilistic product programs, \emph{Proc. 44th ACM SIGPLAN Symp.
+Principles of Programming Languages} (2017), 161--174.
+\doo{10.1145/3009837.3009896}.
+\bibitem{Cover}
+T. M. Cover, Enumerative source encoding,
+\emph{IEEE Trans. Inform. Theory} \textbf{19} (1973), 73--77.
+\doo{10.1109/TIT.1973.1054929}.
+\bibitem{GLV}
+M. Goldwurm, J. Lin and M. Vignati, Local limit laws for symbol
+statistics in bicomponent rational models,
+\emph{Theoret. Comput. Sci.} \textbf{970} (2023), 114051.
+\doo{10.1016/j.tcs.2023.114051}.
+\bibitem{HKW}
+C. Heuberger, S. Kropf and S. Wagner, Variances and covariances in
+the central limit theorem for the output of a transducer,
+\emph{European J. Combin.} \textbf{49} (2015), 167--187.
+\doo{10.1016/j.ejc.2015.03.004}.
+\bibitem{Long}
+C. D. Long, The optimal exponential tail of a deterministic
+Bernoulli factory, draft (2026).
+\href{https://hexagonmath.org/2612.01353v1}{Hexagon 2612.01353v1}.
+\bibitem{MP}
+E. Mossel and Y. Peres, New coins from old: Computing with unknown
+bias, \emph{Combinatorica} \textbf{25} (2005), 707--724.
+\doo{10.1007/s00493-005-0043-1}.
+\bibitem{NP}
+\c{S}. Nacu and Y. Peres, Fast simulation of new coins from old,
+\emph{Ann. Appl. Probab.} \textbf{15} (2005), 93--115.
+\doo{10.1214/105051604000000549}.
+\bibitem{SM}
+M. Sagraloff and K. Mehlhorn, Computing real roots of real
+polynomials, \emph{J. Symbolic Comput.} \textbf{73} (2016), 46--86.
+\doo{10.1016/j.jsc.2015.03.004}.
+\bibitem{SW}
+G. Seroussi and M. J. Weinberger, Optimal algorithms for universal
+random number generation from finite memory sources,
+\emph{IEEE Trans. Inform. Theory} \textbf{61} (2015), 1277--1297.
+\doo{10.1109/TIT.2014.2386860}.
+\end{thebibliography}
+\end{document}

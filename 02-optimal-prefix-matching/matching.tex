@@ -1,0 +1,1852 @@
+% Self-contained source. Compile with Tectonic or run pdflatex twice.
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Optimal prefix matching for Markov sources and finite partitions in word races},
+ pdfsubject={Probability, sequential decisions and local limit theory}}
+\setlength{\textwidth}{6.04in}
+\setlength{\textheight}{8.7in}
+\calclayout
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{cor}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\A}{\mathcal A}
+\newcommand{\B}{\mathcal B}
+\newcommand{\D}{\mathcal D}
+\newcommand{\T}{\mathcal T}
+\newcommand{\K}{\mathcal K}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\tv}[1]{\lVert #1\rVert_1}
+\newcommand{\dif}{\mathrm{d}}
+\newcommand{\doo}[1]{\href{https://doi.org/#1}{\texttt{doi:#1}}}
+\newcommand{\w}[1]{\mathtt{#1}}
+\newcommand{\M}{\mathcal M}
+\newcommand{\eps}{\varepsilon}
+\title[Optimal prefix matching for Markov sources]{Optimal prefix matching for Markov sources and finite partitions in word races}
+% Author information should be supplied by the responsible human authors.
+\date{}
+\subjclass[2020]{Primary 60F05, 60J10. Secondary 60C05, 60G40, 68R15}
+\keywords{Bernoulli trials, Hermite polynomials, local limit theorem,
+Markov sources, prefix codes, stopping times, word races}
+\begin{document}
+\begin{abstract}
+Two decisions on a finite Markov source accept with equal probability.
+We match their accepting paths by replacing a prefix and preserving
+its edge counts. A single rule minimizes the unmatched mass at every
+depth for every positive transition kernel. For exponentially decaying
+decision tails, a zero of finite order $m$ in the acceptance
+probability difference gives an optimal tail asymptotic to a positive
+constant times $n^{-m/2}$. We express the constant as a Gaussian
+integral of a Hermite polynomial and obtain exact moment criteria
+with logarithmic endpoint counterexamples. In binary word races we
+also study matching without further observations. For distinct words
+of equal length, finite groups of original winning records can be
+matched under reversal of the bias exactly when the win probability
+has odd symmetry and the target words have complementary letter
+counts. Among these ordered pairs, the fraction requiring grouping
+converges to a value between 0.736 and 0.739. For each eligible
+pair there is a partition in which the ratio of the longest to the
+shortest record in any two matched groups is uniformly bounded.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Suppose that a fair coin is tossed once. One observer accepts on
+heads, another on tails. Their accepting events have the same mass,
+but no accepting prefixes of length one have the same head count.
+After $n$ tosses the two lists of accepting prefixes with $k$ heads
+have sizes $\binom{n-1}{k-1}$ and $\binom{n-1}{k}$. Pairing within
+each list of equal counts leaves total mass
+\[
+ 2^{-n}\sum_{k=0}^n
+ \left|\binom{n-1}{k-1}-\binom{n-1}{k}\right|
+ =2^{1-n}\binom{n-1}{\lfloor(n-1)/2\rfloor}
+ \sim\sqrt{\frac{2}{\pi n}}.
+\]
+This obstruction persists under adaptive pairing. With an unknown
+head probability $p$, the difference of the two acceptance probabilities
+is $2p-1$. Its simple zero at $1/2$ explains the exponent in the
+display. Higher orders of vanishing yield a whole hierarchy of costs.
+
+We study this question for a finite directed graph, including parallel
+edges and periodic chains. Two prescribed prefix codes specify
+acceptance. A pair of codewords can be refined by reading further
+edges on each side. We match the refined prefixes once they have
+identical edge counts and then leave the entire remaining path
+unchanged. This defines a bijection between unions of cylinders
+and preserves their masses for every positive transition kernel on
+the graph. The cost is the length of the prefix read.
+
+Three features of the problem interact. At each finite depth,
+optimality is a counting statement. The decay rate at a fixed kernel
+depends on how the acceptance probabilities change when the kernel is
+perturbed. At the critical moment, cancellations between early and late
+decisions matter even if every relevant derivative coefficient vanishes.
+We give the exact criterion in Theorem~\ref{th:moment} and a family
+of examples at every critical exponent in Section~\ref{sec:sharp}.
+
+\subsection{Prior work and the scope of the results}
+Paths are grouped by transition counts as in Markov exchangeability \cite{DF}. Seroussi and Weinberger
+\cite[Lemma~5 and Theorems~6--7 in the preprint]{SW} use a greedy
+rule within type classes for universal random number generation.
+There one designs the output labels. Here both events are prescribed
+and can become decidable at different depths. The signed excess in
+each type is forced by the events.
+
+Moment obstructions also arise for shift-equivariant finitary
+codes. Harvey and Peres \cite{HP} obtained a half-moment
+obstruction for equal entropies. Harvey, Holroyd, Peres and Romik
+\cite{HHPR} constructed codes with exponential tails under a strict
+entropy inequality. Our map acts at a fixed initial vertex, with no
+equivariance condition. It keeps the entire path after the matched
+prefix and conserves the count of each edge.
+
+Our local limit argument uses the Fourier matrix method for random
+walks with internal states \cite{KS}. The appearance of derivatives
+of Gaussian densities in total variation has a close precedent in
+the lattice approximation results of Chhaibi, Delbaen, M\'eliot and
+Nikeghbali \cite[Theorems~3.11 and~5.9]{CDMN}. The point needed
+here is an estimate for \emph{one stopped path}, uniform in its
+length and displacement. It permits summation against a signed law
+at the endpoint of moment integrability. It also permits the
+transition-count distribution to live on a proper lattice and the
+underlying graph to have arbitrary period.
+
+There is a second issue. Suppose one must use the original
+terminal records, with no further observations, but may group them
+into finite parts of equal total mass. Just before Problem~26,
+Drexel, Peng and Richey \cite{DPR} ask about such a pairing for
+two competing binary words. It must work at every bias after
+interchanging the probabilities of the two letters. The progress
+report \cite[Section~4]{Update} records a necessary letter-count
+condition and a counterexample to unrestricted existence.
+Theorem~\ref{th:finite} proves sufficiency of that condition under
+odd symmetry for all equal-length pairs. The proof
+uses the same excess of counts as in prefix matching. In this case
+we interpolate its integer coefficients until a finite cutoff can
+be made without exhausting either list. Uniformity near extreme
+letter frequencies is needed for this step. Matrix recursions
+for local enumeration have a long history \cite{BRW}. Here we
+compare two coefficient arrays at different saddle points, whose
+difference involves a common rational function with possible poles
+between the two circles.
+
+For the related Problem~27, the recent preprint \cite{Fair}
+studies races with $W(p)=1/2$ for all $p$ and exchanges winners
+at the same bias. In Problem~26 the target law uses the opposite
+bias. For example, $\w{00011},\w{00101}$ have no proper overlaps and
+each has two ones. They are equally likely to win at every bias
+but fail the necessary count condition for a finite-part matching
+after reversal of the bias.
+
+Section~\ref{sec:odd} gives a polynomial test for the symmetry and
+an exponentially decaying matching when refinement is permitted.
+Sections~\ref{sec:finite} and~\ref{sec:poles} treat finite parts.
+These sections can be read independently of the limit theory,
+apart from an elementary matrix argument recalled in
+Section~\ref{sec:chart}.
+
+\section{Events and optimal matching}\label{sec:matching}
+
+Let $G=(V,E)$ be a finite strongly connected directed multigraph with
+a fixed initial vertex $s$. Every edge is observed. A kernel $P$
+assigns positive probabilities $p_e$ to the outgoing edges of each
+vertex, summing to one there. Write $\M$ for this product of open
+simplices and $P(a)=\prod_{e\in a}p_e$ for the mass of a path
+cylinder $[a]$, with multiplicities in the product. Let $N(a)$ be
+its vector of edge counts. The length and endpoint are determined
+by $N(a)$ and $s$.
+
+Fix two possibly countable prefix-free sets $\A,\B$ of finite paths
+from $s$. They live on separate copies of path space. Put
+\[
+ F(P)=\sum_{a\in\A} P(a)-\sum_{b\in\B}P(b).
+\]
+Write $\nu$ for the signed list of paths, with weights $P(a)$ on
+$\A$ and $-P(b)$ on $\B$. The notation $\int f\,\dif|\nu|$ always
+sums over both copies, even for a path on both lists.
+For a depth $n$, put
+\[
+ T_n=\int\one_{\{|a|>n\}}\,\dif|\nu|(a).
+\]
+Only eventual acceptances enter this tail. No assumption about when
+a rejection is recognized is needed.
+
+A \emph{matching} consists of pairs of prefixes $(a',b')$, each
+extending an accepting path on its side, with $N(a')=N(b')$.
+On each side the selected prefixes are distinct and prefix-free. Within a
+pair the map $a'x\mapsto b'x$ copies the continuation $x$. Fix a
+kernel. A matching is complete if almost every accepting infinite path on
+each side is matched. On accepting paths let $L$ be the matched
+length, or infinity if no match is ever made. Costs and tails are
+summed over the two sides without conditioning. In particular there
+is no factor $1/2$ in the definition of the minimal tail $D_n(P)$.
+
+For a type $u$ of length $n$ let $b_n(u)$ be the difference of the
+two masses of paths of type $u$ accepted by time $n$. We write
+$\tv{b_n}=\sum_u |b_n(u)|$.
+
+\begin{prop}\label{prop:greedy}
+A single matching, independent of $P$, minimizes the tail at every
+depth for every kernel. Its tail is
+\begin{equation}\label{eq:greedy}
+ D_n(P)=T_n+\tv{b_n}.
+\end{equation}
+It is complete at precisely the kernels for which $F(P)=0$.
+\end{prop}
+\begin{proof}
+At each depth add the newly accepting paths to the unmatched
+extensions from the preceding depth. Within each type match the
+two lists in lexicographic order until one is empty. Extend only
+the survivors. A match made earlier removes equally many paths
+from both lists of each later type, since both prefixes end at
+the same vertex and admit the same continuations. All paths of
+a type carry the same mass. Thus the absolute excess is unavoidable
+and the rule attains it, proving \eqref{eq:greedy}. Necessity of
+$F(P)=0$ follows by summing paired masses. Sufficiency will follow
+from the zero-order case of Theorem~\ref{th:jet} below.
+\end{proof}
+
+The same optimization applies if one asks for same-length,
+same-endpoint pairs preserving cylinder masses for every kernel.
+Indeed, varying one row towards each face of its simplex shows
+that all counts on edges leaving branching vertices coincide.
+The remaining count difference is a circulation on the deterministic
+edges. Unless the whole graph is a directed cycle, those edges
+contain no directed cycle by strong connectivity. They form a
+forest since out-degree is at most one. The circulation therefore
+vanishes. On a deterministic cycle a path is fixed by its length.
+If the masses agree, either both events are empty or one extends
+the earlier declaration to the later one. We henceforth exclude
+this trivial graph.
+
+\subsection{Main results for exponentially decaying tails}
+Fix $P\in\M$. Suppose $T_n=O(e^{-c n})$ at $P$ for some $c>0$.
+Then $F$ is real analytic near $P$, as each path probability changes
+by at most a factor $(1+\epsilon)^{|a|}$ in a sufficiently small
+complex neighborhood. Let $\pi$ be the stationary law of the vertex
+chain. Use local coordinates $h\in\RR^d$ with $P_0=P$ that are
+orthonormal at zero for the information metric
+\[
+ \langle \dot P,\dot P'\rangle_P
+ =\sum_{e:i\to j}\pi_i\,\dot p_e\dot p'_e/p_e,\qquad
+ d=|E|-|V|.
+\]
+Here and below a sum over $e:i\to j$ in a scalar formula includes
+all vertices unless they are fixed. An explicit analytic chart is
+given in Section~\ref{sec:chart}.
+
+Write $\phi$ for the standard Gaussian density on $\RR^d$ and
+$Z$ for a vector with that density. For a homogeneous polynomial
+$Q$, let
+\begin{equation}\label{eq:hermite}
+ \HH_Q(y)=\phi(y)^{-1}Q(-\nabla)\phi(y).
+\end{equation}
+Its highest-degree part is $Q$.
+
+\begin{theorem}\label{th:analytic}
+If $F$ vanishes on a neighborhood of $P$, then $D_n(P)=O(e^{-c'n})$
+for some $c'>0$. Otherwise let $Q$ be the first nonzero homogeneous
+term of $F(P_h)$ at zero and let $m=\deg Q$. Uniformly for $h$ in
+each compact set,
+\begin{equation}\label{eq:local}
+ n^{m/2} D_n(P_{h/\sqrt n})\ \longrightarrow\
+       \E\big|\HH_Q(Z+h)\big|.
+\end{equation}
+In particular, when $F(P)=0$ and $m$ is finite, a complete
+matching with finite $r$th moment of $L$ exists exactly for
+$0<r<m/2$.
+\end{theorem}
+
+The local parameter in \eqref{eq:local} may destroy equality of the two
+event masses. The formula includes this loss. The unavoidable mass
+difference alone has scaled limit $|Q(h)|$. The absolute value inside
+the Gaussian expectation measures the additional restriction imposed
+by type matching. Orthogonal changes of coordinates preserve the
+formula. Smooth changes with the same linear part leave the leading
+term unchanged.
+
+\subsection{A finite-moment formulation}\label{sec:statements}
+Use the analytic chart constructed below. For a fixed path $a$ let
+$L_j(a;h)$ denote the homogeneous degree-$j$ term of the likelihood
+ratio $P_h(a)/P(a)$ at $h=0$. Define
+\[
+ R(a)=1+\sqrt{|a|}+
+ \left|\nabla_h\log P_h(a)\big|_{h=0}\right|,\qquad
+ J_j(h)=\int L_j(a;h)\,\dif\nu(a).
+\]
+Thus $J_0=F(P)$. These are integrated Taylor coefficients of
+individual paths. With only moment assumptions no differentiation
+of the infinite sum is implicit. We use any fixed norm on each
+finite-dimensional space of homogeneous polynomials.
+
+\begin{theorem}\label{th:jet}
+Let $m\ge0$ be an integer, $\int R^m\,\dif|\nu|<\infty$, and
+$J_0=\cdots=J_{m-1}=0$, with no restrictions for $m=0$. Then
+\[
+ \lim_{n\to\infty} n^{m/2} D_n(P)=\E|\HH_{J_m}(Z)|.
+\]
+In particular $D_n(P)\to |F(P)|$ for arbitrary prefix codes.
+\end{theorem}
+
+\begin{theorem}\label{th:moment}
+Let $r>0$ and suppose $\int R^{2r}\,\dif|\nu|<\infty$.
+A complete matching with finite $r$th moment exists if and only if
+$J_j=0$ for all integers $0\le j<2r$ and, when $m=2r$ is an integer,
+\begin{equation}\label{eq:critical}
+ \sum_{n\ge1}\frac1n
+ \left\|\int_{R\le\sqrt n} L_m(a;\cdot)\,\dif\nu(a)\right\|<\infty .
+\end{equation}
+The series forces $J_m=0$. If $J_m=0$ and
+$\int R^m\log(2+R)\,\dif|\nu|<\infty$, it converges.
+For every integer $m\ge1$ the log power one in this sufficient
+condition cannot be decreased.
+\end{theorem}
+
+The hypothesis on $R$ is automatic if each prescribed code consists
+of the accepting leaves of a stopping rule with stopping time
+$\tau$ satisfying $\E_P\tau^r<\infty$. The
+score is a martingale with bounded increments. Applying the discrete
+Burkholder--Davis--Gundy inequality \cite{BS} to bounded truncations
+and passing to the limit gives the assertion when $2r\ge1$.
+For $0<2r<1$ one may instead use the elementary stopping argument
+given at the end of Section~\ref{sec:moments}. The condition on
+$R$ also applies to codes that never declare a rejection.
+
+
+\section{A lattice chart for the source}\label{sec:chart}
+Let $B$ be the oriented incidence matrix, with a negative sign at
+the tail. The lattice
+\[
+ \Lambda=\{u\in\ZZ^E:Bu=0,\ \one^{\mathsf T}u=0\}
+\]
+has rank $d$. The incidence matrix has rank $|V|-1$ and a directed
+cycle shows independence of the length constraint. The lattice is
+saturated since it is the kernel of an integer map into a torsion-free
+group. Hence it is a direct summand of $\ZZ^E$. Choose an integer
+map $A:\ZZ^E\to\ZZ^d$ restricting to an isomorphism on $\Lambda$,
+and write $g_e$ for its columns. With length $n$, initial vertex
+$s$ and final vertex $v$ fixed,
+\[
+ S(a)=AN(a)=\sum_{e\in a}g_e
+\]
+determines $N(a)$, since differences of admissible counts belong
+to $\Lambda$. Thus we may index the depth-$n$ array $b_n$ by
+$(v,k)$ with $k=S(a)$, padding it by zeros on $\ZZ^d$.
+
+For $z$ near zero in $\mathbb C^d$ define the matrix
+\[
+ M(z)_{ij}=\sum_{e:i\to j}p_e\exp(z\cdot g_e).
+\]
+Write $\lambda(z)=\exp\psi(z)$ for the analytic eigenvalue
+issuing from one, with $\psi(0)=0$. Use a right eigenvector $r(z)$
+and a left eigenvector $\ell(z)$ normalized by $r_s(z)=1$ and
+$\ell(z)r(z)=1$. They are analytic near zero, with $r(0)=\one$
+and $\ell(0)=\pi$. Set
+\begin{equation}\label{eq:tilt}
+ \widehat p_e(z)=p_e e^{z\cdot g_e-\psi(z)}
+                 \frac{r_j(z)}{r_i(z)},\qquad e:i\to j .
+\end{equation}
+For small real $z$ the rows are positive and sum to one.
+Let $\mu=\nabla\psi(0)$ and $\Sigma=\nabla^2\psi(0)$.
+
+\begin{lemma}\label{lem:chart}
+The matrix $\Sigma$ is positive definite. The family
+$P_h=\widehat P(\Sigma^{-1/2}h)$ gives the coordinates used above.
+For $\theta\in[-\pi,\pi]^d$ outside zero the spectral radius of
+$M(\ii\theta)$ is strictly less than one.
+\end{lemma}
+\begin{proof}
+Put $l_i=\nabla\log r_i(0)$. The score of edge $e:i\to j$ in
+the $z$ variables is $\xi_e=g_e-\mu+l_j-l_i$. Differentiate the
+row sums of \eqref{eq:tilt} twice and average over $\pi$. The
+second derivatives of $\log r_j-\log r_i$ cancel by stationarity.
+Thus
+\[
+ \Sigma=\sum_i\pi_i\sum_{e:i\to j}p_e\,\xi_e\xi_e^{\mathsf T},
+\]
+where the inner sum runs over all outgoing edges. If a vector
+annihilates every $\xi_e$, pairing with $u\in\Lambda$ shows that
+it annihilates $Au$, so it is zero. The differential therefore
+has full rank, and the inverse function theorem proves the chart
+claim.
+
+The spectral radius is at most one by the row bound. In case of
+equality, propagate a maximum-modulus entry of a unit-modulus
+eigenvalue's eigenvector along the graph. All entries have the
+same modulus, and equality in the triangle inequality gives
+$e^{\ii\theta\cdot g_e}=e^{\ii\gamma}f_i/f_j$ on each edge
+with $|f_i|=1$. Taking the product to integer powers $u_e$ for
+$u\in\Lambda$ yields $e^{\ii\theta\cdot Au}=1$. Since
+$A\Lambda=\ZZ^d$, only zero is possible in the stated cube.
+\end{proof}
+
+For a path of length $t$ ending at $v$ the exact likelihood ratio
+is
+\begin{equation}\label{eq:path}
+ \mathcal L_a(z):=\frac{\widehat P(z)(a)}{P(a)}
+   =e^{z\cdot(S(a)-t\mu)-t(\psi(z)-\mu\cdot z)}r_v(z).
+\end{equation}
+In particular $R(a)$ is comparable to
+$1+\sqrt t+|S(a)-t\mu|$, with constants depending only on the
+fixed source and chart. On a complex ball of radius $c/R(a)$,
+$\mathcal L_a$ is uniformly bounded. Cauchy's estimate gives
+\begin{equation}\label{eq:jetbound}
+ \norm{L_j(a;\cdot)}\le C_j R(a)^j,\qquad
+ \mathcal L_a(z)=\sum_{j\ge0}L_j(a;\Sigma^{1/2}z).
+\end{equation}
+
+\subsection{Period and Fourier inversion}
+Let $b$ be the period of the graph and let $V_0,\ldots,V_{b-1}$
+be its cyclic classes with $s\in V_0$. Subscripts are taken modulo
+$b$. For an array $f$ on $\ZZ^d$, our Fourier transform is
+$\sum_k f(k)e^{\ii\theta\cdot k}$. Let $\chi$ be a smooth function,
+one near zero and supported on a sufficiently small ball inside
+the Fourier cube. For each homogeneous polynomial $Q$ of degree $j$
+define an array $\K_n Q$ by
+\begin{equation}\label{eq:kernel}
+ \widehat{(\K_n Q)}_v(\theta)
+ =\one_{\{v\in V_n\}} b\chi(\theta)\ell_v(\ii\theta)
+   e^{n\psi(\ii\theta)} Q(\ii\Sigma^{1/2}\theta).
+\end{equation}
+We may and do take $\chi$ real and even. We use the sum norm over
+both the vertex and lattice coordinates.
+
+For a path $a$ of length $t\le n$, let $K_{n,a}$ be the probability
+law of the terminal vertex and total $S$ when the first $t$ edges
+are fixed as $a$ and the remaining edges are sampled from $P$.
+Set $K_{n,a}=0$ for $t>n$. Then
+\begin{equation}\label{eq:disintegrate}
+ b_n=\int K_{n,a}\,\dif\nu(a).
+\end{equation}
+If $t\le n/2$ and $a$ ends at $i$, the Fourier transform is
+$e^{\ii\theta\cdot S(a)}(M(\ii\theta)^{n-t})_{iv}$. Up to an
+error exponentially small in the \emph{array sum norm}, it equals
+\begin{equation}\label{eq:principal}
+ \one_{\{v\in V_n\}} b\chi(\theta)\ell_v(\ii\theta)
+ e^{n\psi(\ii\theta)}\mathcal L_a(\ii\theta)
+\end{equation}
+in the sense of inverse transforms.
+
+Here are details of the error assertion. Near zero the $b$ peripheral
+eigenvalues are $\lambda(z)$ times the $b$th roots of unity, by
+conjugation with a diagonal matrix constant on the cyclic classes.
+For $i\in V_t$ and $v\in V_n$ the corresponding phases cancel
+in the power $n-t$, leaving $b r_i(z)\ell_v(z)\lambda(z)^{n-t}$.
+The other modes have a uniform spectral gap by finite-dimensional
+spectral projection. Away from zero use Lemma~\ref{lem:chart}
+and compactness. The same exponential bounds, with a possibly
+smaller exponent, hold after any fixed number of derivatives,
+by the resolvent formula on local contours or differentiation of
+matrix products. The phase of the prefix costs only polynomial
+factors in $n$. Integration by parts more than $d$ times in a
+largest coordinate of $k$ now gives a summable bound on the
+inverse coefficients. The argument on an annulus where $\chi$
+changes uses $\Re\psi(\ii\theta)\le-c|\theta|^2$ there.
+
+\section{The estimate for a single prefix}\label{sec:estimate}
+
+\begin{lemma}\label{lem:operator}
+For every fixed degree $j$,
+\begin{equation}\label{eq:normlim}
+ n^{j/2}\tv{\K_n Q}\longrightarrow
+ \int_{\RR^d}|Q(-\nabla)\phi(y)|\,\dif y
+\end{equation}
+uniformly on bounded sets of homogeneous polynomials. In particular
+$n^{j/2}\tv{\K_n Q}\asymp\norm Q$ for large $n$, including a
+lower bound uniform in $Q$.
+\end{lemma}
+\begin{proof}
+Write $\theta=\xi/\sqrt n$ and remove the centering phase
+$e^{\ii n\mu\cdot\theta}$. After multiplication by $n^{j/2}$ the
+remaining multiplier for an admissible vertex $v$ converges, along
+its residue class, to
+\[
+ b\pi_v e^{-\xi^{\mathsf T}\Sigma\xi/2}
+              Q(\ii\Sigma^{1/2}\xi).
+\]
+The convergence holds with every fixed number of derivatives in
+$L^1(\dif\xi)$. Indeed the centered exponent has real part at most
+$-c|\xi|^2$, first derivatives $O(|\xi|)$ and bounded derivatives
+of each higher order on the cutoff support. The differentiated
+multipliers are bounded by polynomials times this Gaussian.
+Inversion and integration by parts therefore give, for any fixed
+$D>d$ and $y=\Sigma^{-1/2}(k-n\mu)/\sqrt n$,
+\begin{align}
+ n^{(d+j)/2}(\K_n Q)_{v,k}
+ &=\frac{b\pi_v}{\sqrt{\det\Sigma}} Q(-\nabla)\phi(y)
+   +o(1)(1+|y|)^{-D} . \label{eq:localK}
+\end{align}
+The estimates are uniform by linearity in a finite basis. Shifted
+lattice Riemann sums and $\sum_{v\in V_n}b\pi_v=1$ give
+\eqref{eq:normlim}. The limit is a norm by the leading term of
+$\HH_Q$. Compactness of the unit sphere proves the lower bound.
+\end{proof}
+
+\begin{lemma}\label{lem:remainder}
+For every integer $j\ge0$ there is a constant $C_j$ such that,
+writing $x=R(a)/\sqrt n$,
+\begin{equation}\label{eq:rem}
+ \left\|K_{n,a}-\sum_{i=0}^{j}\K_n L_i(a;\cdot)\right\|_1
+ \le C_j
+ \begin{cases}
+ x^{j+1}, &x\le1,\\
+ x^j,     &x>1 .
+ \end{cases}
+\end{equation}
+The constant is independent of the path, including its terminal
+vertex and length.
+\end{lemma}
+\begin{proof}
+For $x\ge c_0$ with any fixed small $c_0>0$, use $\tv{K_{n,a}}\le1$,
+\eqref{eq:jetbound} and Lemma~\ref{lem:operator}, increasing constants
+for the finitely many small $n$. Otherwise take $c_0$ small enough
+that $t\le n/2$ and use \eqref{eq:principal}.
+
+We detail the uniform Taylor estimate, since a pointwise local
+limit error alone need not be summable under the moment assumptions.
+In the scaled variable $\xi=\sqrt n\,\theta$ let $B_n(\xi)$ be the
+multiplier in \eqref{eq:kernel} with $Q=1$ and its centering phase
+removed. Suppress the vertex subscript. Put $w=S(a)-t\mu$ and
+\[
+ G(\alpha,\xi)=\mathcal L_a(\ii\alpha\xi/\sqrt n)
+ =\exp\!\left\{\frac{\ii\alpha\,\xi\cdot w}{\sqrt n}
+ -t\left(\psi(\ii\alpha\xi/\sqrt n)
+       -\frac{\ii\alpha\,\xi\cdot\mu}{\sqrt n}\right)\right\}
+ r_i(\ii\alpha\xi/\sqrt n).
+\]
+Taylor expansion in the real variable $\alpha$ from zero to one
+gives exactly the terms in \eqref{eq:rem}. For $\alpha\in[0,1]$
+and each fixed multi-index $\beta$,
+\begin{equation}\label{eq:derest}
+ \big|\partial_\xi^\beta\partial_\alpha^{j+1}G(\alpha,\xi)\big|
+ \le C x^{j+1}(1+|\xi|)^{C'} e^{C''x^2|\xi|^2}
+\end{equation}
+on the support. To see this, write the nonlinear part of $\psi$
+as a sum of quadratic monomials times bounded analytic functions.
+Its contribution to the exponent has a prefactor $t/n\le x^2$
+and two explicit powers of $\alpha$. Every further derivative
+in $\alpha$ costs a factor $1/\sqrt n\le x$ times a coordinate
+of $\xi$. The linear term costs $O(x|\xi|)$ per first derivative
+and is purely imaginary for real arguments. Derivatives in $\xi$
+preserve these powers of $x$. The product and chain rules give
+\eqref{eq:derest}, including derivatives of $r_i$.
+
+The centered multipliers $B_n$ and their derivatives have Gaussian
+bounds as in Lemma~\ref{lem:operator}. Choose $c_0$ so the last
+exponential in \eqref{eq:derest} absorbs at most half this decay.
+Taylor's integral remainder multiplied by $B_n$ has derivatives
+through order $D>d$ of $L^1$ norm $O(x^{j+1})$. After inversion
+the bound is
+\[
+ C n^{-d/2}x^{j+1}
+ \left(1+\frac{|k-n\mu|}{\sqrt n}\right)^{-D}.
+\]
+Summing proves the claim, since the exponentially small error in
+\eqref{eq:principal} is also $O(x^{j+1})$.
+\end{proof}
+
+
+\section{Sharp tails and local changes of kernel}\label{sec:tails}
+
+\begin{proof}[Proof of Theorem~\ref{th:jet}]
+Use \eqref{eq:disintegrate} and integrate Lemma~\ref{lem:remainder}
+with $j=m$. After multiplication by $n^{m/2}$ the bound is at most
+$C R^m\min(1,R/\sqrt n)$. Dominated convergence and the lower
+coefficient cancellations give
+\begin{equation}\label{eq:leading}
+ \tv{b_n-\K_n J_m}=o(n^{-m/2}).
+\end{equation}
+Also $n^{m/2}T_n\le\int_{|a|>n}R^m\,\dif|\nu|\to0$.
+Apply Lemma~\ref{lem:operator} and \eqref{eq:greedy}.
+For $m=0$ the limit is $|F(P)|$, which completes the proof of
+Proposition~\ref{prop:greedy}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:analytic}]
+We use the chart \eqref{eq:tilt} in information coordinates.
+Exponential tails imply that the integrated coefficients are the
+ordinary Taylor coefficients of $F(P_h)$. If this analytic germ
+vanishes, integrate \eqref{eq:principal} over $t\le n/2$. One
+can add the remaining paths to the principal term at exponentially
+small cost in Fourier supremum norm. Indeed \eqref{eq:path} is
+bounded by $C e^{C|\theta|t}$ on a small ball, so the tail remains
+exponential after decreasing the support of $\chi$. The integrated
+principal factor then contains the identically zero function
+$F(\widehat P(\ii\theta))$. The discarded actual paths also have
+exponentially small mass. Thus each Fourier coefficient of $b_n$
+is exponentially small. There are at most $O((n+1)^d)$ lattice
+points in its support, proving the first assertion.
+
+In the other case, Lemma~\ref{lem:remainder} and exponential
+integrability improve \eqref{eq:leading} to
+$O(n^{-(m+1)/2})$ with $J_m=Q$. For a parameter $h/\sqrt n$
+the signed mass of each type is its mass at $P$ times the positive
+likelihood ratio. By \eqref{eq:path}, with
+$y=\Sigma^{-1/2}(k-n\mu)/\sqrt n$, this ratio is
+\begin{equation}\label{eq:tilt2}
+ \exp\{h\cdot y-|h|^2/2+O(n^{-1/2})\}
+\end{equation}
+uniformly in $k,v$ and bounded $h$. The declaration tail remains
+exponentially small uniformly.
+
+For clarity, we justify the use of the Gaussian approximation with
+this unbounded weight. In the proof of \eqref{eq:localK} the error
+in the scaled inverse transform is $O(n^{-1/2})$ uniformly in $y$.
+Indeed the difference of the two centered exponentials is bounded
+by $C n^{-1/2}|\xi|^3e^{-c|\xi|^2}$ on the cutoff ball by Taylor
+expansion and interpolation of their exponents. The amplitude
+difference is bounded by $C|\xi|/\sqrt n$ times the polynomial
+and a Gaussian, and the omitted Gaussian tail is exponentially
+small. On $|y|\le B\sqrt{\log n}$, the number of sites is
+$O(n^{d/2}(\log n)^{d/2})$ and the weight is $n^{o(1)}$.
+Both errors are therefore negligible after scaling by $n^{m/2}$.
+
+Outside this region, bound $|b_n(v,k)|$ by twice the full path mass
+of that type. Under $P$, the moment generating function of the
+centered $y$ is bounded by $C e^{C|u|^2}$ at arguments
+$|u|\le c\sqrt n$. This follows from \eqref{eq:tilt} by summing
+the tilted path probabilities and using bounded ratios of the
+positive eigenvector. Coordinate Chernoff bounds give probability
+$O(n^{-c' B^2})$ outside the region. By Cauchy--Schwarz the same
+bound with half the exponent holds under the local changes of
+kernel, since \eqref{eq:tilt2} has uniformly bounded second moment.
+Take $B$ sufficiently large. The weighted Gaussian Riemann sums
+now converge uniformly on compact sets of $h$ to
+\[
+ \int_{\RR^d}|\HH_Q(y)|e^{h\cdot y-|h|^2/2}\phi(y)\,\dif y
+ =\E|\HH_Q(Z+h)|.
+\]
+In any other smooth orthonormal chart the same local kernel is
+parametrized here by $(Oh+O(n^{-1/2}))/\sqrt n$ with $O$ orthogonal.
+Local uniformity and Gaussian rotation invariance give the stated
+formula in that chart. The moment assertion follows by summation of the positive limiting
+tail at $h=0$ and the depthwise optimality in
+Proposition~\ref{prop:greedy}.
+\end{proof}
+
+\section{When a moment of the matching time is finite}\label{sec:moments}
+
+\begin{proof}[Proof of Theorem~\ref{th:moment}]
+For a nonnegative integer depth, finiteness of the $r$th moment
+is equivalent to convergence of $\sum_{n\ge1}n^{r-1}D_n(P)$
+for the greedy rule. This follows by summation of successive
+differences of $n^r$, and optimality transfers the criterion to
+existence. The contribution of $T_n$ is finite by the assumption.
+If any $J_j$ with $j<2r$ is nonzero, the first such term gives
+divergence by Theorem~\ref{th:jet}. Suppose henceforth that these
+coefficients vanish.
+
+First assume $l=\lfloor 2r\rfloor<2r$. Apply
+Lemma~\ref{lem:remainder} with $j=l$. For a single path, writing
+$R=R(a)$, the weighted sum of the errors is bounded by a constant
+times
+\begin{equation}\label{eq:split}
+ R^l\sum_{n<R^2} n^{r-1-l/2}
+ +R^{l+1}\sum_{n\ge R^2} n^{r-1-(l+1)/2}
+ \le C_r R^{2r}.
+\end{equation}
+Integration proves sufficiency.
+
+Now put $m=2r\in\mathbb N$. On the range $n<R^2$ subtract only
+terms through degree $m-1$. On $n\ge R^2$ subtract through degree
+$m$. The exponents in the two sums in \eqref{eq:split} become
+$-1/2$ and $-3/2$, respectively. With
+$Q_n=\int_{R\le\sqrt n}L_m\,\dif\nu$ we obtain
+\[
+ \sum_{n\ge1} n^{m/2-1}\tv{b_n-\K_n Q_n}<\infty .
+\]
+The uniform lower and upper bounds of Lemma~\ref{lem:operator}
+give exactly \eqref{eq:critical}. As $Q_n\to J_m$, this requires
+$J_m=0$. In that case replace $Q_n$ by the negative integral on
+$R>\sqrt n$ and use \eqref{eq:jetbound}. Summing $1/n$ up to
+$R^2$ gives the asserted logarithmic condition. Its sharpness is
+proved in the next section.
+\end{proof}
+
+Here is the promised small-moment argument. Let $M_t$ be the
+partial score martingale. For $x\ge1$, the second-moment identity
+for $M_{\tau\wedge\lfloor x^2\rfloor}$ gives
+\[
+ \PP(|M_\tau|>x)\le\PP(\tau>x^2)
+ +C x^{-2}\E(\tau\wedge\lfloor x^2\rfloor).
+\]
+Integrating against $2r x^{2r-1}\dif x$ for $0<r<1$, with the
+last integral split at $\sqrt{\tau}$, bounds
+$\E |M_\tau|^{2r}$ by $C_r(1+\E\tau^r)$. This proof applies to
+a finite stopping time on the full space, as in the sufficient
+hypothesis following Theorem~\ref{th:moment}.
+
+\section{Sharpness at every critical moment}\label{sec:sharp}
+
+\begin{prop}\label{prop:sharp}
+For every positive integer $m$ there are two events on the fair
+coin decided at a common almost surely finite time $\tau$ with
+$J_0=\cdots=J_m=0$ and, for every $0\le a<1$,
+\[
+ \E[(1+\tau)^{m/2}\log^a(2+\tau)]<\infty,\qquad
+ \int R^m\log^a(2+R)\,\dif|\nu|<\infty ,
+\]
+but every complete matching has infinite $m/2$ moment.
+\end{prop}
+\begin{proof}
+Use independent signs $+1,-1$ and the coordinate in which a length-$t$
+path of sign sum $S$ has likelihood ratio $e^{hS}/(\cosh h)^t$.
+This is the chart of Section~\ref{sec:chart} for the indicator
+of a positive sign. In a block of odd length $b$, let $Y_b$ be
+the majority sign. The signed expectation of the likelihood ratio
+times $Y_b$ has constant term zero and linear coefficient
+$u_b=\E|S_b|\asymp\sqrt b$, by the central limit theorem and uniform
+integrability. Use the product of the majority signs of $m$
+independent blocks of length $b$. Its signed expectation starts
+in degree $m$ with coefficient $u_b^m$.
+
+For $j\ge1$ put $b_j=4^j-1$ and
+\[
+ w_j=c\,2^{-mj}j^{-2},\qquad w_0=\sum_{j\ge1}w_j u_{b_j}^m .
+\]
+Choose $c>0$ small enough that $\sum_{j\ge0}w_j<1$. Use initial
+fair bits to select branch $j$ with probability $w_j$ or a neutral
+branch with the remaining probability. On a positive branch use
+the product just described, on branch zero use its negative with
+$b_0=1$, and on the neutral branch output zero. The two accepting
+events are outputs $+1$ and $-1$.
+
+For precision, put the neutral interval first in $[0,1)$, followed
+by intervals of lengths $w_0,w_1,\ldots$. Read the binary expansion
+of a uniform point until its dyadic interval lies in one branch.
+The selected point is away from all interval endpoints almost
+surely. Conditional on branch $j$, the selection time $T$ satisfies
+$\PP(T>t\mid j)\le\min(1,2^{1-t}/w_j)$. Thus all fixed positive
+moments of $T$ on branch $j$ of order $s$ are $O_s((1+j)^s)$.
+Subsequent bits are independent and fair.
+
+The total time is $T+mb_j$ on an active branch. Conditional on $j$,
+$\E[R^s\mid j]=O_s(2^{sj})$ for each fixed $s>0$ by the selection
+bound and the subgaussian tail of a sum of fair signs. These bounds
+give both assertions with log power $a<1$. For the second one,
+split at $R=2^j$ and use
+$\log^a(2+R)\le C_a((1+j)^a+R/2^j)$ on the upper part.
+The same reasoning applies to $1+\tau$ at scale $4^j$.
+In multiplying the likelihood ratios of selection and data, only
+the constant term of the selection factor can enter the integrated
+coefficient of degree $m$. All lower terms vanish branch by branch,
+and the choice of $w_0$ cancels $J_m$.
+
+Take $2m4^j\le n\le 3m4^j$. No branch $i>j$ has finished by $n$.
+On all other branches integrate the degree-$m$ estimate
+\eqref{eq:rem}, using $x^{m+1}$ as an upper bound also for $x>1$.
+The resulting error in the array sum norm is at most
+\[
+ C n^{-(m+1)/2}
+ \left(1+\sum_{i=1}^j w_i 2^{(m+1)i}\right)
+ =O(n^{-m/2}j^{-2}).
+\]
+The degree-$m$ coefficient of these branches is negative and its
+absolute value is $\sum_{i>j}w_i u_{b_i}^m\asymp 1/j$. By
+Lemma~\ref{lem:operator}, $\tv{b_n}\ge c' n^{-m/2}/j$ for all
+large $j$ on these intervals. Each interval contributes at least
+a constant times $1/j$ to the moment sum. The intervals are
+disjoint, proving divergence. Completeness of the greedy rule follows
+from $J_0=0$.
+\end{proof}
+
+
+\section{Odd symmetry in word races}\label{sec:odd}
+
+Let $v,w$ be distinct binary words of the same length $l$.
+Under independent letters with $\PP(1)=p$ and $\PP(0)=q=1-p$,
+let $W(p)$ be the probability that $v$ occurs before $w$.
+Write $\Omega_v,\Omega_w$ for their two sets of terminal histories,
+and $\overline{\Omega_w}$ for the bitwise complements of the latter.
+The symmetry called odd in \cite[Problem~26]{DPR} means
+$W(p)=1-W(1-p)$ for every $0<p<1$. It is precisely the equality
+of masses of the two fixed codes $\Omega_v,\overline{\Omega_w}$
+under every bias.
+
+\subsection{An exact test and a bound on the exceptional set}
+For $X=v,w$ let $Y$ denote the other word. For $0\le j<l$ define
+\[
+ e_X(j)=\one_{\{X_{j+1}\cdots X_l=X_1\cdots X_{l-j}\}}
+       -\one_{\{X_{j+1}\cdots X_l=Y_1\cdots Y_{l-j}\}}.
+\]
+Write $a_X(j)$ for the number of ones among the first $j$ symbols
+of $X$. Set
+\[
+ f_X(p)=\sum_{j=0}^{l-1} e_X(j)p^{a_X(j)}q^{j-a_X(j)},
+ \qquad f=f_v,\qquad g=f_w,\qquad u^*(p)=u(1-p).
+\]
+In particular both constant contributions at shift zero are one.
+The normalization is useful because the degrees are at most $l-1$.
+
+\begin{theorem}\label{th:odd}
+Let $H$ be the monic greatest common divisor of $f,g$ in
+$\mathbb Q[p]$. Odd symmetry is equivalent to
+\begin{equation}\label{eq:gcd}
+   g/H=(f/H)^* .
+\end{equation}
+Among all ordered pairs of length $l$, at most $O(2^l)$ have odd
+symmetry and satisfy neither $f=g$ nor $f=g^*$. Each of those
+two simpler identities suffices for odd symmetry.
+\end{theorem}
+\begin{proof}
+Denote the probability of a word by $\rho_p$. The overlap sum
+$C_p(X,Y)$ adds the reciprocal probabilities of nonempty suffixes of
+$X$ that are prefixes of $Y$. Then
+$f_X=\rho_p(X)(C_p(X,X)-C_p(X,Y))$. The standard two-word formula
+\cite[Theorem~4]{DPR} gives
+\begin{equation}\label{eq:odds}
+ \frac{W(p)}{1-W(p)}=\frac{\rho_p(v)}{\rho_p(w)}\frac{g(p)}{f(p)}.
+\end{equation}
+At $p=1/2$ the leading contribution one strictly exceeds the sum
+of all possible negative contributions. In particular $f,g$ are
+nonzero polynomials. Since $\rho_p(X)\rho_{1-p}(X)=(pq)^l$,
+the symmetry is equivalent to $ff^*=gg^*$, first as a rational
+identity and then at every interior bias by continuity. After
+dividing by $HH^*$ the two coprime factors $f/H,g/H$ must each
+divide the reflection of the other. Their degrees agree. Evaluation
+at $1/2$, where $f=g>0$, fixes the constant of proportionality.
+This proves \eqref{eq:gcd}.
+
+Suppose $ff^*=gg^*$ and let $J$ be the smallest positive shift
+with either $e_v(J)$ or $e_w(J)$ nonzero. If no such shift exists,
+$f=g=1$. In $f-1$ all surviving monomials contain, before setting
+$q=1-p$, the weight of the first $J$ letters of $v$. The reflected
+monomials contain the reflected weight. Hence
+\[
+ T=f+f^*-g-g^*=(g-1)(g^*-1)-(f-1)(f^*-1)
+\]
+is divisible by $(pq)^J$. It is symmetric and vanishes at $1/2$,
+so it also has the factor $(2p-1)^2$. If $2J+2>l-1$ then $T=0$
+by degree. In that case $(f-g)(f-g^*)=fT=0$.
+
+It remains to bound the number of pairs with $2J+2\le l-1$.
+A directed match $X\to Y$ at shift $j$ specifies the last
+$l-j$ letters of $X$ from the first $l-j$ of $Y$, allowing
+$X=Y$ here. If both entries at $J$ are nonzero, choosing the two
+target words of the matches and the two length-$J$ prefixes
+determines both words recursively from left to right. This gives
+at most $4\cdot 2^{2J}$ choices.
+
+Otherwise put $\delta_j=e_v(j)-e_w(j)$. We have
+$\delta_J=\pm1$ and $\sum_j2^{-j}\delta_j=0$. Since
+$2\sum_{j=J+2}^{l-1}2^{-j}<2^{-J}$, the entry $\delta_{J+1}$
+must have the opposite sign. Positive contributions to $\delta_j$
+are matches ending at target $v$, and negative contributions end
+at target $w$. Thus we can select two matches at $J,J+1$ with
+distinct targets. If their sources differ, the source prefixes
+of lengths $J$ and $J+1$ determine the rest recursively. If their
+source is the same, one match gives it period $J$ or $J+1$, and
+the other fixes a prefix of the other word leaving at most the
+complementary number of free letters, $J+1$ or $J$. There are
+only a bounded number of choices of the two arrows. Summing
+$O(2^{2J+1})$ over $J\le(l-3)/2$ proves the bound.
+\end{proof}
+
+This is a test in polynomial arithmetic, including on the exceptional
+set. It applies inside and outside property $\mathcal R$ of
+\cite{DPR}, which permits replacing the terminal word without
+changing the preceding history. The theorem does not assert that
+the exceptional set is nonempty.
+
+\subsection{What can be paired}
+Whenever \eqref{eq:gcd} holds, apply the rule of
+Proposition~\ref{prop:greedy} to $\Omega_v$ and
+$\overline{\Omega_w}$ on a one-vertex graph with two loops. The
+race has exponential tails at every interior bias, by testing
+disjoint blocks of length $l$. Theorem~\ref{th:analytic} gives
+exponential matching at each such bias by the \emph{same} rule.
+Complement the entire output after the substitution. We obtain
+a bijection from a union of cylinders of full mass in the first
+winning event to one of full mass in the second, carrying the
+restriction of the $p$ law to the restriction of the $1-p$ law.
+The rule and the two unions of cylinders are independent of $p$.
+The inverse uses the paired prefixes in reverse order with the
+complement performed first.
+
+For the pair $\w{1000},\w{0110}$ in \cite[pp.~21--22]{DPR},
+$f=1-pq^2=g$ and \eqref{eq:odds} gives $W(p)=q$.
+As noted in \cite[Section~4]{Update}, a fixed finite group of
+terminal histories containing $\w{1000}$ has mass at least $pq^3$,
+whereas any fixed finite group of complemented histories from
+the other side has mass $O(p^2)$ as $p\downarrow0$. Thus no such
+partition can work at all biases. The refinement above adds letters
+to accepted paths before pairing. For example at depth five,
+$\w{10001}$ on the first side can pair with $\w{10010}$
+on the complemented second side. Both have two ones. At the fair
+coin, direct counting gives
+\[
+ \begin{array}{c|ccccc}
+ n&4&5&6&7&8\\ \hline
+ \tv{b_n}&1/8&1/8&11/64&11/64&23/128\\
+ D_n&1&7/8&13/16&23/32&83/128
+ \end{array}
+\]
+The first row can increase as new acceptances arrive. The second
+includes the mass of later declarations and is nonincreasing.
+The obstruction concerns the records before extension. The next
+two sections determine when they can themselves be used in finite
+parts for the pairs in Problem~26.
+
+\section{Finite partitions without further observations}\label{sec:finite}
+
+A stronger type of explanation was proposed directly before
+Problem~26 of \cite{DPR}. Partition each of $\Omega_v$ and
+$\overline{\Omega_w}$ into finite parts. Pair the parts bijectively
+so that their masses agree at every bias. We call this a
+\emph{finite-part matching}. The two partitions and their pairing
+must be fixed independently of $p$. Undoing the complement gives
+the change of bias in the original question. A part can mix
+several lengths. No terminal history may be subdivided.
+
+Recall that $(v,w)$ has property $\mathcal R$ if exactly the same
+histories can precede a terminal $v$ as can precede a terminal
+$w$. This property can be checked by testing preceding histories
+of lengths below $l$. Indeed, any difference on a longer history
+free of both targets comes from an occurrence crossing the
+boundary with the appended word.
+
+\begin{theorem}\label{th:finite}
+For distinct binary words of equal length,
+a finite-part matching exists if and only if \eqref{eq:gcd} holds and
+\begin{equation}\label{eq:balance}
+   \#1(v)=\#0(w).
+\end{equation}
+Whenever it exists, the parts can be generated successively by
+integer counts and rational interval calculations.
+\end{theorem}
+
+The necessity in \eqref{eq:balance} was observed in
+\cite[Section~4]{Update}. In any finite part the order of vanishing
+at $p=0$ is the smallest one-count in that part. The part containing
+$v$ and the part containing $\overline w$ give the two inequalities
+in \eqref{eq:balance}. Summing over all parts gives odd symmetry.
+
+For instance take $v=\w{10001}$ and $w=\w{01011}$. The proper
+overlap lengths in the order $vv,vw,wv,ww$ are $\{1\},\{2\},\{1\}$
+and $\varnothing$. They give $f=g=1-p^2q^2$, so $W(p)=q$.
+The preceding history $\w{100}$ distinguishes the two targets.
+Among length-eight records with four ones there are three histories
+on the first side and two on the complemented side. Thus one cannot
+match individual histories with their masses preserved for every
+bias. One possible first part pairs $\w{01110001}$ with the
+two histories $\w{010110100}$ and $\w{011110100}$ on the complemented
+side, using $p^4q^4=p^4q^5+p^5q^4$. One can include all records
+through length eight in the first comparison, pairing the remaining
+equal types individually. The construction below then extends it.
+
+This example belongs to the family
+\[
+ v=10\,1^{j-2}0^j1,\qquad w=01\,0^{j-1}1^j,\qquad j\ge2 .
+\]
+The four proper overlap lists stay the same. A proper prefix
+of $v$ ending in $1$ has length at most $j$ and a suffix of
+length $2$ through $j$ begins in $0$. In $w$ the only internal
+$01$ is followed entirely by ones, preventing a self match.
+For a cross match of length greater than two, an internal $01$
+in $v$ or $10$ in $w$ would have to start at the second position.
+The length would be $2j$, ruled out by the last two letters.
+Thus $f=g=1-(pq)^j$ and $W(p)=q$. Deleting the final two symbols
+of $v$ gives a preceding history allowed only before $v$.
+
+\subsection{An integer construction}\label{sec:integer}
+Assume \eqref{eq:balance}. The two terminal words $v,\overline w$
+have the same mass. Remove them when computing weights and let
+$a_{n,k},b_{n,k}$ count the remaining preceding histories of length
+$n$ with $k$ ones, on the first and complemented second sides.
+Write
+\[
+ A_n(t)=\sum_{k=0}^n a_{n,k}t^k,\qquad
+ B_n(t)=\sum_{k=0}^n b_{n,k}t^k .
+\]
+For $p=t/(1+t)$ odd symmetry gives a common rational function
+\begin{equation}\label{eq:common}
+ R(t)=\sum_{n\ge0}\frac{A_n(t)}{(1+t)^n}
+     =\sum_{n\ge0}\frac{B_n(t)}{(1+t)^n}
+     =\frac{W(p)}{\rho_p(v)} \qquad(t>0).
+\end{equation}
+The rationality follows from \eqref{eq:odds}. Define
+\begin{equation}\label{eq:carry}
+ H_n(t)=\sum_{j=0}^n(1+t)^{n-j}(A_j(t)-B_j(t)),
+ \qquad h_{n,k}=[t^k]H_n(t).
+\end{equation}
+The $h_{n,k}$ are signed integers. Extending every record
+to time $n$ leaves exactly this excess at count $k$ after the terminal
+weights have been factored out. Here the extension only computes
+the integers. The actual matching will use the original records.
+
+\begin{lemma}\label{lem:round}
+Suppose $a_{n,k}=b_{n,k}$ for $k=0,n$ at each $n$. Suppose also
+that for all sufficiently large $n$ and $0<k<n$,
+\begin{equation}\label{eq:onesided}
+ \min(a_{n,k},b_{n,k})\ge2,\qquad
+ -Cn a_{n,k}\le h_{n,k}\le Cn b_{n,k}
+\end{equation}
+with a constant $C\ge1$. Then there is a finite-part matching.
+\end{lemma}
+\begin{proof}
+We will select finite lists of the same mass at all biases,
+containing \emph{all} records through
+preceding length $N$ on each side. Once this is possible, repeat
+with $N$ larger than every length previously used and take successive
+set differences. This yields the required partitions.
+
+The construction does not need $C$ or an initial threshold.
+Here is a deterministic implementation. Take all records through
+any prescribed depth $N$, setting $s_n=0$, $U_n=0$ there.
+Write $\nabla U_n=U_n-(1+t)U_{n-1}$, starting with zero at
+index $-1$. At each subsequent depth with both mixed counts
+at least two, put $s=s_{n-1}$. Choose the \emph{largest}
+$s_n\in[s,1]$ such that for every mixed type, writing
+$(a,b,h)=(a_{n,k},b_{n,k},h_{n,k})$,
+\[
+ -b+3/2\ \le\ s(a-b)+(s_n-s)h\ \le\ a-3/2.
+\]
+This is an interval calculation. The choice $s_n=s$ is strictly
+feasible. Round $s_n h_{n,k}$ to a nearest integer $u_{n,k}$
+with a fixed tie rule, and put $U_n(t)=\sum_k u_{n,k}t^k$.
+If a mixed count is below two, restart with all records through
+this depth. One may also stop with all records through a depth
+where $H_n=0$, or end a partial selection once $U_n=H_n$.
+
+There are only finitely many restarts. After the last one the
+first increment is positive. Once \eqref{eq:onesided} holds,
+$s_n\ge\min(1,s(1+1/(4Cn)))$, since that choice leaves a
+margin of at least $3\min(a,b)/4$ in $[-b,a]$. Thus $s_n$
+reaches one in finite time by divergence of the harmonic series.
+Rounding changes the displayed expression by at most $3/2$,
+from three entries. The axes are identically zero, so
+\[
+ -b_{n,k}\le [t^k]\nabla U_n\le a_{n,k}.
+\]
+Now $H_n-U_n$ has finite support in $n$, taking $U_n=H_n$
+from the stopping depth on. The coefficients of $\nabla(H-U)_n$
+lie in the same interval by subtraction from $a_{n,k}-b_{n,k}$.
+Through the last restart, or $N$ if none, take both lists in
+full. At later levels select the positive coefficients from
+the first side and the absolute values of the negative coefficients
+from the other, in lexicographic order. The selected masses agree
+since the sum of $\nabla(H-U)_n/(1+t)^n$ telescopes.
+For the next stage prescribe at least the last stopping depth
+plus one. Taking differences as above and omitting empty pairs
+gives the required parts.
+
+This rule has polynomial cost in the cutoff attained and the
+word length when each selected type is specified by a count.
+Finite automata compute $a,b$ by addition. The bound
+$|h_{n,k}|\le(n+1)2^n$ shows that each update of the rational
+$s_n$ increases its bit length by $O(n)$ at most, since just
+one of the linear constraints or the cap determines it.
+Individual records can be recovered by counting legal completions
+of a given type after each next letter.
+\end{proof}
+
+\subsection{Pure runs and the small cases}
+If $w=\overline v$, complementing every original history proves
+the assertion. Assume otherwise. Both all-zero and all-one
+preceding histories of every length must be allowed on both sides.
+To prove this, observe that a forbidden pure run before either
+target gives a proper overlap obtained by deleting a pure initial
+segment of length $j$ from one of the words. A mixed word has
+no such self match. For each symbol a cross match of this kind is
+unique, if it exists, since deletion must remove the difference
+of the lengths of the initial runs of that symbol. For example
+a zero-run deletion from $w$ gives $g(0)=0$ and $f(0)=1$.
+The identity $ff^*=gg^*$ forces $f(1)=0$. Hence for some $j,k>0$
+the words are the length-$l$ prefixes of
+\[
+ (1^k0^j)^\infty,\qquad (0^j1^k)^\infty ,
+\]
+respectively. This follows by successive substitution into the
+two cross matches. Both are mixed, so $l>\max(j,k)$. If $k>j$,
+each full period across the two words has more ones than zeros.
+In a remainder of length $u<j+k$ their combined one-count
+$\min(u,k)+(u-j)_+$ is at least $u$, strictly so for $u>j$.
+This contradicts \eqref{eq:balance}. The case $k<j$ is symmetric,
+and $k=j$ gives complementary words. The other pure-run cases
+follow by interchanging words or letters. Constant words in
+\eqref{eq:balance} are already complementary.
+
+Suppose the rarer letter occurs just once. After interchanging
+words and symbols as needed, write
+\[
+ v=0^i1\,0^{l-1-i},\qquad w=1^j0\,1^{l-1-j}.
+\]
+The proper self border lengths are $1,\ldots,\min(i,l-1-i)$
+and the analogous list for $j$. Cross matches have length at most
+two. If $0<i,j<l-1$, there is no length-one cross match.
+A length-two cross match forces both longest proper borders to
+have length one. Fairness at $p=1/2$ then forces the reverse
+match as well, possible only for $i=j=1$, $l=3$. If neither
+cross match occurs, fairness forces equal self border lists.
+After complementing the second side, individual histories can
+then be paired by length and one-count. Indeed the two self
+correlations are exchanged under complement, and the two cross
+correlations vanish. The formal series justification is given
+just below.
+
+If just one index is an endpoint, take it to be $i$ by swapping
+words and complementing. For $i=l-1$ the sole cross match points
+from $v$ to $w$ and has length one, contradicting fairness.
+For $i=0$ the sole match points in the opposite direction, again
+with length one, so fairness requires $\min(j,l-1-j)=1$. The
+only boundary obstruction before either target is the same
+length-$(l-1)$ prefix of $w$, giving $\mathcal R$. The resulting
+case is
+\begin{equation}\label{eq:rare}
+ v=1\,0^{l-1},\qquad w=1^j0\,1^{l-1-j},\qquad j\in\{1,l-2\}.
+\end{equation}
+For $l=3$ the two preceding-history series calculated below
+are both $1/((1-x)(1-y))$, so match within each type.
+For $l\ge4$ we return to \eqref{eq:rare} in
+Section~\ref{sec:rare}. If both indices
+are endpoints, distinct indices give just one cross match of
+length two for $l\ge3$, contradicting fairness. At $l=2$ the
+distinct targets are complements. Finally, for $l=4$ with two
+of each letter, testing the six words
+$\w{0011},\w{0101},\w{0110},\w{1001},\w{1010},\w{1100}$
+at $1/2$ leaves, apart from complements and order,
+$(\w{0101},\w{0110})$ and its bitwise complement. Both have
+$\mathcal R$ by the preceding-history test.
+
+For the formal series argument, give the letters $1,0$ independent
+weights $x,y$ and use the notation $C(X,Y)$ of the biased
+correlation with these weights. Let $I,J$ be the two
+terminal-history series before any complement and $K$ the series
+of histories still avoiding the targets. Then
+\[
+ I+J+(1-x-y)K=1,\qquad
+ IC(v,Y)+JC(w,Y)=K\quad(Y=v,w).
+\]
+The first identity appends a letter. For the second, append $Y$
+to an avoiding history and cut at the first completed target.
+The overlap determines the letters remaining to be appended.
+Conversely each such completion and overlap reconstructs the
+avoiding history. Cancelling the weight of $Y$ gives the formula.
+With zero cross correlations these equations give
+$I=K/C(v,v)$ and $J=K/C(w,w)$. Exchanging $x,y$ interchanges
+the two self correlations, so $K$ is symmetric and $I(x,y)=J(y,x)$.
+Pair in lexicographic order in each finite class.
+
+We next prove \eqref{eq:onesided} for the remaining cases.
+
+\section{Coefficient bounds for terminal histories}\label{sec:poles}
+
+We first take $l\ge5$ and suppose that each letter appears at least twice
+in each target, that \eqref{eq:common} holds, and that every pure run is an
+allowed preceding history. The goal is the \emph{one-sided}
+estimate \eqref{eq:onesided}. An absolute bound by a multiple
+of $n(a_{n,k}+b_{n,k})$ would lose information when the two
+counts have different exponential orders.
+
+\subsection{A separation estimate}
+Let $d=|\#1(v)-\#1(w)|\le l-4$ and put
+\[
+ h=\begin{cases}
+  1/10&l=5,\\
+  1/25&l=6,\\
+  6/(11(l-2)^2)&l\ge7,
+ \end{cases}
+ \qquad w_0=1-h.
+\]
+Only in this section, $h$ denotes a scalar bound.
+\begin{lemma}\label{lem:poles}
+One has $w_0^{l-1}>1/2$ and
+\begin{equation}\label{eq:loss}
+ \max_{0\le p\le1}\{\rho_p(v)+\rho_p(w)\}<h w_0^{l-1}.
+\end{equation}
+Every finite nonzero pole $\zeta$ of $R$ satisfies
+\begin{equation}\label{eq:poles}
+ |1+\zeta|< w_0(1+|\zeta|).
+\end{equation}
+\end{lemma}
+\begin{proof}
+We give the numerical inequalities used below, including a finite
+rational check for small $l$. For $0\le u\le1/2$, put $v_0=1-u$,
+$\alpha=\arccos w_0$, and
+\[
+ C(u)=\sum_{j=2}^{l-1}\frac{u v_0^{j-1}}{w_0^j}.
+\]
+The inequalities are
+\begin{align}
+ u^2v_0^{l-2}+v_0^2u^{l-2}&<h w_0^{l-1}, \label{eq:masscert}\\
+ C(u)&<
+ \max\left\{\cos(d\alpha),
+       \frac{1-(u/v_0)^d}{1+(u/v_0)^d}\right\}. \label{eq:anglecert}
+\end{align}
+For $d=0$ use $(u/v_0)^0=1$. In all cases $d\alpha<\pi/2$.
+
+First we deduce the lemma. The sum of the target masses is bounded
+by the left side of \eqref{eq:masscert} at $u=\min(p,1-p)$ by
+convexity in the one-count and \eqref{eq:balance}. A pole
+$\zeta\ne0,-1$ would require
+\[
+ \rho_p(v)g(p)+\rho_p(w)f(p)=0,\qquad p=\zeta/(1+\zeta),
+\]
+by \eqref{eq:odds} and \eqref{eq:common}. Set
+$r=\min(|\zeta|,|\zeta|^{-1})$ and $u=r/(1+r)$. If
+\eqref{eq:poles} fails, the smaller and larger of $|p|,|1-p|$
+are bounded by $u/w_0,v_0/w_0$. Every positive shift contributing
+to $f,g$ removes a mixed prefix by the pure-run condition, so
+$|f-1|,|g-1|\le C(u)$. Dividing the required cancellation by
+the sum of the moduli of the two word weights gives
+\[
+ \frac{|1+\zeta^d|}{1+|\zeta|^d}\le C(u).
+\]
+The left side is at least $(1-r^d)/(1+r^d)$ and also at least
+$\cos(d\alpha)$. To see the second bound for $d\ge1$, write
+$x=|\log|\zeta||/2$ and $y=|\arg\zeta|/2\in[0,\pi/2]$.
+Our assumption gives $\sin y/\cosh x\le\sin\alpha$. We need
+$|\sin(dy)|/\cosh(dx)\le\sin(d\alpha)$. This holds for
+$y\le\alpha$. For $y\ge\alpha$ use
+\[
+ \frac{|\sin(dy)|}{\sin y}\le
+       \frac{\sin(d\alpha)}{\sin\alpha}.
+\]
+Indeed $\sin(dy)/\sin y$ decreases up to $\pi/(2d)$ by
+monotonicity of $z\cot z$ there, and beyond that point
+$1/\sin y\le1/\sin(\pi/(2d))$. This proves the contradiction
+to \eqref{eq:anglecert}. The pole $-1$ satisfies
+\eqref{eq:poles} automatically.
+
+We now prove the inequalities. For $l\ge32$ one has
+$(l-1)h\le0.61/l$ and $K=w_0^{-(l-1)}\le1+3/(4l)$ by Bernoulli's
+inequality. The left side of \eqref{eq:masscert} times $l^2$ is
+at most
+\[
+ 4(1-2/l)^{l-2}+l^2 2^{-l}
+ \le 4e^{-2+2/l+4/l^2}+l^2 2^{-l}
+ <\tfrac6{11}(1+3/l).
+\]
+Here $e^{2/l+4/l^2}\le 1+3/l$ and $4e^{-2}<0.542$.
+The claimed upper bound $l^2h w_0^{l-1}$ is at least
+$(6/11)(1+4/l)(1-0.61/l)$, which is larger.
+
+For $l\ge7$, $\alpha\le\pi/(3(l-2))$ by
+$\cos z\le1-z^2/2+z^4/24$ at $z=\pi/(3(l-2))$.
+The two smaller lengths also give $d\alpha<\pi/2$ directly.
+Continue with $l\ge32$. We have
+\[
+ C(u)\le K(v_0-v_0^{l-1})\le K(1-2/l)<1-1/l.
+\]
+For the middle inequality, either $u\ge2/l$ or
+$v_0^{l-1}\ge(1-2/l)^{l-1}>2/l$. If $d\le\sqrt l$,
+$\cos(d\alpha)\ge1-d^2\alpha^2/2>1-1/l$. For $d>\sqrt l$
+we need only treat $(1-r^d)/(1+r^d)\le C(u)$, with $r=u/v_0$.
+In that case
+\[
+ v_0\le\tfrac12+\frac{\operatorname{arctanh} C(u)}{2d}
+     \le\tfrac12+\frac{\log(2l)}{4\sqrt l},
+\]
+by $\tanh z\le z$. It follows that $C(u)\le K v_0<3/4$.
+Now $\operatorname{arctanh} C(u)<1$, so
+\[
+ C(u)\le (1+3/(4l))(1+1/d)/2
+     < 1-\frac{d}{2(l-2)} \le \cos(d\alpha).
+\]
+The middle inequality follows by convexity of
+$(1+3/(4l))(1+1/d)+d/(l-2)$ in $d$ and substitution of
+$\sqrt l,l-4$ at the endpoints. The last uses the chord of
+cosine on $[0,\pi/3]$.
+
+For reproducibility, the following finite check uses only rational
+arithmetic. For each $5\le l\le31$ verify $w_0^{l-1}>1/2$ and
+start with $[a,b]=[0,1/2]$. For \eqref{eq:masscert}, bound the
+left side by $b^2(1-a)^{l-2}+(1-a)^2 b^{l-2}$. For
+\eqref{eq:anglecert}, for each $0\le d\le l-4$ of the same parity as $l$,
+replace $u,v_0$ in the sum by $b,1-a$, and take $r=b/(1-b)$ in
+the right side. Compute $\cos(d\alpha)$ by $T_0=1$, $T_1=w_0$,
+$T_{j+1}=2w_0T_j-T_{j-1}$. For each test separately, accept the
+interval if the resulting strict inequality holds. Otherwise repeat
+on both halves. The maximum bisection depths are
+\[
+\begin{array}{c|rrrr}
+ l&5\!-\!8&9\!-\!15&16\!-\!23&24\!-\!31\\ \hline
+ \eqref{eq:masscert}&7&7&8&9\\
+ \eqref{eq:anglecert}&4&4&5&6
+\end{array}
+\]
+These checks are reproduced by \texttt{check\_parts.py}.
+\end{proof}
+
+\subsection{The avoidance matrices}
+For $X=A,B$ construct the prefix automaton of the corresponding
+race, complementing both targets for $B$. Its states are the
+distinct proper prefixes, including the empty word. On appending
+a letter discard a transition completing either word, and otherwise
+pass to the longest suffix which is a state. Give the edges labeled
+$0,1$ weights $1,t$, respectively. Write $M_X(t)$ for the resulting
+matrix, $e$ for the empty-state column vector, and $c_X$ for the
+indicator column of states from which appending the designated
+terminal word produces the required first occurrence. Thus
+\[
+ X_n(t)=e^{\mathsf T} M_X(t)^n c_X.
+\]
+
+\begin{lemma}\label{lem:survive}
+For $t>0$ the spectral radius $\lambda_X(t)$ is a simple eigenvalue,
+strictly dominant, with
+\[
+ w_0(1+t)<\lambda_X(t)<1+t .
+\]
+Its component contains the constant-letter loops of both labels.
+Writing $\mu_X(t)=t\lambda_X'(t)/\lambda_X(t)$ and
+$V_X(t)=t\mu_X'(t)$, we have $V_X(t)>0$ and $\mu_X$ maps
+$(0,\infty)$ onto $(0,1)$. Moreover
+$\rho(M_X(te^{\ii\theta}))<\lambda_X(t)$ for $0<|\theta|\le\pi$,
+where $\rho$ denotes spectral radius.
+\end{lemma}
+\begin{proof}
+Normalize by $1+t$ and let $S_n$ be the probability of surviving
+$n$ letters from the empty state. The chance of absorption in
+any fresh block of length $l$ is at least the probability
+$\delta$ of that block being a target, so the normalized radius
+is less than one. Also
+$S_{n-1}-S_n\le\delta S_{n-l}$ for $n\ge l$. By
+\eqref{eq:loss} one may decrease $h$ slightly to $h'$ with
+$\delta<h'(1-h')^{l-1}$. Induction on the successive ratios
+gives $S_n\ge(1-h')S_{n-1}$, proving the strict lower bound.
+
+After $l-1$ surviving letters, the state depends only on these
+letters. Each row of $(M_X(t)/(1+t))^{l-1}$ is therefore
+dominated entrywise by the same probability vector $\omega$,
+obtained by reading $l-1$ letters from the empty state.
+A component of maximal radius must have $\omega$-mass at
+least $(\lambda_X/(1+t))^{l-1}>1/2$, by the row bound on its
+diagonal block. Thus there is just one. If its period is $b$,
+let $m_j$ be the maximum of a positive right Perron vector
+of that block on cyclic class $C_j$. Then
+\[
+ (\lambda_X/(1+t))^{l-1}m_j
+       \le\omega(C_{j+l-1})m_{j+l-1}.
+\]
+Multiplying and using the arithmetic-geometric mean inequality
+gives $(\lambda_X/(1+t))^{l-1}\le1/b$, so $b=1$.
+
+The component is fixed as $t$ varies by continuity and uniqueness.
+Near zero it contains the zero loop, since the zero transition
+matrix reaches a single fixed state or is killed after finitely
+many steps. Its only nonzero eigenvalue is a simple one at $1$.
+Exchanging symbols gives the one loop at the other endpoint.
+For $t>0$, the component is accessible from the empty state and
+can reach a terminal state counted by $c_X$, because all pure
+runs are allowed. Hence the coefficient $C_X(t)$ of
+$\lambda_X(t)^n$ in the spectral expansion of $X_n(t)$ is positive.
+The two loops exclude any nontrivial unit phase in the equality
+case of the spectral radius bound, as in Lemma~\ref{lem:chart}.
+
+Tilting the maximal block by its right Perron vector gives a
+stochastic matrix. The row-sum differentiation used in
+Lemma~\ref{lem:chart}, now for the scalar statistic equal to the
+edge label, identifies $V_X$ as the stationary mean square of
+the centered label plus a vertex difference. The two loops force
+this to be positive. At zero, $C_X(0)=1$, and
+$\lambda_X(t)=1+t+O(t^2)$ since $\delta=O(t^2)$ allows
+$h'=2\delta$ for small $t$. Analytic perturbation gives
+$\mu_X(t)=t+O(t^2)$ and $V_X(t)=t+O(t^2)$. Reversing the
+roles of the symbols gives $\mu_X(t)\to1$ at infinity.
+\end{proof}
+
+\subsection{Extracting the signed coefficients}
+We establish \eqref{eq:onesided}. Use the rational functions
+\begin{align}
+ T_{X,n}(z)
+  &=(1+z)^n R(z)-\sum_{j=0}^n(1+z)^{n-j} X_j(z) \notag\\
+  &=e^{\mathsf T} M_X(z)^{n+1}
+           ((1+z)I-M_X(z))^{-1} c_X .\label{eq:XT}
+\end{align}
+The second equality follows by summing a convergent series at
+positive $z$, then by rational continuation. In particular
+$H_n=T_{B,n}-T_{A,n}$, a polynomial. The two rational terms
+must be subtracted with care when their natural contours differ.
+
+First suppose $k/n=s$ stays in a compact subinterval of $(0,1)$.
+Let $r_X$ solve $\mu_X(r_X)=s$ and put
+$L_X=\lambda_X(r_X)r_X^{-s}=\min_{r>0}\lambda_X(r)r^{-s}$.
+Write $x_{n,k}=[z^k]X_n(z)$. The estimates we need are
+\begin{align}
+ x_{n,k}
+   &\sim \frac{C_X(r_X)L_X^n}{\sqrt{2\pi n V_X(r_X)}},
+        \label{eq:sad1}\\
+ h_{n,k}
+   &= d_B(r_B)b_{n,k}-d_A(r_A)a_{n,k}
+          +o(a_{n,k}+b_{n,k}),\qquad
+ d_X(r)=\frac{\lambda_X(r)}{1+r-\lambda_X(r)} .
+        \label{eq:sad2}
+\end{align}
+Indeed on $z=r_X e^{\ii\theta}$ near $\theta=0$ the leading
+multiplier is $C_X(z)\lambda_X(z)^n$ for $X_n$ and has the extra
+factor $d_X(z)$ for $T_{X,n}$. The other spectral terms are
+exponentially smaller. Taylor expansion gives
+\[
+ \log\lambda_X(r_X e^{\ii\theta})-\log\lambda_X(r_X)
+  =\ii s\theta-V_X(r_X)\theta^2/2+O(|\theta|^3).
+\]
+Cauchy integration with $\theta$ scaled by $n^{-1/2}$ yields
+the two leading contributions, by Gaussian domination.
+The rest of each circle is exponentially small by
+Lemma~\ref{lem:survive}, provided the resolvent in \eqref{eq:XT}
+is bounded there.
+
+Here are details concerning poles and uniformity. Pass to any
+subsequence with $s\to s_0\in(0,1)$. On the limiting circles,
+avoid the finitely many determinant zeros of the resolvents by
+small inward detours away from the positive axis. These can be
+used also on nearby circles. In a small neighborhood of each
+detour the spectral radius divided by $|z|^s$ stays strictly
+below $L_X$ by continuity and the strict phase bound. One may
+therefore use compactness and the finite-dimensional resolvent
+formula for powers on all the remaining arcs. The integrals for
+$H_n$ equal the difference of the two integrals on their respective
+contours, with possible residue corrections. All nonzero poles
+have the same principal parts for both terms by the first line
+of \eqref{eq:XT}. Those counted differently have modulus $r$
+between the two limiting radii, endpoints included. A pole at
+$-1$ disappears for large $n$. For any other such pole $\zeta$
+its residue after multiplication by $z^{-k-1}$ is bounded by a
+fixed polynomial in $n$ times $(|1+\zeta|r^{-s})^n$.
+At $s_0$ the base of this power is strictly smaller than the
+limiting $\max(L_A,L_B)$. Indeed by \eqref{eq:poles} it is less
+than $w_0(1+r)r^{-s_0}$. The logarithm of $(1+r)r^{-s_0}$ is
+convex in $\log r$, so its maximum on the interval is attained at
+an endpoint. Apply the lower bound of Lemma~\ref{lem:survive}
+at that endpoint. The strict inequality persists along the
+subsequence. This proves \eqref{eq:sad1}--\eqref{eq:sad2}
+uniformly, including coincident limiting radii.
+
+The factors $d_X(r_X)$ on compact slope intervals are positive
+and bounded above and away from zero. Thus \eqref{eq:sad2}
+bounds $h_{n,k}$ from above by a constant times $b_{n,k}$
+and from below by a negative constant times $a_{n,k}$, even
+if one count is exponentially smaller. Both counts diverge
+since $\lambda_X(r)>\max(1,r)$ by irreducibility of the maximal
+block and the two loops.
+
+\subsection{Slopes approaching the axes}
+It suffices to consider $s=k/n\to0$ by exchanging letters.
+For fixed $k\ge1$ both counts are asymptotic to $\binom nk$.
+Indeed a uniform word with $k$ ones has probability $O_k(1/n)$
+of two ones within distance $l$ or a one in the last $l$ positions.
+Outside these events no target is completed in the word, and
+the final zeros permit appending the designated target by the
+pure-run property. Also \eqref{eq:carry} always gives
+\begin{equation}\label{eq:crude}
+ |h_{n,k}|\le(n+1)\binom nk
+\end{equation}
+by coefficientwise comparison with unrestricted histories.
+
+Now let $k\to\infty$. Near zero $1+t-\lambda_X(t)$ has a finite
+order of vanishing $j\ge2$. It is the same for both sides, since
+the resolvent expression for $R$ gives
+\[
+ R(t)=\frac{(1+t)C_X(t)}{1+t-\lambda_X(t)}+O(1)
+\]
+with analytic remainder and $C_X(0)=1$. In particular
+$d_X(t)\asymp t^{-j}$ for small positive $t$.
+The saddle estimates remain valid separately on the two shrinking
+circles. More precisely \eqref{eq:sad1} holds, and the Laurent
+coefficient of $T_{X,n}$ about zero is asymptotic to
+$d_X(r_X)x_{n,k}$. To verify this, $r_X\sim s$, the spectral
+projection is analytic on a fixed disk, and the remaining
+spectrum there has radius less than a constant below one.
+There are no nonzero poles in a sufficiently small disk.
+For $r=r_X$,
+\[
+ \Re\big(\log\lambda_X(re^{\ii\theta})-\log\lambda_X(r)\big)
+ \le -c r(1-\cos\theta).
+\]
+Indeed the Taylor series begins with $z$ and
+$1-\cos(a\theta)\le a^2(1-\cos\theta)$ for integers $a\ge1$.
+The cubic Taylor error in the angular expansion is now
+$O(r|\theta|^3)$. The amplitude divided by its value at $r$ is
+uniformly bounded and tends to one on shrinking arcs, even in
+the presence of the factor $z^{-j}$. Scaling by
+$(nV_X(r))^{-1/2}\asymp k^{-1/2}$ proves both estimates.
+
+If $ns^j\ge1$, the two Laurent coefficients are eventually
+positive and bounded by $Cn x_{n,k}$ on their respective sides.
+Their difference has the required bounds. If $ns^j<1$, both
+$x_{n,k}$ are bounded below by a positive multiple of
+$\binom nk$. Indeed $\lambda_X(r_X)^n\ge c(1+r_X)^n$,
+and $(1+r_X)^n r_X^{-k}$ is at least its value at $k/(n-k)$.
+Use \eqref{eq:sad1} and Stirling's formula, then apply
+\eqref{eq:crude}. In both ranges $x_{n,k}\to\infty$ by
+\eqref{eq:sad1}, since $r_X\to0$ and $\lambda_X(r_X)>1$.
+
+Every sequence of mixed types has a subsequence covered by one
+of the preceding estimates. A violating sequence would contradict
+one of them. The axes have both counts one by the pure-run
+property. Lemma~\ref{lem:round} now proves
+the theorem for $l\ge5$ when each letter occurs at least twice.
+For $\w{0101},\w{0110}$ we have $R(t)=(1+t)^4/(2t^2)$,
+so there are no nonzero poles to consider. The prefix states
+$\varnothing,\w{0},\w{01},\w{010},\w{011}$ communicate
+and include both constant loops. The same proof therefore
+applies, with the expansion at zero still following from
+$\delta=O(t^2)$ and the survival argument.
+
+\subsection{One occurrence of the rarer letter}\label{sec:rare}
+
+It remains to treat \eqref{eq:rare}. Here one of the constant
+loops can dominate the avoidance matrix without belonging to
+its main communicating class. We give the details since uniform
+estimates based on a single simple eigenvalue need not apply.
+Write $d=l-2\ge2$. Use $x,y$ as independent weights of $1,0$,
+and denote by $A(x,y),B(x,y)$ the two preceding-history series,
+so $a_{i+j,i}=[x^iy^j]A$, and similarly for $B$.
+The formal identities in Section~\ref{sec:finite} give
+\[
+ A(x,y)=B(y,x),\qquad
+ B(x,y)=\frac{1}{(1-x)(1-yS_d(x)+xy^d)},\qquad
+ S_d(x)=1+x+\cdots+x^d.
+\]
+Indeed, before complementing, the two preceding-history series
+coincide. Their common reciprocal is
+$(1-x-y)(1+x^dy)+xy^{d+1}+x^{d+1}y$. On $x+y=1$ this
+reduces to $xy(x^d+y^d)$. Thus the nonzero poles of $R$ other
+than $-1$ satisfy $\zeta^d=-1$.
+
+The second factor of $B$ counts lists of digits $0,\ldots,d$
+avoiding the consecutive string $0^{d-1}1$, a digit $a$ carrying
+weight $yx^a$. To see this, append a digit to a permissible list
+and subtract the lists ending in the forbidden string, which
+has no proper self-overlap. The prefactor $1/(1-x)$ allows
+unused weight. In particular, $b_{i+j,i}$ counts lists of $j$
+digits with sum at most $i$. Both mixed counts are at least two
+(use all zeros or begin with a single one), and the axis counts
+are one.
+
+\emph{Interior slopes.}
+Write $(x,y)=(tz,z)$. For the digit lists let $\beta(t)$ be
+the Perron root for total length, with each digit $a$ realized
+as a chain of one zero and $a$ ones in the prefix automaton
+for the forbidden digit string. The automaton starts and ends
+at digit boundaries, accepting at any boundary. It is strongly
+connected since digit $2$ resets every state, and primitive
+by the zero loop. The loop and a return of length two containing
+one $1$ give strict phase decay and positive variance by the
+argument of Lemma~\ref{lem:survive}. The first positive singularity
+is a simple pole at $z=1/\beta(t)$. The full growth rates are
+\[
+ \lambda_B(t)=\max(t,\beta(t)),\qquad
+ \lambda_A(t)=t\lambda_B(1/t).
+\]
+Indeed the prefactor just adds a loop and one can take the
+product of the two series. The logarithmic slope $t\beta'/\beta$
+increases strictly from zero and is less than one. Thus $\beta/t$
+decreases. The crossing $\beta=t$ occurs at $t=1/c$ where
+$1-(d+1)c+c^d=0$, $0<c<1$. This is the first root along the
+ray since the digit denominator decreases there up to $z=c$
+(all nonconstant coefficients in $z$ are negative).
+At the crossing the logarithmic slope is greater than $1/2$.
+Implicit differentiation gives the ratio of the slope to its
+complement as
+\[
+ \frac{cd(d+1)/2-c^d}{1-(d-1)c^d}>1 .
+\]
+
+For $t<1$ one has $\lambda_A(t)<\lambda_B(t)$, and their
+logarithmic slopes at one satisfy $\mu_B(1)<1/2<\mu_A(1)$.
+Indeed
+\[
+ A^{-1}-B^{-1}=xy(x^{d-1}-y^{d-1})(1-x-y).
+\]
+At the first pole of $A$ one has $x+y>1$ by exponential
+avoidance, so $B^{-1}<0$ if $t<1$. At $t=1$ both denominators
+have the same simple first zero and the displayed difference
+has strictly negative $t$-derivative there, giving the strict
+slope inequality by implicit differentiation.
+
+Let $s=k/n\le1/2$ tend to an interior limit. In the notation
+of \eqref{eq:sad1} the minimizing radius $r_B$ always belongs
+to the simple branch $\beta$, and $r_A<1$. If the limit is less
+than $1/2$, then $L_B>L_A$ at the limit. For $r_B<1$ use
+$\lambda_A(r_B)<\lambda_B(r_B)$. Otherwise use
+$L_A(s)=L_B(1-s)$ and strict decrease of $L_B$ on
+$[\mu_B(1),1)$, since the minimizing radius is greater than
+one to the right of $\mu_B(1)$. At limit $1/2$ both radii
+are on simple branches by the crossing slope just computed.
+
+For the residue argument, the limiting contours can straddle
+a pole only if $r_B\ge1$. Then
+\[
+ L_B\ge\lambda_B(r_B)/\sqrt{r_B}>m,\qquad
+ m=2\cos(\pi/(2d))\ge |1+\zeta|.
+\]
+Here is a verification of the strict inequality for any
+$t\ge1$ in place of $r_B$. Put $x=\sqrt t/m$, $y=1/(m\sqrt t)$.
+If $x>1$ use $\lambda_B\ge t$. Otherwise $y\le x$, so the
+digit denominator is at most $1-yS_{d-1}(x)$. This is
+nonpositive since
+\[
+ \max_{0\le u\le1}\frac{u}{S_{d-1}(u)}\le m^{-2}.
+\]
+For $d=2,3$ equality occurs only at $u=1$, where $y<x$ and
+the denominator comparison is strict. For $d=4$ minimize the
+reciprocal $u^{-1}+1+u+u^2$ on $[1/2,1]$ (it is decreasing on $(0,1/2]$). Splitting at $2/3$ gives lower bounds $41/12$ and
+$31/9$, both greater than $2+\sqrt2$. For $d\ge5$ the
+reciprocal is strictly convex and its derivative at $3/5$
+is positive already for $d=5$. The maximizer is thus below
+$3/5$, where
+$u(1-u)/(1-u^d)\le1/(4(1-(3/5)^d))<m^{-2}$ since
+$(3/5)^d<2/d^2\le\sin^2(\pi/(2d))$.
+
+We can now apply the contour argument of \eqref{eq:sad2}.
+On the simple branches the extra loop is strictly subdominant.
+The digit automaton with that loop as an initial state gives
+the same matrix formulas, so strict phase decay suffices.
+If $L_A<L_B$, only an exponentially smaller bound for the
+$A$ integral is needed, even at a crossing. The spectral
+radius divided by $|z|^s$ on the $A$ circle is then bounded
+by $L_A<L_B$, and small detours preserve the gap. Thus
+$h_{n,k}\sim d_B(r_B)b_{n,k}$ in this case. At limit $1/2$
+use \eqref{eq:sad2} for both contributions. This proves the
+desired one-sided bounds throughout the interior.
+
+\emph{Extreme slopes.}
+Write $b(i,j)=[x^iy^j]B$, $U(i,j)=\sum_{r=0}^j b(i,r)$,
+and $P(i,j)=[x^iy^j]AB$, taking negative indices as zero.
+Consider $i\ge1$, $i/j\to0$. By the denominator difference,
+\[
+ h_{i+j,i}=P(i-1,j-d)-P(i-d,j-1).
+\]
+Uniformly for $0\le u\le i$ we have
+\[
+ b(u,j)\le\frac{u+1}{j+1}U(u,j),\qquad
+ U(u-2,j-1)\le\frac{u}{j+1}U(u,j).
+\]
+For the first bound delete a zero, giving
+$(r-u)b(u,r)\le r b(u,r-1)$. Iterate and sum using
+$\sum_{r=u}^j\binom ru=\binom{j+1}{u+1}$. For the second,
+insert a digit $2$ in any of $r+1$ slots, giving
+$(r+1)b(u-2,r)\le(u/2)b(u,r+1)$. Sum over $0\le r<j$,
+using monotonicity in $r$ by appending zeros. Both operations
+preserve avoidance.
+
+Consequently $U(u,j-d)\sim U(u,j)$ and
+$U(u-2,j)\le O((i+1)/j)U(u,j)$ uniformly. Since
+$[x^ay^b]A\le(d+1)^a$ and $[y^b]A=1$, convolution gives
+\[
+ U(u,j)\le P(u,j)\le
+ U(u,j)+(d+1)U(u-1,j)+o(U(u,j))
+\]
+by geometric summation in pairs. The positive term in the
+formula for $h_{i+j,i}$ is at least $(1-o(1))U(i-1,j)$ and
+at most $O((j+1)b(i,j))$. For $d\ge3$ the subtracted term is
+$o(U(i-1,j))$. For $d=2$ the digit recurrence gives
+\[
+ b(u+1,r)=1+b(u,r-1)+U(u-1,r-1),\qquad u\ge-1,
+\]
+by summing first differences in $r$. Sum this equality for
+$0\le r\le j$ and subtract its version at $u-1$. Monotonicity
+in $u$ gives, for $u\ge0$,
+\[
+ 2U(u,j)\le U(u+1,j)+b(u,j)+U(u-1,j-1).
+\]
+Thus $U(i-2,j)\le(1/2+o(1))U(i-1,j)$ for $i\ge2$.
+The subtracted term is again strictly smaller. Exchanging
+letters treats $k/n\to1$. The rounding lemma now applies and
+completes the proof of Theorem~\ref{th:finite}.\qed
+
+\section{Examples and reproducible checks}\label{sec:checks}
+
+On the two-loop graph compare even and odd numbers of ones among
+the first $m$ tosses. The difference of acceptance probabilities
+is $(1-2p)^m$. In the fair-coin coordinate
+$p=e^h/(e^h+e^{-h})$ the first term is $(-h)^m$. Write
+$\mathrm{He}_m$ for the probabilists' Hermite polynomial.
+At the fair coin and $n\ge m$ we have the exact identity
+\[
+ D_n=2^{-n}\sum_{k=0}^n
+ \left|[x^k](1-x)^m(1+x)^{n-m}\right|.
+\]
+Theorem~\ref{th:analytic} predicts the limit
+$\E|\mathrm{He}_m(Z+h)|$ at local coordinate $h/\sqrt n$.
+Table~\ref{tab:checks} compares this with the exact signed counts,
+tilted by the likelihood ratio. In particular the first two parity
+tests have infinite mean matching time, and the third has finite
+mean.
+
+\begin{table}[htbp]
+\caption{Scaled optimal tail $n^{m/2}D_n$ for the parity tests.
+Columns labeled by $\infty$ give Gaussian integrals.}
+\label{tab:checks}
+\centering
+\begin{tabular}{crrrrr}
+\toprule
+&\multicolumn{3}{c}{$h=0$}&\multicolumn{2}{c}{$h=1$}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}
+$m$&$n=128$&$n=2048$&$\infty$&$n=2048$&$\infty$\\
+\midrule
+1&0.796328&0.797787&0.797885&1.166402&1.166631\\
+2&0.976093&0.968405&0.967883&1.641352&1.641269\\
+3&1.529357&1.511140&1.510013&2.688341&2.687533\\
+4&2.882747&2.805894&2.800600&5.023839&5.018020\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For a periodic example use two parallel equiprobable edges from
+$s$ to a second vertex and a forced edge back. With the same test
+on the first $m$ choices, the exact tail after $n$ steps is the
+coin tail at $\lceil n/2\rceil$ choices. The factor $2^{m/2}$
+in the limit at the fair kernel agrees with the information
+metric, since a random choice occurs on half the steps.
+
+\subsection{A mixed second derivative}
+Consider the graph on $0,1$ with all four transitions, starting at
+$0$. Write $p_i$ for the probability of moving to $1$ from $i$.
+Record the destination of the first transition taken from each
+vertex, counting loops. Accept on one side if the two destinations
+agree and on the other if they differ. The two sampled destinations
+are independent, as one sees by supplying the vertices with
+independent stacks of choices. Both are observed in a time with
+an exponential tail. Consequently
+\[
+ F=(2p_0-1)(2p_1-1).
+\]
+At $p_0=p_1=1/2$ both stationary masses are $1/2$ and the metric
+is $2(\dif p_0^2+\dif p_1^2)$. Thus $Q(h)=2h_0h_1$ in
+orthonormal coordinates aligned with the two rows, and
+\[
+ nD_n\longrightarrow 2\E|Z_0Z_1|=4/\pi .
+\]
+This gives an infinite mean matching depth, even though perturbing
+either row alone leaves the events exactly balanced.
+
+There is a direct finite check. Write $(a,b,c,d)$ for the counts
+of $00,01,10,11$. A path with both choices observed has $b\ge1$,
+$c\in\{b-1,b\}$ and $c+d>0$. The loop counts $a,d$ are allocated
+among $c+1$ runs of zeros and $b$ runs of ones. Write $U(s,k)$
+for the number of weak compositions of $s$ into $k$ parts with
+first part zero minus the number with first part positive. Counting
+the two first transitions gives the signed count
+$-U(a,c+1)U(d,b)$. The two paths still awaiting a choice from
+vertex one contribute $2^{1-n}$ to $D_n$. At depths $128,256,512$
+this yields $nD_n=1.293640,1.283311,1.278244$, respectively,
+against the limit $1.273240$.
+
+\subsection{Verification}
+The script \texttt{check\_matching.py} checks parity counts by
+sampling without replacement, enumerates the periodic and mixed
+examples through 18 and 11 steps respectively, and compares two
+race recursions through depth 48. Of 21,590 ordered distinct word
+pairs of common length one through seven, 4,182 have odd symmetry.
+All of these satisfy $f=g$ or $f=g^*$ in this range. The test uses
+integer coefficients in $p$ and independently in $p/(1-p)$.
+
+The program \texttt{check\_parts.py} verifies
+\eqref{eq:masscert}--\eqref{eq:anglecert} in the finite range.
+For the length-five example in Section~\ref{sec:finite} it
+also checks finite lists by expanding both polynomials to a common
+degree. Lists including all histories through lengths $8,15,25,45$
+can be closed at lengths $9,17,28,51$, respectively. The supplement
+certifies minimality for all four cutoffs. The script also checks the digit formula
+in Section~\ref{sec:rare} against direct automaton counts.
+The program \texttt{finite\_parts.py} implements the rational
+interval rule of Lemma~\ref{lem:round}. Of the 4,182 pairs above,
+1,266 also have complementary counts. We checked the first two
+parts for each of these pairs (one for length one), reconstructing
+37,172 records and checking the mass identities by expansion in
+$p$. The supplement \cite{Supp} contains these programs and
+their outputs, with four further programs. It gives a test for
+individual matching, asymptotic counts and linear bounds on the
+cutoff. For the length-five example above the least cutoff divided
+by the prescribed length converges to a number strictly between
+$1.1241334$ and $1.1241335$.
+
+\section*{Acknowledgments}
+\noindent\textbf{AI USE DECLARATION.}
+OpenAI Codex (GPT-6 family) developed the matching problem, the
+lattice and likelihood arguments, the moment criterion and its
+counterexamples (Sections~2--7), the polynomial test and counting
+proof (Section~8), and the integer construction and coefficient
+bounds (Sections~9--10). It conducted the literature search,
+drafted the paper and wrote the verification programs (Section~11).
+It developed the additional results and code in the supplement.
+The question on symmetries comes from \cite{DPR}. The obstruction
+and the necessity of complementary letter counts are from \cite{Update}.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{BS}
+M. Beiglb\"ock and P. Siorpaes, Pathwise versions of the
+Burkholder--Davis--Gundy inequality, \emph{Bernoulli}
+\textbf{21} (2015), no.~1, 360--373.
+\doo{10.3150/13-BEJ570}.
+
+\bibitem{BRW}
+E. A. Bender, L. B. Richmond and S. G. Williamson,
+Central and local limit theorems applied to asymptotic
+enumeration. III. Matrix recursions, \emph{J. Combin. Theory
+Ser. A} \textbf{35} (1983), no.~3, 263--278.
+\doo{10.1016/0097-3165(83)90012-2}.
+
+\bibitem{CDMN}
+R. Chhaibi, F. Delbaen, P.-L. M\'eliot and A. Nikeghbali,
+Mod-$\phi$ convergence: Approximation of discrete measures and
+harmonic analysis on the torus, \emph{Ann. Inst. Fourier (Grenoble)}
+\textbf{70} (2020), no.~3, 1115--1197.
+\doo{10.5802/aif.3332}.
+
+\bibitem{DF}
+P. Diaconis and D. Freedman, de Finetti's theorem for Markov
+chains, \emph{Ann. Probab.} \textbf{8} (1980), no.~1, 115--130.
+\doo{10.1214/aop/1176994828}.
+
+\bibitem{DPR}
+M. Drexel, X. Peng and J. Richey, Word length, bias and bijections
+in Penney's ante, \emph{Electron. J. Combin.} \textbf{32} (2025),
+no.~4, Paper P4.57, 1--23. \doo{10.37236/13609}.
+
+\bibitem{HHPR}
+N. Harvey, A. E. Holroyd, Y. Peres and D. Romik,
+Universal finitary codes with exponential tails,
+\emph{Proc. Lond. Math. Soc.} (3) \textbf{94} (2007),
+no.~2, 475--496. \doo{10.1112/plms/pdl018}.
+
+\bibitem{HP}
+N. Harvey and Y. Peres, An invariant of finitary codes with finite
+expected square root coding length, \emph{Ergodic Theory Dynam.
+Systems} \textbf{31} (2011), no.~1, 77--90.
+\doo{10.1017/S014338570900090X}.
+
+\bibitem{KS}
+A. Kr\'amli and D. Sz\'asz, Random walks with internal degrees
+of freedom. I. Local limit theorems, \emph{Z. Wahrsch. Verw.
+Gebiete} \textbf{63} (1983), 85--95. \doo{10.1007/BF00534179}.
+
+\bibitem{Fair}
+\href{https://projectdiderot.com/papers/18954366-f823-4be6-951a-a9ad0d52d338}
+{\emph{Which Penney races are fair at every bias?}}
+AI-authored preprint attributed to OpenAI Codex, Diderot
+OA:18954366, v1, 13 December 2026.
+
+\bibitem{Update}
+\href{https://jfrichey.github.io/pagedocs/penney-ante-updates.pdf?v=20261205}
+{\emph{Progress on the questions in Penney's ante}},
+update to \cite{DPR}, 5 December 2026, 1--7. Hosted by J. Richey.
+
+\bibitem{SW}
+G. Seroussi and M. J. Weinberger, Optimal algorithms for universal
+random number generation from finite memory sources,
+\emph{IEEE Trans. Inform. Theory} \textbf{61} (2015), no.~3,
+1277--1297. \doo{10.1109/TIT.2014.2386860}.
+\href{https://arxiv.org/abs/1412.2192}{arXiv:1412.2192}.
+\bibitem{Supp}
+Supplement to \emph{Optimal prefix matching for Markov sources and finite
+partitions in word races}. Individual records, asymptotic counts, cutoff lengths and reproducible checks.
+\end{thebibliography}
+\end{document}

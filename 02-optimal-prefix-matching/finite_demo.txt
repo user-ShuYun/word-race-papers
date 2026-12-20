@@ -1,0 +1,8 @@
+10001 versus 01011: odd symmetry = True, complementary counts = True
+Part 1, through 8, closed by 9. Records: 15, 16. Polynomial verified.
+A: 10001 010001 110001 0010001 0110001 1010001 1110001 00010001 00110001 01010001 10010001 01110001 10110001 11010001 11110001
+B (complemented): 10100 010100 110100 0010100 0110100 1010100 1110100 00010100 00110100 01010100 10010100 10110100 11010100 11110100 010110100 011110100
+Part 2, through 10, closed by 11. Records: 45, 51. Polynomial verified.
+Part 3, through 12, closed by 14. Records: 166, 191. Polynomial verified.
+Part 4, through 15, closed by 17. Records: 1401, 1627. Polynomial verified.
+Part 5, through 18, closed by 20. Records: 9717, 11276. Polynomial verified.

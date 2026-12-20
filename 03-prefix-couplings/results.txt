@@ -1,0 +1,39 @@
+first_change
+  14 bits:   16384 strings,   16374 inverse checks, pending 10
+block_pair
+  18 bits:  262144 strings,  258088 inverse checks, pending 4056
+tangent_pair
+  12 bits:    4096 strings,    4026 inverse checks, pending 70
+unequal_time
+  12 bits:    4096 strings,    4094 inverse checks, pending 2
+All four unpruned transition checks passed through depth 80
+24 seeded prefix swaps checked through depth 25
+First-change identity: all 1 <= n <= 256, all types
+Mean additional bits: four rational checks, 4/7 at fairness
+  n, fair D/T, D/(nT) at p=1/2+1/n
+   16     6.0   0.20391087
+   64    22.0   0.17119678
+  128    43.0   0.16330392
+  256    86.0   0.16328239
+  tilted limit     0.16067126
+Block identity: all 1 <= n <= 144, all types
+Random-walk ratio: both residue classes for 0 <= J <= 15
+  J     D/T        2^(n/2) D/sqrt(n)     2^((n+1)/2) D'/sqrt(n+1)
+     16   1.493473   0.92700527                 1.30651669
+    256   3.028082   0.49964751                 0.70643733
+   4096   9.123586   0.37790497                 0.53443019
+  65536  33.497134   0.34695768                 0.49067178
+  limit                0.33660755                 0.47603496
+Regular stopping DFA: 172 transient states, tail through 146
+Selector/exit switch: 28,800 pairs, 3,000 seeded loop swaps
+Exact (h, beta) from transition tables
+  unequal_time (1, 3) p=1/3: (1,0), p=1/2: (1,0), p=2/3: (1,0)
+  first_change (13, 13) p=1/3: (1,0), p=1/2: (1,1), p=2/3: (1,0)
+  block_pair (133, 133) p=1/3: (1,0), p=1/2: (1,1/2), p=2/3: (1,0)
+  tangent_pair (37, 36) p=1/3: (1,0), p=1/2: (1,0), p=2/3: (1,0), p=3/4: (1,1)
+  first_change, with 1 gates: (2,1)
+  first_change, with 2 gates: (3,1)
+  block_pair, with 1 gates: (2,1/2)
+  block_pair, with 2 gates: (3,1/2)
+Bounded and inequivalent controls passed
+All checks passed.

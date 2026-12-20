@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>逐条配对的代价 · 伯努利工厂计算附录</title>
+<style>
+:root{--bg:#f6f6f0;--fg:#162f31;--muted:#526669;--paper:#fff;--line:#d6dfda;--blue:#006f75;--soft:#e3f3ec;--ink:#a7441e;--tan:#fff0e2;--ref:#7e908d;--strong:#fbfffd;--sans:"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;--serif:"Noto Serif CJK SC","Source Han Serif SC","Songti SC","SimSun",serif}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1d20;--fg:#edf3f1;--muted:#a5babb;--paper:#15282c;--line:#365154;--blue:#5fdbca;--soft:#173f3d;--ink:#ffb387;--tan:#513120;--ref:#91a8aa;--strong:#082124}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.7 var(--sans);font-variant-numeric:tabular-nums}
+main,header,footer{max-width:1040px;margin:auto;padding-inline:28px}
+header{padding-top:38px;padding-bottom:24px}
+.kicker,footer,small,.unit,figcaption,.hint{color:var(--muted);font-size:13px}
+.kicker{display:flex;align-items:center;gap:14px;font-weight:600;letter-spacing:.06em}
+.kicker::before{content:"";display:block;width:40px;height:3px;background:var(--blue)}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{font-family:var(--serif);line-height:1.35;letter-spacing:.025em}
+h1{font-size:clamp(28px,4.8vw,42px);margin:10px 0 8px}
+h2{font-size:clamp(21px,3vw,26px)}
+h3{font-size:15px;font-weight:600}
+header p{max-width:49em;color:var(--muted)}
+section{padding:25px 28px;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin-bottom:20px}
+.title{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 13px}
+.num{font:italic 24px Georgia,serif;color:var(--blue)}
+.lead{margin:9px 0 20px;color:var(--muted);font-size:14px}
+.compare{display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:32px;align-items:center}
+.side{display:flex;flex-direction:column;gap:16px}
+.score{font:600 44px/1.1 ui-monospace,Consolas,monospace;color:var(--blue);letter-spacing:-.04em}
+.score small{margin-left:8px;font:500 17px var(--sans);color:var(--blue)}
+.row,.legend,.actions,.titlebar{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.row,.titlebar{justify-content:space-between}
+.legend{font-size:12px;color:var(--muted);gap:8px 18px}
+.key{display:inline-block;width:22px;vertical-align:middle;margin-right:5px;border-top:2px solid var(--blue)}
+.key.ref{border-top:2px dashed var(--ref)}
+#chart{width:100%;height:255px;display:block;color:var(--muted);overflow:visible}
+.stat{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:6px 0;flex-wrap:wrap}
+.stat span{font-size:13px;color:var(--muted)}
+.stat output{font:600 15px Consolas,monospace;overflow-wrap:anywhere}
+input,button{font:inherit;color:inherit}
+input[type=range]{width:100%;accent-color:var(--blue);display:block;margin:6px 0 0;min-height:26px}
+label output{font-weight:700;color:var(--blue)}
+button{border:1px solid var(--line);background:var(--paper);border-radius:7px;padding:6px 13px;font-size:14px;min-height:36px;cursor:pointer}
+button[aria-pressed=true]{background:var(--soft);border-color:var(--blue);color:var(--blue)}
+button.cta{background:var(--blue);color:var(--strong);border-color:var(--blue)}
+button:disabled{opacity:.45;cursor:default}
+button:hover:enabled{border-color:var(--blue)}
+.actions{gap:7px}
+.actions button{flex:1;white-space:nowrap}
+code,.mono,.tape{font-family:Consolas,"Liberation Mono",monospace}
+.separator{height:1px;background:var(--line);margin:20px 0}
+.word-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#word{letter-spacing:.13em;min-width:100px;max-width:100%;width:16.5em;flex:1 1 185px;background:var(--paper);border:1px solid var(--line);border-radius:7px;font:18px/1.4 Consolas,monospace;padding:7px 10px}
+.word-controls button{min-height:40px}
+.samples{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:10px 0 18px}
+.samples button{font:14px Consolas,monospace;padding:3px 9px;min-height:30px}
+.stream{display:grid;grid-template-columns:6em minmax(0,1fr);gap:10px 14px;align-items:center}
+.stream label{font-size:14px}
+.tape{display:flex;flex-wrap:wrap;gap:4px;font-size:18px}
+.bit{width:29px;height:36px;display:inline-grid;place-items:center;border-radius:5px;background:var(--soft);color:var(--blue);font-weight:bold}
+.wait .bit{background:var(--tan);color:var(--ink)}
+.bit.suffix{background:var(--bg);color:var(--muted);font-weight:400}
+.note{color:var(--blue);font-weight:600}
+.pending{color:var(--ink)}
+.result{margin-top:17px;border-top:1px solid var(--line);padding-top:13px}
+.result p+ p{font-size:14px;margin-top:4px;color:var(--muted)}
+[role=alert]{color:var(--ink)}
+.detail{margin-top:14px}
+.detail p{margin-top:8px;font-size:14px;color:var(--muted)}
+summary{cursor:pointer;font-size:14px;font-weight:500}
+.math{font:italic 1.1em Georgia,serif}
+footer{padding-top:2px;padding-bottom:35px}
+@media(max-width:760px){header,main,footer{padding-inline:16px}.compare{grid-template-columns:1fr;gap:14px}.side{display:grid;grid-template-columns:1fr 1fr;gap:13px 20px}.actions,.readout{grid-column:1/-1}.stat output{font-size:14px}.score{font-size:36px}section{padding:18px 20px}header{padding-top:24px}#chart{height:220px}.readout{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stat{display:block}.stat span,.stat output{display:block}}
+@media(max-width:475px){header,main,footer{padding-inline:10px}section{padding:16px 13px}.side{gap:12px}#chart{height:195px}.row{gap:3px}.titlebar{gap:5px}.stream{grid-template-columns:1fr;gap:4px}.tape{margin-bottom:6px}.actions button{padding-inline:7px}.legend{font-size:11px}.bit{width:24px;height:30px}.word-controls label{width:100%}#word{flex-basis:100%}.stat span{font-size:12px}.num{font-size:19px}.title{gap:6px}.readout{gap:8px}.actions{gap:4px}}
+@media(max-width:760px){.side{grid-template-columns:1fr}.side>div:first-child{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:7px}.score{font-size:32px}.stat output{font-size:15px}}
+@media(max-width:600px){.word-controls label{width:100%}#word{flex-basis:100%}.word-controls button{flex:1}.tape{font-size:16px}.result{overflow-wrap:anywhere}}
+@media(pointer:coarse){button,.samples button,.word-controls button,input[type=range]{min-height:44px}}
+@media print{section{break-inside:avoid}.actions,.samples{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">计算附录　/　初次翻面实验</div>
+  <h1>逐条配对的代价</h1>
+  <p>连续掷一枚硬币，第一次出现与首位不同的结果时，程序 A 和 B 同时给出各自的答案。它们输出 1 的概率相等。要把每条记录配给答案相同的另一条记录，有时还得多读几位。</p>
+</header>
+<main>
+<section aria-labelledby="tail-title">
+  <div class="title"><span class="num">01</span><h2 id="tail-title">还有多少记录没配好？</h2></div>
+  <p class="lead">图中比较两个概率。读完前 <i>n</i> 位，最优规则仍未配对的概率，是程序自己尚未停机概率的多少倍？</p>
+  <div class="compare">
+    <figure>
+      <div class="titlebar"><h3>尾概率之比 <span class="math">Dₙ / Tₙ</span></h3><div class="legend"><span><i class="key"></i>当前硬币</span><span><i class="key ref"></i>公平硬币</span></div></div>
+      <svg id="chart" role="img" aria-label="不同深度下两个尾概率的比值"></svg>
+      <figcaption id="caption"></figcaption>
+    </figure>
+    <div class="side">
+      <div><div class="unit" id="chosen">第 256 步</div><output id="ratio" class="score" aria-live="polite"></output></div>
+      <div class="readout">
+        <div class="stat"><span>仍未配对 Dₙ</span><output id="D"></output></div>
+        <div class="stat"><span>仍未翻面 Tₙ</span><output id="T"></output></div>
+      </div>
+      <label><span class="row">正面概率 <output id="probval" for="prob"></output></span><input type="range" id="prob" min="100" max="900" value="500" step="1"></label>
+      <div class="actions"><button data-prob="500" type="button">公平</button><button data-prob="510" type="button">51%</button><button data-prob="600" type="button">60%</button></div>
+      <label><span class="row">已读位数 <output id="depthval" for="depth"></output></span><input type="range" min="1" max="256" value="256" id="depth"></label>
+    </div>
+  </div>
+  <div class="separator"></div>
+  <p id="mean"></p>
+  <details class="detail"><summary>计算方法与数值精度</summary>
+    <p>论文式 (22) 给出 Tₙ = pⁿ + (1 − p)ⁿ。对 1 到 n − 1 之间的正面次数 k，若 2k − n 不能被 3 整除，就有一条已停机的记录仍待配对。把这些记录各自的概率加到 Tₙ 上即得 Dₙ。</p>
+    <p>程序把 p 写成千分数，用大整数求出两项概率的同分母分子。比值四舍五入到小数点后三位，概率以近似值显示。平均多读的位数是所有深度的两条尾概率之差的总和。令 z = p(1 − p)，该总和为 (2 − z) / (3 + z²)。</p>
+  </details>
+</section>
+<section aria-labelledby="pair-title">
+  <div class="title"><span class="num">02</span><h2 id="pair-title">一条记录能配给谁？</h2></div>
+  <p class="lead">配对必须保留 1 的个数，且此前配走的前缀不能再用。下方采用论文第 2 节的确定性配对次序，适用于任意偏置。最多输入 20 位。</p>
+  <div class="word-controls">
+    <label for="word">输入记录</label><input class="mono" id="word" value="110" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="20" pattern="[01]{1,20}">
+    <button type="button" class="cta" id="zero">补 0</button><button type="button" class="cta" id="one">补 1</button><button type="button" id="erase">退一位</button>
+  </div>
+  <div class="samples"><small>示例</small><button type="button" data-word="10">10</button><button type="button" data-word="110">110</button><button type="button" data-word="1100">1100</button><button type="button" data-word="1110101">1110101</button><button type="button" data-word="00100">00100</button></div>
+  <div id="invalid" role="alert"></div>
+  <div id="valid">
+    <div class="stream">
+      <label>A 的记录</label><div id="streamA" class="tape"></div>
+      <label>B 的记录</label><div id="streamB" class="tape"></div>
+    </div>
+    <div class="result" aria-live="polite"><p id="verdict" class="note"></p><p id="explain"></p></div>
+  </div>
+  <details class="detail"><summary>两个程序分别如何作答？</summary>
+    <p>设起始连续相同的位有 j + 1 个。从循环表 <code>1, 1, 0, −1, −1, 0</code> 中读取下标为 j 的数，下标从 0 起算。若首位为 0，就把符号取反。所得数为正时 A 输出 1，为负时 B 输出 1，其余情形各自输出 0。</p>
+    <p>程序先在每一层对剩下的记录按状态和正面次数分组。对两边已经停机且输出相同、正面数相同的组，按顺序一一配对。灰色部分是完成配对后原样复制的后缀。</p>
+  </details>
+</section>
+</main>
+<footer>《有限状态伯努利工厂最优前缀耦合的三分律》 · 第 1、2、6.2 节　／　所有运算均在本机完成。</footer>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+// Exact numerators over the common denominator 1000**n. Keep the
+// geometric sum over 1 <= k < n separately in each residue modulo 3.
+function profile(permille){
+  const p=BigInt(permille),q=1000n-p,acc=[0n,0n,0n],out=[];
+  let left=1n,right=1n;
+  for(let n=1;n<=256;n++){
+    if(n>1) acc[(n-1)%3]+=left;
+    for(let j=0;j<3;j++) acc[j]*=q;
+    left*=p;right*=q;
+    const T=left+right,D=T+acc[0]+acc[1]+acc[2]-acc[(2*n)%3];
+    out.push({n,D,T,r:Number((D*100000000n+T/2n)/T)/1e8});
+  }
+  return out;
+}
+const fair=profile(500);
+let current=fair, lastProb=500;
+function probability(value,n){
+  const s=value.toString(), k=s.length-1-3*n, x=Number(s[0]+'.'+s.slice(1,15)+'e'+k);
+  if(x>=.0001) return Number(x.toPrecision(5)).toString();
+  return x.toExponential(4).replace('e-','e−');
+}
+function plot(){
+  const svg=el('chart'),w=svg.clientWidth,h=svg.clientHeight;
+  if(!w||!h) return;
+  const left=32, right=w-16, top=12, bottom=h-43;
+  const x=n=>left+(n-1)*(right-left)/255,y=v=>bottom-v/90*(bottom-top);
+  const n=+el('depth').value, v=current[n-1].r;
+  svg.replaceChildren();
+  function draw(name,props,text){
+    const item=document.createElementNS('http://www.w3.org/2000/svg',name);
+    for(const [key,val] of Object.entries(props)) item.setAttribute(key,val);
+    if(text!==undefined) item.textContent=text;
+    svg.appendChild(item);
+  }
+  const txt=(xx,yy,t,align='middle')=>draw('text',{x:xx,y:yy,'font-size':12,'text-anchor':align,fill:'currentColor'},t);
+  const line=(x1,y1,x2,y2,c='var(--line)')=>draw('line',{x1,y1,x2,y2,stroke:c});
+  for(const z of [0,20,40,60,80]){
+    line(left,y(z),right,y(z));
+    txt(left-8,y(z)+4,z,'end');
+  }
+  for(const k of (w<360?[1,64,128,192,256]:[1,32,64,96,128,160,192,224,256])){
+    txt(x(k),bottom+18,k);
+  }
+  txt((left+right)/2,h-4,'已读位数 n');
+  const path=data=>data.map((d,i)=>(i?'L':'M')+x(d.n).toFixed(2)+' '+y(d.r).toFixed(2)).join(' ');
+  draw('path',{d:path(fair),stroke:'var(--ref)','stroke-width':1.7,'stroke-dasharray':'5 5',fill:'none'});
+  draw('path',{d:path(current),stroke:'var(--blue)','stroke-width':2.2,fill:'none','stroke-linejoin':'round'});
+  line(x(n),top,x(n),bottom,'var(--ref)');
+  draw('circle',{cx:x(n),cy:y(v),r:5,fill:'var(--blue)'});
+  svg.setAttribute('aria-label','第 '+n+' 步尾概率比为 '+v.toFixed(3)+'，公平硬币下为 '+fair[n-1].r.toFixed(3));
+}
+function update(){
+  const p=+el('prob').value,n=+el('depth').value;
+  if(lastProb!==p){current=p===500?fair:profile(p);lastProb=p;}
+  const d=current[n-1];
+  el('chosen').textContent='第 '+n+' 步的尾概率比';
+  el('ratio').textContent=String(Number((d.D*1000n+d.T/2n)/d.T)/1000);
+  const unit=document.createElement('small');unit.textContent='倍';el('ratio').appendChild(unit);
+  el('D').textContent=probability(d.D,n);
+  el('T').textContent=probability(d.T,n);
+  el('probval').textContent=(p/10).toFixed(1)+'%';
+  el('depthval').textContent=n;
+  const z=p*(1000-p)/1000000, time=1+p/(1000-p)+(1000-p)/p, extra=(2-z)/(3+z*z);
+  el('mean').textContent=p===500?'平均读入量从 3 位增加到 25/7 位，只多了 4/7 位。尾概率之比与平均读入量之比是两个不同的量。':
+    '按这枚硬币的偏置，程序平均读 '+time.toFixed(3)+' 位，最优配对平均读 '+(time+extra).toFixed(3)+' 位，平均多读 '+extra.toFixed(3)+' 位。';
+  document.querySelectorAll('[data-prob]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.prob===p)));
+  el('caption').textContent=p===500?'两条线重合。公平硬币下，尾概率之比随深度近似线性增长。':
+    '第 '+n+' 步的公平硬币对照值为 '+fair[n-1].r+' 倍。偏置固定且不等于一半时，这一例子的比值有界。';
+  plot();
+}
+el('prob').oninput=el('depth').oninput=update;
+document.querySelectorAll('[data-prob]').forEach(b=>b.onclick=()=>{el('prob').value=b.dataset.prob;update();});
+new ResizeObserver(plot).observe(el('chart'));
+
+// The first-change transition tables, in the order of matcher.first_change().
+// -1 and -2 encode outputs zero and one. Literal survivor lists replace ranks
+// on these short layers. Bucket insertion order agrees with the Python code.
+const machines=[
+  [[1,2],[3,-1],[-2,4],[5,-1],[-2,6],[7,-1],[-1,8],[9,-2],[-1,10],[11,-2],[-1,12],[1,-1],[-1,2]],
+  [[1,2],[3,-2],[-1,4],[5,-2],[-1,6],[7,-1],[-1,8],[9,-1],[-2,10],[11,-1],[-2,12],[1,-1],[-1,2]]
+];
+function decide(side,w){
+  let state=0;
+  for(let i=0;i<w.length;i++){
+    state=machines[side][state][+w[i]];
+    if(state<0) return {time:i+1,answer:-state-1};
+  }
+  return null;
+}
+function pairing(limit){
+  const book=[new Map(),new Map()];
+  let active=machines.map(()=>new Map([['0/0',{s:0,k:0,words:['']}]]));
+  for(let n=1;n<=limit;n++){
+    const next=machines.map((machine,side)=>{
+      const layer=new Map();
+      for(const {s,k,words} of active[side].values()) for(const bit of [0,1]){
+        const dest=s<0?s:machine[s][bit], id=dest+'/'+(k+bit);
+        if(!layer.has(id)) layer.set(id,{s:dest,k:k+bit,words:[]});
+        for(const w of words) layer.get(id).words.push(w+bit);
+      }
+      return layer;
+    });
+    for(const [id,l] of next[0]){
+      if(l.s>=0||!next[1].has(id)) continue;
+      const r=next[1].get(id), count=Math.min(l.words.length,r.words.length);
+      for(let j=0;j<count;j++){
+        book[0].set(l.words[j],r.words[j]);
+        book[1].set(r.words[j],l.words[j]);
+      }
+      for(const i of [0,1]){
+        const group=next[i].get(id);
+        group.words.splice(0,count);
+        if(!group.words.length) next[i].delete(id);
+      }
+    }
+    active=next;
+  }
+  return book;
+}
+const book=pairing(20);
+function partner(w,side=0){
+  for(let n=1;n<=w.length;n++){
+    const dest=book[side].get(w.slice(0,n));
+    if(dest!==undefined) return {word:dest+w.slice(n),n};
+  }
+  return null;
+}
+function tape(id,w,n,pending){
+  const elem=el(id);
+  elem.replaceChildren();
+  elem.classList.toggle('wait',pending);
+  elem.setAttribute('aria-label',w);
+  for(let i=0;i<w.length;i++){
+    const bit=document.createElement('span');
+    bit.className='bit'+(i>=n?' suffix':'');bit.textContent=w[i];elem.appendChild(bit);
+  }
+}
+function trace(){
+  const w=el('word').value, valid=/^[01]{1,20}$/.test(w);
+  el('invalid').textContent=valid?'':w?'只能输入 0 和 1，最多 20 位。':'请先输入一位 0 或 1。';
+  el('valid').hidden=!valid;
+  el('erase').disabled=!w.length;
+  el('zero').disabled=el('one').disabled=w.length>=20;
+  document.querySelectorAll('[data-word]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.word===w)));
+  if(!valid)return;
+  const result=partner(w), a=decide(0,w);
+  tape('streamA',w,result?result.n:w.length,!result);
+  el('verdict').classList.toggle('pending',!result);
+  if(result){
+    const b=decide(1,result.word), reverse=partner(result.word,1);
+    if(!a||!b||reverse.word!==w||reverse.n!==result.n||a.answer!==b.answer) throw Error('pairing invariant');
+    tape('streamB',result.word,result.n,false);
+    el('verdict').textContent='第 '+result.n+' 位配对成功，双方都输出 '+a.answer+'。';
+    el('explain').textContent='A 在第 '+a.time+' 位停机，B 在第 '+b.time+' 位停机。'+
+      (w.length>result.n?'其后 '+(w.length-result.n)+' 位保持原样。':'')+'从 B 反向还原得到 '+reverse.word+'。';
+  }else{
+    el('streamB').textContent='尚未配对';el('streamB').setAttribute('aria-label','尚未配对');
+    el('verdict').textContent=a?'A 已输出 '+a.answer+'，配对仍需等待。':'尚未翻面，A 仍在读取。';
+    el('explain').textContent=w==='110'?'B 唯一合适的记录是 011。但它从 01 开始，而 01 在第 2 位已经配给了 A 的 10。试着补一个 0。':
+      (a?'在这套配对次序下，计数与输出都匹配的剩余记录不够用。':'记录到目前为止只有一种结果。');
+  }
+}
+el('word').oninput=trace;
+function put(s){el('word').value=s;trace();}
+el('zero').onclick=()=>put(el('word').value+'0');
+el('one').onclick=()=>put(el('word').value+'1');
+el('erase').onclick=()=>put(el('word').value.slice(0,-1));
+document.querySelectorAll('[data-word]').forEach(b=>b.onclick=()=>put(b.dataset.word));
+trace();update();
+</script>
+</body>
+</html>

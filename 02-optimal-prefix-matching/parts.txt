@@ -1,0 +1,17 @@
+Lengths   total accepted intervals   max depth (mass, angle)
+  5.. 8                 123               7, 4
+  9..15                 429               7, 4
+ 16..23                1094               8, 5
+ 24..31                1937               9, 6
+Balanced fair pairs of length four, up to order, excluding complements: [('0101', '0110'), ('1001', '1010')]
+Example 10001 versus 01011. Balanced supersets use actual records.
+initial depth, final depth, records on A, records on B (depths include target)
+8 9 15 16
+15 17 1624 1880
+25 28 1117886 1312605
+45 51 710470939996 840968999079
+85 96 611644034479725820424240 701184764243854794119588
+125 141 711517491166955490311402539958472871 795211544853308168821303814507030329
+99 members of the displayed overlap family passed.
+Digit lists and signed convolutions agree in 23 cases through preceding length 50.
+Rare-letter cases at lengths 3 through 16: 259 fair pairs out of 1491 in the chosen orientation.

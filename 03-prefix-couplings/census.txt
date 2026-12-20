@@ -1,0 +1,14 @@
+1 transient states: 2 canonical machines
+2 transient states: 34 canonical machines
+3 transient states: 738 canonical machines
+Distinct machines: 774
+Unordered distinct pairs: 299151
+Different laws on (0,1): 147
+Unordered distinct pairs agreeing at p=1/2: 47759
+Unordered distinct pairs agreeing throughout (0,1): 18467
+Fair-only agreements (not identical laws): 29292
+Classification at p=1/2 for identical laws:
+  h=0, beta=None: 550
+  h=1, beta=0: 14657
+  h=2, beta=0: 3260
+All equivalence and independent type-count checks through depth 24 passed.
